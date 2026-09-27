@@ -181,9 +181,8 @@ rewritten tree (2026-09-27), so it contains no commit with the old shell.
 
 **Full history is private and must stay off GitHub.** It includes the unlicensed
 shell. It lives in the private Forgejo repo `git.katalyst.now/katalystnord/tuistudio`
-(the `forgejo` remote; `main` and tag `archive/pre-publish`, 11 commits) and in
-`../archive/tuistudio-full-history-2026-09-27.bundle`. Never push `forgejo/main`, the
-archive tag or any commit from them to `origin`.
+(the `forgejo` remote; `main` and tag `archive/pre-publish`, 11 commits). Never push
+`forgejo/main`, the archive tag or any commit from them to `origin`.
 
 `.github/workflows/release.yml` (written fresh, not from the old shell) runs on `v*`
 tags and by hand:

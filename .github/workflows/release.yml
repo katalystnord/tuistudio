@@ -1,0 +1,151 @@
+# Builds TUIStudio for Linux, Windows and macOS. A v* tag also publishes a
+# GitHub release with the files; a manual run only keeps them as artifacts.
+#
+# Linux and Windows build in one Debian 12 container: Wails cross-compiles
+# the Windows build without a Windows toolchain, NSIS runs on Linux, and the
+# Linux binary links against Debian 12's glibc, so it runs on older distros
+# than an Ubuntu 24.04 build would.
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  linux-windows:
+    runs-on: ubuntu-24.04
+    container:
+      # Debian 12 ships WebKitGTK 4.1; Vite 7 needs Node 20.19+.
+      image: node:22-bookworm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Install build dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev nsis
+          # Same Wails version as go.mod, so the CLI and library agree.
+          go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+
+      - name: Work out the version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          case "$GITHUB_REF" in
+            refs/tags/v*) VERSION="${GITHUB_REF#refs/tags/v}" ;;
+            *) VERSION="$(grep -m1 -oE '\[[0-9]+\.[0-9]+\.[0-9]+\]' web/CHANGELOG.md | tr -d '[]')-dev.$(git rev-parse --short HEAD)" ;;
+          esac
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Building $VERSION"
+
+      - name: Build the editor
+        working-directory: web
+        env:
+          # Shown in the About panel; web/vite.config.ts reads it.
+          VITE_APP_VERSION: ${{ env.VERSION }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test
+        run: go test -tags webkit2_41 ./...
+
+      - name: Build Linux
+        run: |
+          wails build -s -skipbindings -tags webkit2_41
+          scripts/build-deb.sh "$VERSION"
+
+      - name: Build Windows
+        run: wails build -s -skipbindings -platform windows/amd64 -nsis
+
+      - name: Collect files
+        run: |
+          mkdir -p release
+          cp build/bin/TUIStudio "release/TUIStudio-${VERSION}-linux-amd64"
+          cp build/deb/*.deb release/
+          cp build/bin/TUIStudio.exe "release/TUIStudio-${VERSION}-windows-amd64.exe"
+          cp build/bin/TUIStudio-amd64-installer.exe "release/TUIStudio-${VERSION}-windows-amd64-setup.exe"
+          ls -l release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-windows
+          path: release/
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+
+      - name: Work out the version
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) VERSION="${GITHUB_REF#refs/tags/v}" ;;
+            *) VERSION="$(grep -m1 -oE '\[[0-9]+\.[0-9]+\.[0-9]+\]' web/CHANGELOG.md | tr -d '[]')-dev.$(git rev-parse --short HEAD)" ;;
+          esac
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build the editor
+        working-directory: web
+        env:
+          VITE_APP_VERSION: ${{ env.VERSION }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test
+        run: go test ./...
+
+      # Unsigned: on first launch macOS asks the user to allow it in
+      # System Settings > Privacy & Security.
+      - name: Build macOS
+        run: |
+          wails build -s -skipbindings -platform darwin/universal
+          mkdir -p release
+          ditto -c -k --keepParent build/bin/TUIStudio.app "release/TUIStudio-${VERSION}-macos-universal.zip"
+          ls -l release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: release/
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux-windows, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "TUIStudio ${GITHUB_REF_NAME#v}" \
+            --generate-notes

@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 0 0% 8%;
+    --foreground: 0 0% 95%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 153 60% 53%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 0 0% 18%;
+    --accent-foreground: 0 0% 95%;
+    --border: 0 0% 18%;
+    --input: 0 0% 14%;
+    --ring: 153 60% 53%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  input[type='checkbox'] {
+    accent-color: hsl(var(--primary));
+  }
+}
+
+/* Dropdowns in the Wails desktop shell.
+   WebKitGTK renders <select> with the native GTK widget and ignores both
+   background-color and color while it does, so the control comes out as a light
+   system widget inside the dark UI whatever is set on it. `appearance: none` is
+   what hands rendering back to CSS; setting the colours alone does nothing.
+   Chrome does not do this, so it only shows in the desktop build.
+
+   Selectors are `:root select` rather than plain `select` on purpose. Tailwind
+   v3 compiles its own @layer directive away, so the built CSS has no real
+   cascade layers and specificity decides: a utility class such as `px-2`
+   (0-1-0) outranks a bare element selector (0-0-1) and silently wins. `:root`
+   lifts this to 0-1-1 so the padding that clears the arrow actually applies.
+
+   Turning off the native appearance also removes the arrow, so it is redrawn
+   with two gradients, which honour currentColor and follow the theme. */
+:root select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+  padding-right: 1.9rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 10px center,
+    right 6px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+:root select option {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+}

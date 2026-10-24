@@ -13,6 +13,8 @@ Wails v2 desktop app lives at the root. There is no git submodule.
 
 The whole tree is MIT. `web/LICENSE` covers the editor, `LICENSE` covers the rest.
 
+Future direction is in `docs/ROADMAP.md` (planned 2026-10-24, not started; phase 0 first).
+
 ## Provenance (read this before "fixing" anything upstream-related)
 
 The original repository, `github.com/jalonsogo/tui-studio`, was **deleted**. It is a

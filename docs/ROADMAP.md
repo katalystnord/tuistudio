@@ -1,0 +1,187 @@
+# TUIStudio roadmap
+
+Status: planning only, written 2026-10-24. No work has started. Phase 0 comes first.
+
+Decisions so far: aimed at any developer in any terminal UI framework; phase 0 fixes
+before building out the stub exporters; each framework adapter generates a module the
+developer's own code calls and never edits.
+## Context
+
+Goal (David, 2026-10-24): TUIStudio should be a companion program that sits beside
+the code editor (VS Code as the example) for the whole life of a program, so people
+move back and forth between design, prototype, code and the next iteration. Not a
+one-shot "design, export, done" tool, and not tied to one language.
+
+### What it already serves (audited)
+
+| Output | State today |
+|---|---|
+| Ratatui (Rust) | Real generator; drops gap/padding/align/grid/theme/events; modal not centred |
+| Ink (React/TS) | Real generator; duplicate-attribute compile error on default Button |
+| OpenTUI (TS) | Stub: most types become `Box`, no text content, nothing mounted |
+| Bubble Tea (Go) | Stub: whole design becomes one string |
+| Blessed (Node) | Stub: flat boxes, no nesting, name collisions |
+| Textual (Python) | Broken: IndentationError; most widgets become `Static("Type")` |
+| tview (Go) | Declared in `types/export.ts`, not implemented |
+| Plain text, ANSI 16/256/truecolor | Works, but renders Toggle/Tree/Menu/Tabs/Breadcrumb/Modal blank |
+| HTML + CSS | Works (terminal-looking page) |
+
+Underneath: the canvas (`Canvas.tsx`, DOM), the text/ANSI renderer
+(`utils/rendering/`) and each exporter are separate interpretations of the design,
+so they disagree. The layout engine is a partial flexbox (`utils/layout/`). Events,
+state and theme are never exported. No tests. Code is only reachable through a
+read-only export modal (`ExportPanel.tsx:254`); nothing flows back from code.
+
+### Who and what else it should serve
+
+**Frameworks, by ecosystem** (a target is "first class" once it has the continuous
+loop below, not just an exporter):
+
+- Rust: Ratatui, Cursive
+- Go: Bubble Tea + Lip Gloss + Bubbles, tview
+- Python: Textual, Rich (static output), prompt_toolkit, urwid
+- JS/TS: Ink, OpenTUI, Blessed
+- C/C++: ncurses, notcurses, FTXUI
+- .NET: Terminal.Gui; Java/Kotlin: Lanterna, Mosaic; Haskell: Brick
+
+**Terminal output that is not an app**:
+
+- CLI output: `--help` screens, coloured status lines, progress and table output,
+  error formats, so CLIs get designed instead of improvised
+- Shell prompts and status lines (tmux, starship-style), MOTD and login banners
+- Splash/title screens and ASCII art; BBS/ANSI art (`.ans` export)
+- Serial and embedded consoles (fixed size, limited colour)
+
+**Communication and documentation**:
+
+- Mockups for discussing a UI before anyone codes it (link or file a teammate opens)
+- README and docs screenshots: SVG/PNG export, and asciinema `.cast` export for
+  animated previews (Asciiverse uses 100x30 `.cast` files as every title's preview)
+- Terminal-styled web pages via the HTML export
+
+**AI agents as users**:
+
+- An MCP server so an agent (Claude Code in the next pane) can read the current
+  design, propose changes and generate code against it; the design becomes a spec
+  both human and agent work from. Fits how this team already builds.
+
+## The core idea: one neutral design model, many adapters
+
+```
+          design files (ui/*.tui in the project's repo, in git)
+                                  |
+                core: model + layout + cell renderer (one implementation)
+      +-----------+-----------+-----------+-----------+-----------+
+      | canvas    | adapters  | static    | live      | agent     |
+      | (exact    | per       | outputs   | link      | access    |
+      | cells)    | framework | text/ANSI | (running  | (MCP)     |
+      |           | + check   | SVG/.cast | app <->   |           |
+      |           |           | HTML/.ans | editor)   |           |
+```
+
+1. **One renderer**: the canvas, text/ANSI, SVG, `.cast` and HTML outputs all come
+   from the same cell grid, so the preview and every static output match.
+2. **Neutral layout model**: rows/columns with fixed, min/max, percentage, ratio and
+   fill sizing, gaps, padding, alignment, borders with titles, overlays. Each adapter
+   declares what it can express; the editor warns per target ("Bubble Tea has no
+   grid; this will be emulated with joins"), instead of silently dropping it.
+3. **Adapters, not one-shot exporters**: each framework adapter produces an
+   *owned module* in that language that the user's code calls and never edits
+   (render/view function, state type, named areas/slots, actions with key hints),
+   plus an *eject* mode for plain idiomatic code with no dependency. Per ecosystem
+   the natural hook is used: Rust proc macro, `go generate`, a Vite/TS import or
+   codegen, a Python module that loads the `.tui` at runtime, a CMake/codegen step
+   for C/C++.
+4. **Slots**: a named region the program draws itself (game board, chart, log
+   view). Every framework has an equivalent, so designs can frame code-drawn content.
+
+Where the core lives (TypeScript, or Rust compiled to WASM so native tools can share
+it) is a phase-1 decision, made with a spike, not assumed here.
+
+## Living next to the code editor
+
+- Same project folder, no import/export step: TUIStudio saves `ui/*.tui`, the code
+  editor edits source, both watch the folder, git sees both.
+- Generation runs on save (watch mode) or in the build, so code is never stale.
+- Canvas to code: "Show in editor" opens where code uses an element
+  (`code --goto file:line`, or `$EDITOR`).
+- Code to canvas: a VS Code extension (later) follows the cursor onto design names
+  and can host the editor in a webview panel; everything goes through files plus
+  one local socket, so other editors work too.
+- Live link: a small dev helper per adapter lets a running app reload the design
+  without restarting and send its current screen back to the canvas (real data,
+  trace-over reference layer).
+- `tuistudio check` in CI: code and design agree on names, slots and actions.
+
+## Phases
+
+### Phase 0: stop the bleeding (small, days not weeks)
+- Fix the compile/run breakers in the generators people can use now: Ink duplicate
+  `bold` attribute, Textual indentation and string escaping, Ratatui empty `vec![]`
+  and Select prop, Blessed name collisions.
+- Add Vitest plus a CI job that compiles/runs generated code per target. This
+  harness carries straight over to the adapters in phase 3.
+- Do not build out the stubs here: they would be written against the layout,
+  event and state model that phase 1 replaces, and rewritten afterwards.
+
+### Phase 1: one model, one renderer, tests
+- Co-design the adapter interface with two very different targets from day one:
+  Ratatui (constraint layout, immediate mode) and Bubble Tea (Elm architecture,
+  string joining with Lip Gloss), so the neutral model is not biased toward
+  flexbox or toward Rust. Bubble Tea is the first stub to be built out, as part
+  of this, not before it.
+- Spike: where the core lives (TS vs Rust/WASM); decide from measurements.
+- Replace `Canvas.tsx`'s `ComponentRenderer` and `utils/rendering/` with the one cell
+  renderer; wide characters handled; all 20 components render, plus Slot and the
+  composites real apps keep rebuilding (centred modal, help overlay, key-hint
+  footer, status bar, confirm dialog, "terminal too small" screen).
+- Neutral layout model replaces `utils/layout/`; `.tui` v2 with v1 migration
+  (`fileOps.ts:70` accepts only `'1'` today).
+- Test runner (Vitest), snapshot tests per component and per output.
+
+### Phase 2: projects, themes, static outputs
+- Open a folder; one `.tui` per screen plus a shared theme; diff-friendly format.
+- Themes export per target (Rust consts, Lip Gloss styles, Textual CSS, TS objects);
+  colour-depth fallback and `NO_COLOR` as design settings.
+- New static outputs: SVG/PNG, `.cast`, `.ans`; fix text/ANSI gaps.
+
+### Phase 3: adapters with the continuous loop
+- Adapter interface: capabilities, owned-module generation, eject, check.
+- Bring the six existing targets up to it, in this order by how far each is from
+  working: Ratatui, Ink, Textual, Bubble Tea, OpenTUI, Blessed. Each one proven by
+  compiling/running generated code in CI for a fixed set of sample designs.
+- Live code pane beside the canvas for the selected target.
+
+### Phase 4: around the editor
+- Watch mode, "Show in editor", `tuistudio check`, live-link helpers per adapter,
+  VS Code extension, MCP server for agents.
+- Import from existing code, best effort, per language (unrecognised code becomes
+  Slots), so existing projects can adopt it.
+
+### Phase 5: prototyping and more targets
+- Screens linked by key bindings, Play mode with sample data, click-through
+  prototypes shareable as a link or file.
+- New adapters in demand order: tview, Rich/CLI output, prompt_toolkit, FTXUI,
+  ncurses, Terminal.Gui, Cursive, Brick, Lanterna/Mosaic.
+
+## Validation
+
+Real programs, not toy designs, across languages:
+
+- Rust: screens from `av`, `mlxtop`, `plectrum` (Ratatui 0.29 and 0.30 both in use).
+- Go, Python, TS: one representative open-source app per framework, recreated and
+  compared at the same terminal size.
+- Static: an Asciiverse 100x30 `.cast` preview and a CLI `--help` screen.
+
+## Verification
+
+- `cd web && npm run build && npm run lint` and the Vitest suite.
+- Per adapter: CI job that generates code from the sample designs and compiles/runs
+  it with the target toolchain (cargo, go, python, node).
+- Canvas vs outputs: Playwright (already in `web/node_modules`) compares canvas
+  cells with the text export for the same design.
+
+## Open questions
+
+- Which non-Rust ecosystems matter most to you first.
+- Whether CLI output design and the MCP/agent side belong early rather than late.

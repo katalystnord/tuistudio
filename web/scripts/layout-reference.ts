@@ -11,7 +11,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COMPONENT_LIBRARY } from '../src/constants/components';
+import { COMPONENT_LIBRARY, canHaveChildren } from '../src/constants/components';
 import { LayoutEngine } from '../src/utils/layout/engine';
 import type { ComponentNode, ComponentType } from '../src/types';
 
@@ -290,4 +290,21 @@ for (const [name, root] of Object.entries(designs)) {
   }
 }
 
-console.log(`wrote ${Object.keys(designs).length} designs and their layouts`);
+// The component library itself, for the Rust catalogue's defaults test.
+// JSON.stringify drops `undefined` values, as saving a design does.
+const library = Object.values(COMPONENT_LIBRARY).map((d) => ({
+  type: d.type,
+  name: d.name,
+  description: d.description,
+  category: d.category,
+  container: canHaveChildren(d.type),
+  props: d.defaultProps,
+  layout: d.defaultLayout,
+  style: d.defaultStyle,
+  events: d.defaultEvents ?? {},
+}));
+writeFileSync(join(goldenDir, 'components.json'), JSON.stringify(library, null, 2) + '\n');
+
+console.log(
+  `wrote ${Object.keys(designs).length} designs, their layouts and the component library`
+);

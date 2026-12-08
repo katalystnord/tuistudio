@@ -508,6 +508,25 @@ export const COMPONENT_LIBRARY: Record<ComponentType, ComponentDefinition> = {
       backgroundColor: 'black',
     },
   },
+
+  // A region the program draws itself (a log view, a chart, a game board).
+  // TUIStudio shows a dashed outline with the slot's name; code refers to it
+  // by that name.
+  Slot: {
+    type: 'Slot',
+    name: 'Slot',
+    description: 'Area the program draws itself',
+    icon: 'SquareDashed',
+    category: 'display',
+    defaultProps: {
+      width: 30,
+      height: 8,
+    },
+    defaultLayout: {
+      type: 'none',
+    },
+    defaultStyle: {},
+  },
 };
 
 // Get components by category

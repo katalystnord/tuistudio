@@ -91,6 +91,7 @@ const COMPONENT_GROUPS: ComponentGroup[] = [
 
       { type: 'Spinner', label: 'Spinner', hotkey: 'N' },
       { type: 'ProgressBar', label: 'Progress Bar', hotkey: 'P' },
+      { type: 'Slot', label: 'Slot' },
     ],
   },
   {

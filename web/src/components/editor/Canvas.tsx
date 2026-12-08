@@ -934,6 +934,13 @@ const ComponentRenderer = memo(
         case 'Spacer':
         case 'Screen':
           return null;
+        case 'Slot':
+          // The program draws here; show where, and under which name.
+          return (
+            <div className="w-full h-full flex items-center justify-center font-mono text-xs text-muted-foreground">
+              {node.name}
+            </div>
+          );
         default:
           return <span className="font-mono">{node.type}</span>;
       }
@@ -997,7 +1004,12 @@ const ComponentRenderer = memo(
     const isRoundedBorder = node.style.borderStyle === 'rounded';
 
     let borderStyleProps: CSSProperties = { border: 'none' };
-    if (hasBorder && borderColor) {
+    if (node.type === 'Slot' && !hasBorder) {
+      borderStyleProps = {
+        border: '1px dashed hsl(var(--muted-foreground))',
+        boxSizing: 'border-box',
+      };
+    } else if (hasBorder && borderColor) {
       if (hasCorners) {
         borderStyleProps = {
           borderTop: showBorderTop ? borderDecl : 'none',

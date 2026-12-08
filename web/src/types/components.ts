@@ -26,7 +26,9 @@ export type ComponentType =
   | 'Tabs'
   | 'Breadcrumb'
   // Overlay
-  | 'Modal';
+  | 'Modal'
+  // Drawn by the program, not by TUIStudio
+  | 'Slot';
 
 export interface ComponentNode {
   id: string;

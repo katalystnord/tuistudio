@@ -82,6 +82,39 @@ const designs: Record<string, ComponentNode> = {};
   designs['gallery'] = screen(children);
 }
 
+// Slots: regions the program draws itself, beside ordinary components.
+{
+  counter = 0;
+  const side = make('Box', {
+    name: 'side',
+    props: { width: 24, height: 'fill' },
+    layout: { gap: 0, padding: 0 },
+    children: [
+      make('Slot', { name: 'cpu_chart', props: { width: 22, height: 8 } }),
+      make('Slot', {
+        name: 'status',
+        props: { width: 22, height: 3 },
+        style: { border: true, borderStyle: 'rounded' },
+      }),
+    ],
+  });
+  const body = make('Box', {
+    name: 'body',
+    props: { width: 'fill', height: 'fill' },
+    layout: { direction: 'row', gap: 1, padding: 0 },
+    style: { border: false },
+    children: [make('Slot', { name: 'log_view', props: { width: 'fill', height: 'fill' } }), side],
+  });
+  designs['slots'] = screen(
+    [
+      make('Text', { name: 'title', props: { content: 'Deploy log' }, style: { bold: true } }),
+      body,
+      make('Text', { name: 'keys', props: { content: 'q quit  / search  f follow' } }),
+    ],
+    { type: 'flexbox', direction: 'column', gap: 0, padding: 0 }
+  );
+}
+
 // A typical dashboard: flex rows and columns, gaps, padding, fill and fixed sizes.
 {
   counter = 0;

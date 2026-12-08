@@ -18,6 +18,7 @@ import {
   FolderTree,
   Navigation,
   PanelTop,
+  SquareDashed,
 } from 'lucide-react';
 import type { ComponentType } from '../../types';
 
@@ -77,6 +78,8 @@ export function getComponentIcon(type: ComponentType) {
     // Overlay
     case 'Modal':
       return <PanelTop {...iconProps} />;
+    case 'Slot':
+      return <SquareDashed {...iconProps} />;
 
     default:
       return <Square {...iconProps} />;

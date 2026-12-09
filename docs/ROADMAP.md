@@ -18,7 +18,7 @@ purpose, document, commit, push):
    final (grid `auto` stays in its cell); a Text's height follows its wrapped
    lines; text is measured in terminal columns (`string-width`). Proven by
    `web/tests/layout/` against the Rust engine's boxes for seven designs.
-2. **A headless cell renderer** (`render.rs` and `kit.rs` in TypeScript): the
+2. Renderer done 2026-12-09, canvas still to do: **a headless cell renderer** (`render.rs` and `kit.rs` in TypeScript): the
    design as exact terminal cells, with the themes. The canvas paints it, so
    what the editor shows is what the exported code draws; DOM stays only for
    selection and dragging. Proven against the Rust renderer's cells.

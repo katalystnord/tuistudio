@@ -50,6 +50,24 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
   the sample designs in `tests/layout/designs/` against `fixed-golden.json`,
   computed by the Rust rewrite's engine, which proved the same rules.
 
+### The cell renderer (`src/core/`, headless)
+
+The design as the exact terminal cells it produces: `render(design, {width,
+height})` gives a `Buffer` of cells (symbol, fg, bg, modifiers) and regions;
+`drawList` gives each component's drawing steps (`Op`) and its content as data
+(`Data`, drawn by `kit.ts`), which the code generators turn into framework
+calls. `toText`, `toAnsi`/`toAnsiWith` (truecolor, 256, 16) and `legend`.
+`theme.ts` holds the themes (the store re-exports them).
+
+A port of the Rust rewrite's `render.rs` and `kit.rs`, names kept so the two
+compare side by side. `tests/render/` checks every cell of seven designs against
+`cells-golden.json` (from tuistudio-rs `dump_cells`) and the kit's lines and
+styles directly; text and ANSI output matched the Rust CLI byte for byte.
+Character widths in `put` follow unicode-width 0.2.3 through an exception table
+over string-width (397 code points differ). One deliberate difference: `wrap`
+puts a too-wide character on its own line where Rust loops forever. No React,
+DOM or zustand imports here.
+
 ### Design model checks (`src/model/`)
 
 - `catalog.ts`: the component catalogue (types, props, value shapes, allowed

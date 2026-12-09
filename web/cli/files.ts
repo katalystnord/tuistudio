@@ -3,8 +3,16 @@
 // files can be written").
 
 import { constants } from 'node:os';
-import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, isAbsolute, join as joinPath } from 'node:path';
 import { loadTui, serializeDesign, type TuiFile } from '../src/model';
 
 /** strerror's text for the errors a file operation meets, as Rust prints them. */
@@ -66,6 +74,16 @@ export function load(path: string, shown = path): TuiFile {
 }
 
 /** Rust's `Path::extension`: after the last dot of the file name, unless the name starts with it. */
+/** The largest width or height a render or a new design takes, in cells. */
+export const MAX_SIZE = 1000;
+
+/** Refuse to write generated code over a design. */
+export function refuseDesignOutput(path: string): void {
+  if (extension(path) === 'tui') {
+    throw new Error(`${path}: generated code cannot be written to a .tui file (the design)`);
+  }
+}
+
 function extension(path: string): string | undefined {
   const name = path.replace(/\/+$/, '').split('/').pop() ?? '';
   const dot = name.lastIndexOf('.');
@@ -80,16 +98,28 @@ function extension(path: string): string | undefined {
  */
 export function save(path: string, design: TuiFile, shown = path): void {
   if (extension(path) !== 'tui') throw new Error(`${shown}: only .tui files can be written`);
-  const tmp = `${path}.tmp`;
+  // A folder of its own beside the design: two writers never share a
+  // temporary file, and nothing is left behind when a step fails.
+  let tmpDir: string;
   try {
-    writeFileSync(tmp, serializeDesign(design) + '\n');
-  } catch (e) {
-    throw new Error(`${shown}.tmp: ${ioMessage(e)}`);
-  }
-  try {
-    renameSync(tmp, path);
+    tmpDir = mkdtempSync(joinPath(dirname(path), `.${basename(path)}.`));
   } catch (e) {
     throw new Error(`${shown}: ${ioMessage(e)}`);
+  }
+  const tmp = joinPath(tmpDir, basename(path));
+  try {
+    try {
+      writeFileSync(tmp, serializeDesign(design) + '\n');
+    } catch (e) {
+      throw new Error(`${shown}: ${ioMessage(e)}`);
+    }
+    try {
+      renameSync(tmp, path);
+    } catch (e) {
+      throw new Error(`${shown}: ${ioMessage(e)}`);
+    }
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 

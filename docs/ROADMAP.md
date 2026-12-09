@@ -76,7 +76,7 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    another in text output and generated runs (a regional indicator loses the
    next character); component names and handler names go into generated
    comments unescaped (a newline in a name becomes live code).
-7. **MCP and CLI:** an MCP render has no size limit (65535x65535 exhausts
+7. Done: **MCP and CLI:** an MCP render has no size limit (65535x65535 exhausts
    memory); large request ids come back changed; wrong JSON-RPC error codes;
    edit reports existing errors as warnings; a `__proto__` key in an edit is
    lost; `generate` can write over the design; CLI `new` does not create the

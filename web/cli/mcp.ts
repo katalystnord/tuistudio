@@ -31,7 +31,7 @@ import { readOps } from '../src/model/edit';
 import { debugStr } from '../src/model/rust';
 import { bool, invalidType, missingField, string, unplaced, unsigned } from '../src/model/serde';
 import { handlersInCode } from './code';
-import { exists, ioMessage, join, load, save } from './files';
+import { MAX_SIZE, exists, ioMessage, join, load, refuseDesignOutput, save } from './files';
 import * as gen from './gen';
 import { TOOLS } from './tools';
 
@@ -61,6 +61,13 @@ class ToolError extends Error {}
 type Read = (v: JNode) => unknown;
 const text: Read = (v) => string(v, unplaced);
 const u16: Read = (v) => unsigned(v, 'u16', unplaced);
+/** A width or height: a u16, then 1 to MAX_SIZE (a huge render could exhaust memory). */
+const size: Read = (v) => {
+  const n = u16(v) as number;
+  if (n < 1 || n > MAX_SIZE)
+    throw new ToolError(`size ${n} is out of range: width and height are 1 to ${MAX_SIZE}`);
+  return n;
+};
 const flag: Read = (v) => bool(v, unplaced);
 const mode: Read = (v) => {
   if (v.t !== 'str') throw invalidType(v, 'string or map', unplaced);
@@ -105,8 +112,8 @@ function args(v: JNode, spec: Spec): Record<string, any> {
 
 const VIEW: Spec = {
   file: [text, true],
-  width: [u16, false],
-  height: [u16, false],
+  width: [size, false],
+  height: [size, false],
   responsive: [flag, false],
   layout: [mode, false],
 };
@@ -148,8 +155,8 @@ export class Server {
       file: [text, true],
       target: [text, true],
       package: [text, false],
-      width: [u16, false],
-      height: [u16, false],
+      width: [size, false],
+      height: [size, false],
       responsive: [flag, false],
       layout: [mode, false],
       output: [text, false],
@@ -163,6 +170,7 @@ export class Server {
     if (a.output === undefined) return code;
     const path = this.path(a.output);
     try {
+      refuseDesignOutput(path);
       writeFileSync(path, code);
     } catch (e) {
       throw new ToolError(`${path}: ${ioMessage(e)}`);
@@ -212,9 +220,13 @@ export class Server {
     (changed.meta ??= {}).savedAt = nowIso();
     const path = this.path(a.file);
     save(path, changed, path);
-    const warnings = lint(changed).length;
+    // apply refuses errors the edit adds; ones already there are reported.
+    const problems = lint(changed);
+    const errors = problems.filter((p) => p.severity === 'error').length;
+    const warnings = problems.length - errors;
     let out = done.map((d) => d + '\n').join('') + `saved ${path}`;
-    if (warnings > 0) out += `; ${warnings} warning(s), see check`;
+    if (errors > 0 || warnings > 0)
+      out += `; ${errors} error(s), ${warnings} warning(s), see check`;
     return out;
   }
 
@@ -223,8 +235,8 @@ export class Server {
     const a = args(v, {
       file: [text, true],
       name: [text, true],
-      width: [u16, false],
-      height: [u16, false],
+      width: [size, false],
+      height: [size, false],
       theme: [text, false],
     });
     const path = this.path(a.file);
@@ -247,12 +259,21 @@ export class Server {
   /** One JSON-RPC message (a line); the response line, or undefined for none. */
   handle(line: string): string | undefined {
     const parsed = parse(line);
-    if (parsed.error || !parsed.root || parsed.root.t !== 'obj') return undefined; // not a message: ignored
+    const failed = (code: number, message: string) =>
+      `{"jsonrpc":"2.0","id":null,"error":${JSON.stringify({ code, message })}}`;
+    if (parsed.error || !parsed.root) return failed(-32700, 'parse error');
+    if (parsed.root.t !== 'obj') return failed(-32600, 'invalid request');
     const msg = new Map(parsed.root.entries.map((e) => [e.key, e.value]));
     const method = msg.get('method');
     const id = msg.get('id');
-    if (method?.t !== 'str' || id === undefined || id.t === 'null') return undefined; // a notification or a response
-    const idJson = JSON.stringify(id.t === 'str' || id.t === 'num' ? id.v : null);
+    if (method === undefined) return undefined; // a response: nothing to answer
+    if (id !== undefined && id.t !== 'null' && id.t !== 'str' && id.t !== 'num') {
+      return failed(-32600, 'invalid request: id must be a string or a number');
+    }
+    if (method.t !== 'str') return id === undefined ? undefined : failed(-32600, 'invalid request');
+    if (id === undefined || id.t === 'null') return undefined; // a notification
+    // The id as the client wrote it: a number read into a double loses digits.
+    const idJson = id.t === 'num' ? id.raw : JSON.stringify(id.v);
     const reply = (body: object) =>
       `{"jsonrpc":"2.0","id":${idJson},${JSON.stringify(body).slice(1)}`;
     const error = (code: number, message: string) => reply({ error: { code, message } });
@@ -281,13 +302,12 @@ export class Server {
       case 'tools/list':
         return reply({ result: { tools: TOOLS } });
       case 'tools/call': {
-        // rmcp answers a call it cannot read as a method it does not know.
-        if (params?.t !== 'obj') return error(-32601, method.v);
+        if (params?.t !== 'obj') return error(-32602, 'invalid params: tools/call needs an object');
         const get = (k: string) => params.entries.find((e) => e.key === k)?.value;
         const name = get('name');
         const argv = get('arguments');
         if (name?.t !== 'str' || (argv !== undefined && argv.t !== 'obj' && argv.t !== 'null')) {
-          return error(-32601, method.v);
+          return error(-32602, 'invalid params: a tool name and an arguments object');
         }
         const tool = (TOOL_NAMES as readonly string[]).includes(name.v)
           ? (name.v as (typeof TOOL_NAMES)[number])

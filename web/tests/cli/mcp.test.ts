@@ -61,7 +61,7 @@ it('lists the tools with schemas', async () => {
   ]);
 });
 
-it('answers the protocol as rmcp does', async () => {
+it('answers the protocol', async () => {
   const [c] = await start();
   expect(await c.raw('ping')).toMatchObject({ result: {} });
   expect(await c.raw('resources/list')).toMatchObject({
@@ -76,7 +76,7 @@ it('answers the protocol as rmcp does', async () => {
     clientInfo: { name: 't', version: '0' },
   });
   expect(old.protocolVersion).toBe('2024-11-05');
-  // A line that is not JSON gets no answer; the next request still does.
+  // A line that is not JSON gets a parse error (id null); the next request still works.
   c.child.stdin.write('garbage\n');
   expect(await c.raw('ping')).toMatchObject({ result: {} });
 });

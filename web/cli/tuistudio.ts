@@ -7,7 +7,7 @@
 // the same commands, options, output and exit codes; it has the corrected
 // layout only (the Rust `--layout web` mode is not here).
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname } from 'node:path';
 import {
   Theme,
@@ -35,7 +35,7 @@ import {
 } from '../src/model';
 import { debugStr } from '../src/model/rust';
 import { handlersInCode } from './code';
-import { exists, ioMessage, load, readText, save } from './files';
+import { MAX_SIZE, exists, ioMessage, load, readText, refuseDesignOutput, save } from './files';
 import * as gen from './gen';
 
 declare const __TUISTUDIO_VERSION__: string;
@@ -210,7 +210,7 @@ export function parseSize(v: string): [number, number] {
   };
   const w = num(v.slice(0, cut));
   const h = num(v.slice(cut + 1));
-  if (w === 0 || h === 0 || w > 1000 || h > 1000) throw bad();
+  if (w === 0 || h === 0 || w > MAX_SIZE || h > MAX_SIZE) throw bad();
   return [w, h];
 }
 
@@ -431,6 +431,11 @@ function cmdNew(argv: string[], io: Io): void {
   if (!names.includes(theme)) {
     throw new Fail(`unknown theme ${debugStr(theme)}; the themes are ${names.join(', ')}`);
   }
+  try {
+    mkdirSync(dirname(path), { recursive: true });
+  } catch (e) {
+    throw new Fail(`${dirname(path)}: ${ioMessage(e)}`);
+  }
   save(path, newDesign(name, w, h, theme));
   io.out(`created ${path}\n`);
 }
@@ -482,6 +487,13 @@ function cmdGenerate(argv: string[], io: Io): void | Promise<void> {
     }
     return code;
   };
+  if (out !== undefined) {
+    try {
+      refuseDesignOutput(out);
+    } catch (e) {
+      throw new Fail((e as Error).message);
+    }
+  }
   // Files the code needs beside it (the Go kit), next to the output.
   const support = (o: string) => {
     const dir = dirname(o) === '.' && !o.startsWith('./') ? '.' : dirname(o);

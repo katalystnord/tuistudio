@@ -269,6 +269,17 @@ describe('tuistudio', () => {
     expect(run(['generate', 'cobol', D]).code).toBe(1);
   });
 
+  it('new makes the folder; generate will not write over a design', () => {
+    const o = run(['new', 'deep/er/n.tui', '--name', 'N']);
+    expect(o.code, o.stderr).toBe(0);
+    expect(existsSync(join(dir, 'deep/er/n.tui'))).toBe(true);
+    const before = readFileSync(join(dir, D), 'utf8');
+    const g = run(['generate', 'ink', D, '-o', D]);
+    expect(g.code).toBe(1);
+    expect(g.stderr).toContain('.tui');
+    expect(readFileSync(join(dir, D), 'utf8')).toBe(before);
+  });
+
   it('generate --watch needs an output file', () => {
     const o = run(['generate', 'ratatui', D, '--watch']);
     expect(o.code).toBe(1);

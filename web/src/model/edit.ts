@@ -450,7 +450,14 @@ export function resolve(root: Node, key: string): string {
 function merge(into: Json, from: Json): Json {
   for (const [k, v] of Object.entries(from)) {
     if (v === null) delete into[k];
-    else into[k] = v;
+    // defineProperty: assigning "__proto__" would change the prototype, not set a key.
+    else
+      Object.defineProperty(into, k, {
+        value: v,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
   }
   return into;
 }

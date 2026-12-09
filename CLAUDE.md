@@ -110,7 +110,14 @@ prints to stdout, which is the MCP channel).
 - Differences on purpose: `--version`, `--help` and the MCP `layout`
   argument have no `web` layout (this editor has the corrected one only); an
   edit keeps the file's key order and keys, where Rust rewrites the file in
-  its own field order (and its `Map::remove` reorders keys).
+  its own field order (and its `Map::remove` reorders keys). Since the review
+  (2026-12-09): width and height are 1 to 1000 in MCP as in the CLI (a
+  65535x65535 render ran the server out of memory); JSON-RPC errors use the
+  spec's codes (-32700 for a line that is not JSON, -32600 for a bad id,
+  -32602 for unreadable `tools/call` params) where rmcp ignored the line or
+  said -32601; a numeric id comes back exactly as sent; `generate` will not
+  write over a `.tui`; `edit` reports errors and warnings separately; `new`
+  makes missing folders.
 - Tests: `tests/cli/cli.test.ts` and `mcp.test.ts` (ports of the Rust
   tests, run against a fresh bundle) and `tests/model/edit.test.ts`,
   `inspect.test.ts`. The output was compared byte for byte with the Rust

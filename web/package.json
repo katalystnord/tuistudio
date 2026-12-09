@@ -12,7 +12,9 @@
     "format:check": "prettier --check .",
     "layout-reference": "esbuild scripts/layout-reference.ts --bundle --platform=node --format=cjs --log-level=warning --outfile=node_modules/.cache/layout-reference.cjs && node node_modules/.cache/layout-reference.cjs",
     "test": "vitest run --exclude 'tests/gen/*.pty.test.ts'",
-    "test:gen": "vitest run tests/gen --testTimeout 300000"
+    "test:gen": "vitest run tests/gen --testTimeout 300000",
+    "build:cli": "tsc -p cli && node scripts/build-cli.mjs",
+    "tuistudio": "node scripts/build-cli.mjs && node dist-cli/tuistudio.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.0.0",
@@ -52,5 +55,9 @@
     "typescript-eslint": "^8.39.1",
     "vite": "^7.2.4",
     "vitest": "^5.1.2"
+  },
+  "bin": {
+    "tuistudio": "dist-cli/tuistudio.mjs",
+    "tuistudio-mcp": "dist-cli/tuistudio-mcp.mjs"
   }
 }

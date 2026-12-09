@@ -21,3 +21,22 @@ export { editDistance, formatProblem, isIdentifier, lint, suggest, summary } fro
 export type { Problem, Severity } from './lint';
 export { designForSave, parseDesign, serializeDesign } from './file';
 export type { TuiFile } from './file';
+export { loadTui } from './load';
+export {
+  EditError,
+  Ids,
+  apply,
+  isoFromUnixMillis,
+  newDesign,
+  nowIso,
+  opsFromValue,
+  parseOps,
+  readOps,
+  resolve,
+} from './edit';
+export type { Op } from './edit';
+export * as inspect from './inspect';
+export { describe, shape } from './describe';
+export { check, formatIssue, issueOf, overflowIssues } from './check';
+export type { CheckOptions, Issue } from './check';
+export { debugStr } from './rust';

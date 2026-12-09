@@ -1,0 +1,32 @@
+Main Screen (theme dracula, 12 components; values equal to a type's defaults are left out)
+Screen "Main Screen"  id=root
+  props  width=80 height=24
+  layout gap=0 padding=0
+  style  border=false
+  Tabs "tabs"  id=comp_10
+  Box "body"  id=comp_9
+    props  width=80 height="fill"
+    layout direction="row" padding=0
+    style  border=false
+    Menu "nav"  id=comp_1
+    Box "main"  id=comp_8
+      props  width="fill" height=18
+      Text "title"  id=comp_2
+        props  content="Build status"
+        style  bold=true
+      ProgressBar "progress"  id=comp_3
+        props  value=40
+      Table "jobs"  id=comp_4
+        props  width=50 height=6
+      Box "actions"  id=comp_7
+        layout direction="row" padding=0 gap=2
+        style  border=false
+        Button "run"  id=comp_5
+          props  label="Run"
+          events onClick="handleClick"
+        Button "stop"  id=comp_6
+          props  label="Stop"
+          events onClick="handleClick"
+  Text "footer"  id=comp_11
+    props  content="q quit  r run  ? help"
+    style  color="brightBlack"

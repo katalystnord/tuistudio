@@ -33,7 +33,7 @@ purpose, document, commit, push):
 4. Done 2026-12-09 (`npm run test:gen`). **Proof for exports:** compile and run each export in a pseudo-terminal
    and compare it with the renderer, cell by cell (tuistudio-rs
    `crates/gen/tests/common`), with each language's own checks.
-5. **Tools for agents:** a `tuistudio` command (render as text, check,
+5. Done 2026-12-09 (`web/cli/`, output equal to the Rust CLI and server). **Tools for agents:** a `tuistudio` command (render as text, check,
    inspect, edit, generate `--watch`) and an MCP server, in Node, sharing
    `web/src` code.
 6. **Smaller things:** done 2026-12-09: the strict schema (byte-identical to

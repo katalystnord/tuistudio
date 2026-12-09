@@ -14,6 +14,7 @@ npm run build     # TypeScript compile + Vite production build (tsc -b && vite b
 npm run lint      # ESLint
 npm run preview   # Preview production build locally
 npm test          # Vitest: tests/ (the layout engine's rules and golden boxes)
+npm run build:cli # cli/ bundled into dist-cli/tuistudio.mjs and tuistudio-mcp.mjs
 npm run test:gen  # the generators' pty proof (needs cargo, Go); npm test skips *.pty.test.ts
 node scripts/screenshot-designs.mjs <dir> <design.tui>...   # PNGs, needs npm run dev
 node scripts/check-canvas.mjs [<dir>]   # the real canvas paints render()'s cells; click, hover, drag; needs npm run dev
@@ -88,6 +89,26 @@ DOM or zustand imports here.
 - Following the open file (`utils/fileOps.ts`): a change on disk loads into the
   editor, asking first if there are unsaved changes; `tests/model/follow.test.ts`
   (jsdom) covers it.
+
+### Command line and MCP server (`cli/`, Node only)
+
+`cli/tuistudio.ts` (render, inspect, check, edit, new, generate with
+`--watch`, components, schema) and `cli/mcp.ts` (the same as MCP tools on
+stdio, hand-written JSON-RPC; tool list in `cli/tools.ts`) are ports of the
+Rust rewrite's `crates/cli` and `crates/mcp`, output byte for byte the same.
+`cli/files.ts` reads and writes with Rust's io messages, `cli/code.ts` finds
+event handlers in source (`check --code`), `cli/gen.ts` adapts `src/gen`
+(formats with rustfmt and gofmt when installed). Type-checked by `tsc -p cli`
+(its own tsconfig, with @types/node), bundled by `scripts/build-cli.mjs`.
+
+The model side is headless and lives in `src/model/`: `edit.ts` (structured
+edits, all or nothing, a port of edit.rs), `inspect.ts`, `describe.ts`
+(`components`), `check.ts` (lint plus overflow), `load.ts` (the Rust
+`TuiFile` loader's checks and messages), `json.ts` and `serde.ts`
+(serde_json's parser and messages, line and column included) and `rust.ts`
+(Rust's `{:?}` quoting). Tests: `tests/model/edit.test.ts`,
+`inspect.test.ts`, `tests/cli/` (against a freshly built bundle; the
+`rust.test.ts` comparison runs with `TUISTUDIO_RS=<tuistudio-rs>`).
 
 ### Rendering System (`src/utils/rendering/`)
 

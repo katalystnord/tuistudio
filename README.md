@@ -28,6 +28,57 @@ npm run build      # production bundle in web/dist
 In Chrome and Edge, saving, opening and the export folder use the browser's native
 file pickers. Other browsers fall back to plain downloads and file uploads.
 
+## Command line and MCP
+
+`tuistudio` works with `.tui` designs from a terminal, and `tuistudio-mcp` offers
+the same to a coding agent over MCP (stdio). Both are plain Node programs (Node
+20+), built into `web/dist-cli/` with every dependency bundled:
+
+```bash
+cd web
+npm ci
+npm run build:cli      # web/dist-cli/tuistudio.mjs and tuistudio-mcp.mjs
+npm link               # optional: puts tuistudio and tuistudio-mcp on your PATH
+
+tuistudio render ui/main.tui              # the screen as terminal cells, plus a legend
+tuistudio render ui/main.tui --format ansi256 --size 100x30
+tuistudio inspect ui/main.tui             # the tree, only what differs from defaults
+tuistudio check ui/main.tui --code src    # problems, and handlers missing from the code
+echo '[{"op":"set","target":"title","props":{"content":"Deploys"}}]' | tuistudio edit ui/main.tui -
+tuistudio new ui/settings.tui --name Settings --theme nord
+tuistudio generate ratatui ui/main.tui -o src/ui.rs --watch
+tuistudio components Table
+tuistudio --help                          # every command and option
+```
+
+`generate` writes Ratatui, Bubble Tea, tview, Textual, Ink, OpenTUI, Blessed and
+notcurses code that draws exactly what `render` shows. `check` exits 1 on
+errors (`--strict`: on warnings too).
+
+To give an agent the MCP server, run from the project folder (paths in tool
+calls are relative to it):
+
+```bash
+claude mcp add tuistudio -- tuistudio-mcp
+```
+
+or, without `npm link`, in an MCP client's configuration (`.mcp.json` for Claude
+Code):
+
+```json
+{
+  "mcpServers": {
+    "tuistudio": {
+      "command": "node",
+      "args": ["/path/to/tuistudio/web/dist-cli/tuistudio-mcp.mjs"]
+    }
+  }
+}
+```
+
+Its tools are `render`, `inspect`, `check`, `components`, `edit`, `new_design`
+and `generate`.
+
 ## Desktop app
 
 The desktop build is a [Wails v2](https://wails.io) program that shows the editor in

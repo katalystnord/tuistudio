@@ -4,3 +4,4 @@ wailsjs
 package-lock.json
 # Byte-equal to the Rust generators; formatting would break the comparison.
 tests/gen/golden
+dist-cli

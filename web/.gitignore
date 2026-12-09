@@ -42,3 +42,6 @@ temp/
 
 # Local tool configs
 .superset
+
+# The command line bundles (npm run build:cli)
+dist-cli

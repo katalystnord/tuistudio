@@ -69,6 +69,7 @@ its release workflow, Makefile and `cmd/studio` picker. Write new code instead.
 └── web/                  # the React editor (vendored)
     ├── CLAUDE.md         # frontend architecture notes
     ├── LICENSE           # MIT
+    ├── cli/              # tuistudio and tuistudio-mcp (Node, bundled to dist-cli/)
     └── src/utils/desktop.ts   # the only code that talks to Go
 ```
 
@@ -83,7 +84,38 @@ npm run dev        # Vite dev server on http://localhost:5173
 npm run build      # tsc -b && vite build, output to web/dist
 npm run lint       # one pre-existing error in src/types/export.ts
 npm test           # Vitest (tests/): layout rules and golden boxes
+npm run build:cli  # tsc -p cli, then web/dist-cli/tuistudio.mjs and tuistudio-mcp.mjs
 ```
+
+### Command line and MCP server
+
+`web/cli/` is the Rust rewrite's `tuistudio` command and `tuistudio-mcp` server
+(tuistudio-rs `crates/cli`, `crates/mcp`) ported to Node: same commands, flags,
+output, messages and exit codes; same MCP tools, argument schemas and results.
+`npm run build:cli` bundles each into one file (esbuild, every dependency
+inside), and `package.json` `bin` names them, so `npm link` puts both on the
+PATH. MCP config: `claude mcp add tuistudio -- tuistudio-mcp`, or `node
+<repo>/web/dist-cli/tuistudio-mcp.mjs` as the command (never `npm run`: npm
+prints to stdout, which is the MCP channel).
+
+- The MCP server is hand-written JSON-RPC over stdio (initialize, ping,
+  tools/list, tools/call), not `@modelcontextprotocol/sdk`: four methods did
+  not justify the SDK's dependency tree, and the tool list (`cli/tools.ts`) is
+  the Rust server's, schema for schema.
+- Messages for bad input match serde_json's, line and column included:
+  `src/model/json.ts` parses as serde_json does, `serde.ts` gives its type
+  messages, `load.ts` checks a `.tui` as the Rust `TuiFile` loader does,
+  `edit.ts` reads operations as the Rust `Op` enum. `rust.ts` quotes strings
+  as Rust's `{:?}`.
+- Differences on purpose: `--version`, `--help` and the MCP `layout`
+  argument have no `web` layout (this editor has the corrected one only); an
+  edit keeps the file's key order and keys, where Rust rewrites the file in
+  its own field order (and its `Map::remove` reorders keys).
+- Tests: `tests/cli/cli.test.ts` and `mcp.test.ts` (ports of the Rust
+  tests, run against a fresh bundle) and `tests/model/edit.test.ts`,
+  `inspect.test.ts`. `TUISTUDIO_RS=<tuistudio-rs> npx vitest run
+  tests/cli/rust.test.ts` builds the Rust binaries and compares output byte
+  for byte on every sample design.
 
 Desktop app (Go 1.25+, Node 20+, Wails CLI v2, Linux: `libgtk-3-dev
 libwebkit2gtk-4.1-dev`):

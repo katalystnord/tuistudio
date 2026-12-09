@@ -85,11 +85,13 @@ export function PropertyPanel() {
           </button>
           <button
             onClick={() => {
+              if (selectedComponent.locked) return;
               componentStore.removeComponent(selectedComponent.id);
               selectionStore.clearSelection();
             }}
-            className="p-1 hover:bg-destructive/10 text-destructive rounded transition-colors"
-            title="Delete"
+            disabled={selectedComponent.locked}
+            className="p-1 hover:bg-destructive/10 text-destructive rounded transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            title={selectedComponent.locked ? 'Locked' : 'Delete'}
           >
             <Trash2 className="w-3 h-3" />
           </button>

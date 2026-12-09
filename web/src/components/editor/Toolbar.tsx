@@ -1,6 +1,7 @@
 // Top toolbar with controls
 
 import { useState, useEffect, useRef } from 'react';
+import { COMPONENT_HOTKEYS } from '../../constants/components';
 import {
   Undo2,
   Redo2,
@@ -202,23 +203,7 @@ const SHORTCUT_GROUPS = [
   },
   {
     title: 'Add Component',
-    shortcuts: [
-      { key: 'B', label: 'Button' },
-      { key: 'R', label: 'Box' },
-      { key: 'Y', label: 'Text' },
-      { key: 'I', label: 'TextInput' },
-      { key: 'K', label: 'Checkbox' },
-      { key: 'A', label: 'Radio' },
-      { key: 'S', label: 'Select' },
-      { key: 'O', label: 'Toggle' },
-      { key: 'P', label: 'ProgressBar' },
-      { key: 'N', label: 'Spinner' },
-      { key: 'T', label: 'Tabs' },
-      { key: 'L', label: 'List' },
-      { key: 'E', label: 'Tree' },
-      { key: 'M', label: 'Menu' },
-      { key: 'J', label: 'Spacer' },
-    ],
+    shortcuts: Object.entries(COMPONENT_HOTKEYS).map(([type, key]) => ({ key, label: type })),
   },
 ];
 
@@ -349,7 +334,11 @@ function AboutModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={darkMode ? `${import.meta.env.BASE_URL}logo-tui-studio_dark.svg` : `${import.meta.env.BASE_URL}logo-tui-studio_light.svg`}
+          src={
+            darkMode
+              ? `${import.meta.env.BASE_URL}logo-tui-studio_dark.svg`
+              : `${import.meta.env.BASE_URL}logo-tui-studio_light.svg`
+          }
           alt="TUIStudio"
           className="w-16 h-16"
         />
@@ -842,7 +831,11 @@ export function Toolbar() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-0.5">
             <img
-              src={themeStore.darkMode ? `${import.meta.env.BASE_URL}logo-tui-studio_dark.svg` : `${import.meta.env.BASE_URL}logo-tui-studio_light.svg`}
+              src={
+                themeStore.darkMode
+                  ? `${import.meta.env.BASE_URL}logo-tui-studio_dark.svg`
+                  : `${import.meta.env.BASE_URL}logo-tui-studio_light.svg`
+              }
               alt="TUIStudio"
               className="w-7 h-7"
             />

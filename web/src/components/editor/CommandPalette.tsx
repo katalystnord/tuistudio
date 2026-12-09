@@ -1,6 +1,7 @@
 // Command palette for quick access to commands and components
 
 import { useState, useEffect, useRef } from 'react';
+import { save } from '../../utils/commands';
 import {
   Search,
   FileDown,
@@ -62,8 +63,8 @@ export function CommandPalette({ isOpen, onClose, onAddComponent }: CommandPalet
       description: 'Save design to file',
       icon: Save,
       action: () => {
-        window.dispatchEvent(new Event('command-save'));
         onClose();
+        save();
       },
       category: 'action',
       shortcut: 'Ctrl+S',

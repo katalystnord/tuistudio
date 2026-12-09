@@ -551,3 +551,39 @@ export function canHaveChildren(type: import('../types').ComponentType): boolean
   const containerTypes = ['Screen', 'Box', 'Grid', 'Modal', 'Tabs', 'Menu', 'List', 'Tree'];
   return containerTypes.includes(type);
 }
+
+/**
+ * The key that adds each component, as the floating toolbar shows it. The one
+ * table: the shortcut handler (App.tsx), the toolbar and the Help list read it.
+ */
+export const COMPONENT_HOTKEYS: Partial<Record<ComponentType, string>> = {
+  Box: 'X',
+  Grid: 'G',
+  Spacer: 'J',
+  Modal: 'O',
+  Button: 'B',
+  TextInput: 'I',
+  Checkbox: 'K',
+  Radio: 'R',
+  Select: 'D',
+  Toggle: 'E',
+  Text: 'Y',
+  Spinner: 'N',
+  ProgressBar: 'P',
+  Table: 'A',
+  List: 'U',
+  Tree: 'Z',
+  Menu: 'M',
+  Tabs: 'T',
+  Breadcrumb: 'C',
+  Slot: 'S',
+};
+
+/** The component a key adds, if any (no modifiers; case ignored). */
+export function componentForKey(key: string): ComponentType | undefined {
+  const k = key.toUpperCase();
+  for (const [type, hotkey] of Object.entries(COMPONENT_HOTKEYS)) {
+    if (hotkey === k) return type as ComponentType;
+  }
+  return undefined;
+}

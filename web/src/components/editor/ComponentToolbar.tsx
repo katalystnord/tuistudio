@@ -16,7 +16,7 @@ import {
 import { ComponentType } from '../../types';
 import { dragStore } from '../../hooks/useDragAndDrop';
 import { useComponentStore, useSelectionStore } from '../../stores';
-import { COMPONENT_LIBRARY } from '../../constants/components';
+import { COMPONENT_HOTKEYS, COMPONENT_LIBRARY } from '../../constants/components';
 import { getComponentIcon } from './componentIcons';
 
 type ToolbarPosition = 'TL' | 'T' | 'TR' | 'BL' | 'B' | 'BR' | 'custom';
@@ -54,7 +54,6 @@ interface ComponentGroup {
 interface ComponentItem {
   type: ComponentType;
   label: string;
-  hotkey?: string;
 }
 
 const COMPONENT_GROUPS: ComponentGroup[] = [
@@ -63,10 +62,10 @@ const COMPONENT_GROUPS: ComponentGroup[] = [
     name: 'Layout',
     icon: LayoutGrid,
     items: [
-      { type: 'Box', label: 'Box', hotkey: 'X' },
-      { type: 'Grid', label: 'Grid', hotkey: 'G' },
-      { type: 'Spacer', label: 'Spacer', hotkey: 'J' },
-      { type: 'Modal', label: 'Modal', hotkey: 'O' },
+      { type: 'Box', label: 'Box' },
+      { type: 'Grid', label: 'Grid' },
+      { type: 'Spacer', label: 'Spacer' },
+      { type: 'Modal', label: 'Modal' },
     ],
   },
   {
@@ -74,12 +73,12 @@ const COMPONENT_GROUPS: ComponentGroup[] = [
     name: 'Input',
     icon: TextCursorInput,
     items: [
-      { type: 'Button', label: 'Button', hotkey: 'B' },
-      { type: 'TextInput', label: 'Text Input', hotkey: 'I' },
-      { type: 'Checkbox', label: 'Checkbox', hotkey: 'K' },
-      { type: 'Radio', label: 'Radio', hotkey: 'R' },
-      { type: 'Select', label: 'Select', hotkey: 'D' },
-      { type: 'Toggle', label: 'Toggle', hotkey: 'E' },
+      { type: 'Button', label: 'Button' },
+      { type: 'TextInput', label: 'Text Input' },
+      { type: 'Checkbox', label: 'Checkbox' },
+      { type: 'Radio', label: 'Radio' },
+      { type: 'Select', label: 'Select' },
+      { type: 'Toggle', label: 'Toggle' },
     ],
   },
   {
@@ -87,10 +86,10 @@ const COMPONENT_GROUPS: ComponentGroup[] = [
     name: 'Display',
     icon: Eye,
     items: [
-      { type: 'Text', label: 'Text', hotkey: 'Y' },
+      { type: 'Text', label: 'Text' },
 
-      { type: 'Spinner', label: 'Spinner', hotkey: 'N' },
-      { type: 'ProgressBar', label: 'Progress Bar', hotkey: 'P' },
+      { type: 'Spinner', label: 'Spinner' },
+      { type: 'ProgressBar', label: 'Progress Bar' },
       { type: 'Slot', label: 'Slot' },
     ],
   },
@@ -99,9 +98,9 @@ const COMPONENT_GROUPS: ComponentGroup[] = [
     name: 'Data',
     icon: Table2,
     items: [
-      { type: 'Table', label: 'Table', hotkey: 'A' },
-      { type: 'List', label: 'List', hotkey: 'U' },
-      { type: 'Tree', label: 'Tree', hotkey: 'Z' },
+      { type: 'Table', label: 'Table' },
+      { type: 'List', label: 'List' },
+      { type: 'Tree', label: 'Tree' },
     ],
   },
   {
@@ -109,9 +108,9 @@ const COMPONENT_GROUPS: ComponentGroup[] = [
     name: 'Navigation',
     icon: MenuIcon,
     items: [
-      { type: 'Menu', label: 'Menu', hotkey: 'M' },
-      { type: 'Tabs', label: 'Tabs', hotkey: 'T' },
-      { type: 'Breadcrumb', label: 'Breadcrumb', hotkey: 'C' },
+      { type: 'Menu', label: 'Menu' },
+      { type: 'Tabs', label: 'Tabs' },
+      { type: 'Breadcrumb', label: 'Breadcrumb' },
     ],
   },
 ];
@@ -238,34 +237,6 @@ export function ComponentToolbar({ docked = false }: ComponentToolbarProps) {
     },
     [componentStore, selectionStore]
   );
-
-  // Handle keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger if typing in an input or if a modifier key is held
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        return;
-      }
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
-        return;
-      }
-
-      // Find matching component by hotkey
-      for (const group of COMPONENT_GROUPS) {
-        for (const item of group.items) {
-          if (item.hotkey === e.key.toUpperCase() || item.hotkey?.toLowerCase() === e.key) {
-            e.preventDefault();
-            // Add component directly via keyboard shortcut
-            addComponentDirectly(item.type, group.id);
-            return;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [addComponentDirectly]);
 
   // Handle drag to reposition
   const handleDragStart = (e: React.MouseEvent) => {
@@ -458,9 +429,9 @@ export function ComponentToolbar({ docked = false }: ComponentToolbarProps) {
                           </span>
                           <span className="text-xs">{item.label}</span>
                         </div>
-                        {item.hotkey && (
+                        {COMPONENT_HOTKEYS[item.type] && (
                           <span className="text-[10px] text-muted-foreground group-hover:text-foreground ml-4">
-                            {item.hotkey}
+                            {COMPONENT_HOTKEYS[item.type]}
                           </span>
                         )}
                       </button>
@@ -598,9 +569,9 @@ export function ComponentToolbar({ docked = false }: ComponentToolbarProps) {
                           </span>
                           <span className="text-xs">{item.label}</span>
                         </div>
-                        {item.hotkey && (
+                        {COMPONENT_HOTKEYS[item.type] && (
                           <span className="text-[10px] text-muted-foreground group-hover:text-foreground ml-4">
-                            {item.hotkey}
+                            {COMPONENT_HOTKEYS[item.type]}
                           </span>
                         )}
                       </button>

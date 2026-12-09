@@ -68,7 +68,7 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    50-step history one entry per mousemove or component; moving a component
    down within its parent lands one slot too far; paste loses a Box's fixed
    size.
-5. **Keys and commands:** two hotkey maps disagree (Help documents the one
+5. Done: **Keys and commands:** two hotkey maps disagree (Help documents the one
    that loses); Ctrl+Z in a text field undoes the design; the palette's Save
    and the tree's Copy send events nobody hears; light mode is lost on
    reload; PropertyPanel Delete ignores `locked`.

@@ -1,6 +1,7 @@
 // Hierarchical component tree view
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { copySelection } from '../../utils/commands';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Lock, Unlock, AlertTriangle } from 'lucide-react';
 import { useComponentStore, useSelectionStore } from '../../stores';
 import type { ComponentNode } from '../../types';
@@ -67,9 +68,8 @@ function ContextMenu({ state, node, onClose }: ContextMenuProps) {
 
   const handleCopy = () =>
     run(() => {
-      // Dispatch the same copy event handled in App.tsx
       selectionStore.select(node.id);
-      window.dispatchEvent(new CustomEvent('tree-context-copy', { detail: { id: node.id } }));
+      copySelection();
     });
 
   const handleCopyStyle = () =>

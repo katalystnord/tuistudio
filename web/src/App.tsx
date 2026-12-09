@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { cloneNode } from './utils/treeUtils';
 import './App.css';
 import { EditorLayout } from './components/editor/EditorLayout';
 import { Toolbar } from './components/editor/Toolbar';
@@ -8,22 +7,15 @@ import { Canvas } from './components/editor/Canvas';
 import { PropertyPanel } from './components/properties/PropertyPanel';
 import { CommandPalette } from './components/editor/CommandPalette';
 import { useComponentStore, useSelectionStore } from './stores';
-import { openTuiFile, saveToCurrentFile, startFileFollowing } from './utils/fileOps';
-import { COMPONENT_LIBRARY } from './constants/components';
+import { openTuiFile, startFileFollowing } from './utils/fileOps';
+import { copySelection, paste, save, saveAs } from './utils/commands';
+import { COMPONENT_LIBRARY, componentForKey } from './constants/components';
 import type { ComponentType } from './types';
-
-// In-memory clipboard for component copy/paste
-let componentClipboard: import('./types').ComponentNode[] = [];
 
 function App() {
   const componentStore = useComponentStore();
   const selectionStore = useSelectionStore();
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-
-  // Enable dark mode
-  useEffect(() => {
-    document.documentElement.classList.add('dark');
-  }, []);
 
   // Desktop: open a .tui file named on the command line, and follow the open
   // file when another program changes it.
@@ -127,15 +119,19 @@ function App() {
         return;
       }
 
-      // Undo (Ctrl/Cmd+Z)
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+      // Undo (Ctrl/Cmd+Z); in a text field the field's own undo runs.
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey && !isTyping) {
         e.preventDefault();
         componentStore.undo();
         return;
       }
 
       // Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)
-      if ((e.metaKey || e.ctrlKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        (e.key === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) &&
+        !isTyping
+      ) {
         e.preventDefault();
         componentStore.redo();
         return;
@@ -148,43 +144,13 @@ function App() {
         return;
       }
 
-      // Copy (Ctrl/Cmd+C) — copy selected components to in-memory clipboard
+      // Copy and paste components (Ctrl/Cmd+C, Ctrl/Cmd+V)
       if ((e.metaKey || e.ctrlKey) && e.key === 'c' && !isTyping) {
-        const selectedIds = Array.from(selectionStore.selectedIds);
-        if (selectedIds.length > 0) {
-          e.preventDefault();
-          componentClipboard = selectedIds
-            .map((id) => componentStore.getComponent(id))
-            .filter((c): c is import('./types').ComponentNode => !!c && c.id !== 'root')
-            .map((c) => cloneNode(c));
-        }
+        if (copySelection() > 0) e.preventDefault();
         return;
       }
-
-      // Paste (Ctrl/Cmd+V) — paste clipboard components with a small offset
       if ((e.metaKey || e.ctrlKey) && e.key === 'v' && !isTyping) {
-        if (componentClipboard.length > 0) {
-          e.preventDefault();
-          const root = componentStore.root;
-          const parentId = root?.id;
-          if (!parentId) return;
-          // Each copy a little down and right of its original, all as
-          // one undo step, sizes and children as they were.
-          const newIds: string[] = [];
-          componentStore.batch(() => {
-            for (const original of componentClipboard) {
-              const copy = cloneNode(original);
-              copy.layout = {
-                ...copy.layout,
-                x: ((copy.layout.x as number) ?? 0) + 2,
-                y: ((copy.layout.y as number) ?? 0) + 2,
-              };
-              const id = componentStore.insertSubtree(parentId, copy);
-              if (id) newIds.push(id);
-            }
-          });
-          if (newIds.length === 1) selectionStore.select(newIds[0]);
-        }
+        if (paste() > 0) e.preventDefault();
         return;
       }
 
@@ -200,13 +166,8 @@ function App() {
       // Ctrl/Cmd+Shift+S always asks where.
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (e.shiftKey) {
-          window.dispatchEvent(new Event('open-save-dialog'));
-          return;
-        }
-        void saveToCurrentFile().then((done) => {
-          if (!done) window.dispatchEvent(new Event('open-save-dialog'));
-        });
+        if (e.shiftKey) saveAs();
+        else save();
         return;
       }
 
@@ -253,25 +214,7 @@ function App() {
         !e.altKey &&
         !e.shiftKey
       ) {
-        const hotkeyMap: Record<string, ComponentType> = {
-          b: 'Button',
-          r: 'Box',
-          k: 'Checkbox',
-          a: 'Radio',
-          s: 'Select',
-          i: 'TextInput',
-          o: 'Toggle',
-          p: 'ProgressBar',
-          n: 'Spinner',
-          y: 'Text',
-          t: 'Tabs',
-          l: 'List',
-          e: 'Tree',
-          m: 'Menu',
-          j: 'Spacer',
-        };
-
-        const componentType = hotkeyMap[e.key.toLowerCase()];
+        const componentType = componentForKey(e.key);
         if (componentType) {
           e.preventDefault();
           handleAddComponent(componentType);

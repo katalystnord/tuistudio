@@ -199,7 +199,7 @@ kit) together, and the pty tests prove they still agree.
   and three cell sizes, and on a buffer with every box character and modifier.
   `scripts/check-canvas.mjs` runs the same check on the editor's real canvas.
 - `CommandPalette.tsx`: Cmd/Ctrl+P to open; supports component quick-add and commands.
-- `App.tsx`: Wires global keyboard shortcuts (component hotkeys, delete, undo/redo, command palette).
+- `App.tsx`: the one keyboard shortcut handler (component keys, delete, undo/redo, copy/paste, save, command palette). The keys that add components are `COMPONENT_HOTKEYS` in `constants/components.ts`, which the floating toolbar and Help also read. Copy, paste and save are functions in `utils/commands.ts`, shared by the shortcuts, the command palette and the tree menu.
 
 ## Tech Stack
 

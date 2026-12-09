@@ -1,0 +1,138 @@
+// The layout engine's rules, one test per fix, and every box of the sample
+// designs against the Rust rewrite's corrected engine (fixed-golden.json,
+// written by tuistudio-rs's `dump_layout` example on 2026-12-09).
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { LayoutEngine } from '../../src/utils/layout';
+import type { ComponentNode } from '../../src/types';
+
+type Json = Record<string, unknown>;
+
+function lay(root: Json, width = 80, height = 25) {
+  const engine = new LayoutEngine();
+  engine.calculateLayout(root as unknown as ComponentNode, width, height, false);
+  return engine;
+}
+
+function rect(e: LayoutEngine, id: string) {
+  const l = e.getLayout(id);
+  if (!l) throw new Error(`no layout for ${id}`);
+  return [l.x, l.y, l.width, l.height];
+}
+
+const node = (id: string, type: string, props: Json, layout: Json, style: Json, children: Json[] = []) => ({
+  id,
+  type,
+  name: id,
+  props,
+  layout,
+  style,
+  events: {},
+  children,
+});
+
+const text = (id: string, content: string, props: Json = {}) =>
+  node(id, 'Text', { ...props, content }, { type: 'none' }, {});
+
+/** A 60x20 screen without border or padding, laying out `children` in a column. */
+const column = (layout: Json, children: Json[], style: Json = { border: false }) =>
+  node('root', 'Screen', { width: 60, height: 20 }, { type: 'flexbox', direction: 'column', ...layout }, style, children);
+
+describe('fixes', () => {
+  test('1: auto and unset sizes are natural, not one cell', () => {
+    expect(rect(lay(column({}, [text('t', 'Hello world')])), 't')).toEqual([0, 0, 11, 1]);
+    const e = lay(
+      column({}, [
+        node('f', 'Box', { width: 'fill', height: 3 }, { type: 'none' }, {}),
+        text('long', 'word '.repeat(20)),
+      ])
+    );
+    expect(rect(e, 'f')[2]).toBe(60);
+    // 100 columns of text are clamped to 60 and wrap to 2 lines.
+    expect(rect(e, 'long')).toEqual([0, 3, 60, 2]);
+  });
+
+  test('2: children sit inside the parent border', () => {
+    const d = column({}, [text('t', 'Hi there!!')], { border: true });
+    expect(rect(lay(d), 't')).toEqual([1, 1, 10, 1]);
+    // Only the sides that are drawn take room.
+    const open = column({}, [text('t', 'Hi there!!')], { border: true, borderLeft: false });
+    expect(rect(lay(open), 't')[0]).toBe(0);
+  });
+
+  test('3: align stretch stretches', () => {
+    expect(rect(lay(column({ align: 'stretch' }, [text('t', 'Hi')])), 't')[2]).toBe(60);
+  });
+
+  test('4: per-side padding counts', () => {
+    const d = column({ padding: { top: 1, right: 2, bottom: 0, left: 3 }, align: 'stretch' }, [text('t', 'Hi')]);
+    expect(rect(lay(d), 't')).toEqual([3, 1, 55, 1]);
+  });
+
+  test('5: grid auto sizes apply and stay in their cell', () => {
+    const grid = node(
+      'root',
+      'Grid',
+      { width: 60, height: 10 },
+      { type: 'grid', columns: 2, rows: 1, columnGap: 0 },
+      {},
+      [text('t', 'x'.repeat(40), { width: 'auto', height: 'auto' })]
+    );
+    // Cells are 30 wide: the natural 40 is clamped to the cell.
+    expect(rect(lay(grid), 't')[2]).toBe(30);
+  });
+
+  test('6: text is measured in terminal columns', () => {
+    // 世界 is 4 columns wide but 2 UTF-16 units.
+    expect(rect(lay(column({}, [text('t', '世界世界世界')])), 't')[2]).toBe(12);
+    expect(rect(lay(column({}, [text('t', 'café café ok')])), 't')[2]).toBe(12);
+  });
+
+  test('a size the parent resolved is final', () => {
+    const inner = node(
+      'b',
+      'Box',
+      { width: 20, height: 'auto' },
+      { type: 'flexbox', direction: 'column' },
+      { border: true },
+      [text('l1', 'one'), text('l2', 'two')]
+    );
+    const e = lay(column({ gap: 1 }, [inner, text('after', 'after')]));
+    const [, by, , bh] = rect(e, 'b');
+    expect(bh).toBe(4); // 2 lines and the border
+    expect(rect(e, 'after')[1]).toBe(by + bh + 1);
+    expect(rect(e, 'l2')[1]).toBe(2); // inside the border, below l1
+  });
+
+  test("a Text's height follows its wrapped lines", () => {
+    expect(rect(lay(column({}, [text('t', 'aaa bbb ccc ddd', { width: 7 })])), 't')).toEqual([0, 0, 7, 2]);
+  });
+
+  test('overflow is measured inside the border', () => {
+    // 19 rows fit in the 20-row box but not inside its 18-row border.
+    const e = lay(column({}, [text('t', 'x', { height: 19 })], { border: true }));
+    expect(e.getNodesWithWarnings()).toContain('t');
+  });
+});
+
+describe('the sample designs match the Rust engine', () => {
+  const dir = join(__dirname, 'designs');
+  const golden = JSON.parse(readFileSync(join(__dirname, 'fixed-golden.json'), 'utf8')) as Record<
+    string,
+    { boxes: Record<string, number[]>; warnings: string[] }
+  >;
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.tui'))) {
+    const name = file.replace(/\.tui$/, '');
+    test(name, () => {
+      const design = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+      const e = lay(design.tree);
+      const want = golden[name];
+      const got: Record<string, number[]> = {};
+      for (const id of Object.keys(want.boxes)) got[id] = rect(e, id);
+      expect(got).toEqual(want.boxes);
+      expect([...e.getNodesWithWarnings()].sort()).toEqual([...want.warnings].sort());
+    });
+  }
+});

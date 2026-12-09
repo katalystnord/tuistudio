@@ -1,0 +1,69 @@
+{
+  "version": "1",
+  "meta": { "name": "Edge cases", "theme": "nord" },
+  "tree": {
+    "id": "root", "type": "Screen", "name": "Edge cases",
+    "props": { "width": 60, "height": 14 },
+    "layout": { "type": "absolute" },
+    "style": { "border": false },
+    "events": {},
+    "children": [
+      { "id": "g", "type": "Box", "name": "gradient", "props": { "width": 12, "height": 4 },
+        "layout": { "type": "none", "x": 1, "y": 1 },
+        "style": { "border": true, "borderStyle": "ascii", "borderTop": true, "borderBottom": true,
+                   "borderLeft": false, "color": "cyan",
+                   "backgroundGradient": { "angle": 90, "stops": [
+                     { "position": 0, "color": "#203040" }, { "position": 100, "color": "#80c0ff" } ] } },
+        "events": {},
+        "children": [
+          { "id": "gw", "type": "Text", "name": "wide on gradient", "props": { "content": "世界 cafe\u0301" },
+            "layout": {}, "style": { "color": "white" }, "events": {}, "children": [] }
+        ] },
+      { "id": "s", "type": "Box", "name": "mixed sides", "props": { "width": 12, "height": 4 },
+        "layout": { "type": "none", "x": 15, "y": 1 },
+        "style": { "border": true, "borderStyle": "double", "borderLeftStyle": "bold",
+                   "borderCorners": false, "borderColor": "yellow" },
+        "events": {}, "children": [] },
+      { "id": "f", "type": "Box", "name": "filled", "props": { "width": 14, "height": 4 },
+        "layout": { "type": "none", "x": 29, "y": 1 },
+        "style": { "border": true, "borderStyle": "hidden", "backgroundColor": "blue", "color": "white" },
+        "events": {},
+        "children": [
+          { "id": "t", "type": "Text", "name": "on fill", "props": { "content": "über 世界 wide", "align": "center" },
+            "layout": { "type": "none" }, "style": { "italic": true, "underline": true },
+            "events": {}, "children": [] } ] },
+      { "id": "m", "type": "Modal", "name": "narrow modal",
+        "props": { "width": 12, "height": 5, "title": "A title far too long" },
+        "layout": { "type": "none", "x": 45, "y": 1 },
+        "style": { "border": true, "borderStyle": "rounded", "color": "red" },
+        "events": {}, "children": [] },
+      { "id": "o", "type": "Box", "name": "off canvas", "props": { "width": 12, "height": 5 },
+        "layout": { "type": "none", "x": 52, "y": 7 },
+        "style": { "border": true, "borderStyle": "single", "color": "green" },
+        "events": {},
+        "children": [
+          { "id": "ot", "type": "Text", "name": "cut text", "props": { "content": "runs past the edge" },
+            "layout": { "type": "none" }, "style": {}, "events": {}, "children": [] } ] },
+      { "id": "sl", "type": "Slot", "name": "log", "props": { "width": 20, "height": 5 },
+        "layout": { "type": "none", "x": 1, "y": 7 },
+        "style": {}, "events": {}, "children": [] },
+      { "id": "w", "type": "Button", "name": "wide cut",
+        "props": { "width": 6, "height": 3, "label": "a世界" },
+        "layout": { "type": "none", "x": 24, "y": 7 },
+        "style": { "border": true, "bold": true, "strikethrough": true },
+        "events": { "onClick": "openLog" }, "children": [] },
+      { "id": "li", "type": "List", "name": "coloured list",
+        "props": { "width": 16, "height": 3, "items": ["one", "two"], "selectedIndex": 1 },
+        "layout": { "type": "none", "x": 32, "y": 8 },
+        "style": { "border": false, "color": "black", "backgroundColor": "cyan" },
+        "events": {}, "children": [] },
+      { "id": "gv", "type": "Box", "name": "upward gradient", "props": { "width": 8, "height": 4 },
+        "layout": { "type": "none", "x": 22, "y": 10 },
+        "style": { "border": false,
+                   "backgroundGradient": { "angle": 200, "stops": [
+                     { "position": 0, "color": "#102030" }, { "position": 40, "color": "#a04060" },
+                     { "position": 100, "color": "#f0e080" } ] } },
+        "events": {}, "children": [] }
+    ]
+  }
+}

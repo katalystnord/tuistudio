@@ -1,0 +1,748 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Main Screen",
+    "theme": "dracula",
+    "savedAt": "2026-12-08T00:00:00.000Z"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Main Screen",
+    "props": {
+      "width": 80,
+      "height": 24,
+      "theme": "dracula"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "comp_5",
+        "type": "Box",
+        "name": "row-start-start",
+        "props": {
+          "width": 78,
+          "height": 5
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0,
+          "justify": "start",
+          "align": "start"
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_1",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "A",
+              "disabled": false,
+              "iconLeft": "",
+              "iconLeftEnabled": false,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "separated": false,
+              "width": 7,
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_2",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "middle",
+              "wrap": false,
+              "align": "left",
+              "width": 9,
+              "height": 2
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_3",
+            "type": "Checkbox",
+            "name": "Checkbox",
+            "props": {
+              "label": "check",
+              "checked": false,
+              "checkedIcon": "✓",
+              "uncheckedIcon": " ",
+              "width": 11,
+              "height": 4
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "checkedColor": "green",
+              "uncheckedColor": "white",
+              "labelColor": "white"
+            },
+            "events": {
+              "onChange": "handleChange"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_4",
+            "type": "Spacer",
+            "name": "Spacer",
+            "props": {
+              "width": 1,
+              "height": 1
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_10",
+        "type": "Box",
+        "name": "row-center-center",
+        "props": {
+          "width": 78,
+          "height": 5
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0,
+          "justify": "center",
+          "align": "center"
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_6",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "A",
+              "disabled": false,
+              "iconLeft": "",
+              "iconLeftEnabled": false,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "separated": false,
+              "width": 7,
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_7",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "middle",
+              "wrap": false,
+              "align": "left",
+              "width": 9,
+              "height": 2
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_8",
+            "type": "Checkbox",
+            "name": "Checkbox",
+            "props": {
+              "label": "check",
+              "checked": false,
+              "checkedIcon": "✓",
+              "uncheckedIcon": " ",
+              "width": 11,
+              "height": 4
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "checkedColor": "green",
+              "uncheckedColor": "white",
+              "labelColor": "white"
+            },
+            "events": {
+              "onChange": "handleChange"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_9",
+            "type": "Spacer",
+            "name": "Spacer",
+            "props": {
+              "width": 1,
+              "height": 1
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_15",
+        "type": "Box",
+        "name": "row-end-end",
+        "props": {
+          "width": 78,
+          "height": 5
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0,
+          "justify": "end",
+          "align": "end"
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_11",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "A",
+              "disabled": false,
+              "iconLeft": "",
+              "iconLeftEnabled": false,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "separated": false,
+              "width": 7,
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_12",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "middle",
+              "wrap": false,
+              "align": "left",
+              "width": 9,
+              "height": 2
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_13",
+            "type": "Checkbox",
+            "name": "Checkbox",
+            "props": {
+              "label": "check",
+              "checked": false,
+              "checkedIcon": "✓",
+              "uncheckedIcon": " ",
+              "width": 11,
+              "height": 4
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "checkedColor": "green",
+              "uncheckedColor": "white",
+              "labelColor": "white"
+            },
+            "events": {
+              "onChange": "handleChange"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_14",
+            "type": "Spacer",
+            "name": "Spacer",
+            "props": {
+              "width": 1,
+              "height": 1
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_20",
+        "type": "Box",
+        "name": "row-space-between-start",
+        "props": {
+          "width": 78,
+          "height": 5
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0,
+          "justify": "space-between",
+          "align": "start"
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_16",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "A",
+              "disabled": false,
+              "iconLeft": "",
+              "iconLeftEnabled": false,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "separated": false,
+              "width": 7,
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_17",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "middle",
+              "wrap": false,
+              "align": "left",
+              "width": 9,
+              "height": 2
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_18",
+            "type": "Checkbox",
+            "name": "Checkbox",
+            "props": {
+              "label": "check",
+              "checked": false,
+              "checkedIcon": "✓",
+              "uncheckedIcon": " ",
+              "width": 11,
+              "height": 4
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "checkedColor": "green",
+              "uncheckedColor": "white",
+              "labelColor": "white"
+            },
+            "events": {
+              "onChange": "handleChange"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_19",
+            "type": "Spacer",
+            "name": "Spacer",
+            "props": {
+              "width": 1,
+              "height": 1
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_25",
+        "type": "Box",
+        "name": "row-space-around-center",
+        "props": {
+          "width": 78,
+          "height": 5
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0,
+          "justify": "space-around",
+          "align": "center"
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_21",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "A",
+              "disabled": false,
+              "iconLeft": "",
+              "iconLeftEnabled": false,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "separated": false,
+              "width": 7,
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_22",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "middle",
+              "wrap": false,
+              "align": "left",
+              "width": 9,
+              "height": 2
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_23",
+            "type": "Checkbox",
+            "name": "Checkbox",
+            "props": {
+              "label": "check",
+              "checked": false,
+              "checkedIcon": "✓",
+              "uncheckedIcon": " ",
+              "width": 11,
+              "height": 4
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "checkedColor": "green",
+              "uncheckedColor": "white",
+              "labelColor": "white"
+            },
+            "events": {
+              "onChange": "handleChange"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_24",
+            "type": "Spacer",
+            "name": "Spacer",
+            "props": {
+              "width": 1,
+              "height": 1
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

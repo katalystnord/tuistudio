@@ -13,9 +13,12 @@ npm run dev       # Start Vite dev server with hot reload
 npm run build     # TypeScript compile + Vite production build (tsc -b && vite build)
 npm run lint      # ESLint
 npm run preview   # Preview production build locally
+npm test          # Vitest: tests/ (the layout engine's rules and golden boxes)
+node scripts/screenshot-designs.mjs <dir> <design.tui>...   # PNGs, needs npm run dev
 ```
 
-No test runner is configured.
+Tests live in `tests/`, outside `src/`, so the app's `tsc -b` does not compile
+them. A new rule needs a test that fails when the rule is broken on purpose.
 
 ## Architecture
 
@@ -37,6 +40,15 @@ No test runner is configured.
 
 - `engine.ts`: Orchestrates layout calculation; dispatches to flexbox, grid, or absolute sub-engines.
 - `flexbox.ts` / `grid.ts` / `absolute.ts`: Individual layout algorithm implementations.
+- `autosize.ts`: natural (`auto`) sizes; `node.ts`: reading props, padding (per
+  side) and border sides; `measure.ts`: text width in terminal columns and wrap.
+- The rules (2026-12-09, listed at the top of `engine.ts`): auto and unset sizes
+  are natural, children sit inside the parent's border, `align: stretch`
+  stretches, per-side padding counts, a size the parent resolved is final, a
+  Text's height follows its wrapped lines, text is measured in terminal columns.
+  `tests/layout/layout.test.ts` has one test per rule and checks every box of
+  the sample designs in `tests/layout/designs/` against `fixed-golden.json`,
+  computed by the Rust rewrite's engine, which proved the same rules.
 
 ### Rendering System (`src/utils/rendering/`)
 

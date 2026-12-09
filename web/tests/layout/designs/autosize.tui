@@ -1,0 +1,409 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Main Screen",
+    "theme": "dracula",
+    "savedAt": "2026-12-08T00:00:00.000Z"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Main Screen",
+    "props": {
+      "width": 80,
+      "height": 24,
+      "theme": "dracula"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 1,
+      "padding": 1
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "comp_11",
+        "type": "Menu",
+        "name": "menubar",
+        "props": {
+          "menuStyle": "plain",
+          "items": [
+            {
+              "label": "File",
+              "icon": "",
+              "hotkey": "",
+              "separator": true
+            },
+            {
+              "label": "Edit",
+              "icon": "",
+              "hotkey": ""
+            },
+            {
+              "label": "View",
+              "icon": "",
+              "hotkey": "F3"
+            }
+          ],
+          "selectedIndex": 0,
+          "width": "auto",
+          "height": "auto"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "x": 0,
+          "y": 0,
+          "gap": 2
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_4",
+        "type": "Box",
+        "name": "auto-row",
+        "props": {
+          "width": "auto",
+          "height": "auto"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 1,
+          "gap": 1,
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_1",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "Save",
+              "disabled": false,
+              "iconLeft": "^S",
+              "iconLeftEnabled": true,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "separated": false,
+              "width": "auto",
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_2",
+            "type": "Button",
+            "name": "Button",
+            "props": {
+              "label": "Add",
+              "disabled": false,
+              "iconLeft": "+",
+              "iconLeftEnabled": true,
+              "iconRight": "",
+              "iconRightEnabled": false,
+              "number": 3,
+              "separated": true,
+              "width": "auto",
+              "height": "auto"
+            },
+            "layout": {
+              "type": "none",
+              "padding": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "white",
+              "bold": true
+            },
+            "events": {
+              "onClick": "handleClick"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_3",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "two\nlines",
+              "wrap": false,
+              "align": "left"
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_7",
+        "type": "Box",
+        "name": "auto-col",
+        "props": {
+          "width": "auto",
+          "height": "auto"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "column",
+          "padding": 0,
+          "gap": 0,
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_5",
+            "type": "List",
+            "name": "List",
+            "props": {
+              "items": [
+                {
+                  "label": "Item 1",
+                  "icon": "•",
+                  "hotkey": "1"
+                },
+                {
+                  "label": "Item 2",
+                  "icon": "•",
+                  "hotkey": "2"
+                },
+                {
+                  "label": "Item 3",
+                  "icon": "•",
+                  "hotkey": "3"
+                }
+              ],
+              "selectedIndex": 0,
+              "width": "auto",
+              "height": "auto"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "white"
+            },
+            "events": {
+              "onSelect": "handleSelect"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_6",
+            "type": "Tree",
+            "name": "Tree",
+            "props": {
+              "items": [
+                {
+                  "label": "Root",
+                  "icon": "📁",
+                  "expanded": true,
+                  "children": [
+                    {
+                      "label": "Child 1",
+                      "icon": "📄",
+                      "children": []
+                    },
+                    {
+                      "label": "Child 2",
+                      "icon": "📁",
+                      "expanded": false,
+                      "children": [
+                        {
+                          "label": "Nested 1",
+                          "icon": "📄",
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "label": "Root 2",
+                  "icon": "📁",
+                  "expanded": false,
+                  "children": []
+                }
+              ],
+              "height": 7
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_10",
+        "type": "Box",
+        "name": "auto-absolute",
+        "props": {
+          "width": "auto",
+          "height": "auto"
+        },
+        "layout": {
+          "type": "absolute",
+          "direction": "column",
+          "padding": 1,
+          "gap": 1,
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white",
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_8",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "at 0,0",
+              "wrap": false,
+              "align": "left"
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_9",
+            "type": "Text",
+            "name": "Text",
+            "props": {
+              "content": "at 5,3",
+              "wrap": false,
+              "align": "left"
+            },
+            "layout": {
+              "type": "none",
+              "x": 5,
+              "y": 3
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

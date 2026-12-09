@@ -1,0 +1,201 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Main Screen",
+    "theme": "dracula",
+    "savedAt": "2026-12-08T00:00:00.000Z"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Main Screen",
+    "props": {
+      "width": 80,
+      "height": 24,
+      "theme": "dracula"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "comp_6",
+        "type": "Text",
+        "name": "title",
+        "props": {
+          "content": "Deploy log",
+          "wrap": false,
+          "align": "left"
+        },
+        "layout": {
+          "type": "none",
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white",
+          "bold": true
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_5",
+        "type": "Box",
+        "name": "body",
+        "props": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white",
+          "border": false,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_4",
+            "type": "Slot",
+            "name": "log_view",
+            "props": {
+              "width": "fill",
+              "height": "fill"
+            },
+            "layout": {
+              "type": "none",
+              "x": 0,
+              "y": 0
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_3",
+            "type": "Box",
+            "name": "side",
+            "props": {
+              "width": 24,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "padding": 0,
+              "gap": 0,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "white"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "comp_1",
+                "type": "Slot",
+                "name": "cpu_chart",
+                "props": {
+                  "width": 22,
+                  "height": 8
+                },
+                "layout": {
+                  "type": "none",
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {},
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "comp_2",
+                "type": "Slot",
+                "name": "status",
+                "props": {
+                  "width": 22,
+                  "height": 3
+                },
+                "layout": {
+                  "type": "none",
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "border": true,
+                  "borderStyle": "rounded"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_7",
+        "type": "Text",
+        "name": "keys",
+        "props": {
+          "content": "q quit  / search  f follow",
+          "wrap": false,
+          "align": "left"
+        },
+        "layout": {
+          "type": "none",
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

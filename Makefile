@@ -35,6 +35,7 @@ linux-packages: build
 
 # The Go tests embed web/dist, so the frontend is built first.
 test: web
+	cd web && npm test
 	go test -tags $(TAGS) ./...
 
 web:

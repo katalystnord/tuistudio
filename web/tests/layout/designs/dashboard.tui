@@ -1,0 +1,391 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Main Screen",
+    "theme": "dracula",
+    "savedAt": "2026-12-08T00:00:00.000Z"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Main Screen",
+    "props": {
+      "width": 80,
+      "height": 24,
+      "theme": "dracula"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "comp_10",
+        "type": "Tabs",
+        "name": "tabs",
+        "props": {
+          "tabs": [
+            {
+              "label": "Dashboard",
+              "icon": "⌂",
+              "status": false,
+              "hotkey": ""
+            },
+            {
+              "label": "Agent",
+              "icon": "",
+              "status": true,
+              "hotkey": "^1"
+            },
+            {
+              "label": "QA Team",
+              "icon": "",
+              "status": false,
+              "hotkey": "^2"
+            }
+          ],
+          "activeTab": 0
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "column",
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_9",
+        "type": "Box",
+        "name": "body",
+        "props": {
+          "width": 80,
+          "height": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "padding": 0,
+          "gap": 1,
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "white",
+          "border": false,
+          "borderStyle": "single",
+          "borderColor": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "comp_1",
+            "type": "Menu",
+            "name": "nav",
+            "props": {
+              "menuStyle": "plain",
+              "items": [
+                {
+                  "label": "Home",
+                  "icon": "⌂",
+                  "hotkey": "^H"
+                },
+                {
+                  "label": "Settings",
+                  "icon": "⚙",
+                  "hotkey": "^S"
+                },
+                {
+                  "label": "Exit",
+                  "icon": "✕",
+                  "hotkey": "^Q"
+                }
+              ],
+              "selectedIndex": 0,
+              "width": "auto",
+              "height": "auto"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "comp_8",
+            "type": "Box",
+            "name": "main",
+            "props": {
+              "width": "fill",
+              "height": 18
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "padding": 1,
+              "gap": 1,
+              "x": 0,
+              "y": 0
+            },
+            "style": {
+              "color": "white",
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "white"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "comp_2",
+                "type": "Text",
+                "name": "title",
+                "props": {
+                  "content": "Build status",
+                  "wrap": false,
+                  "align": "left"
+                },
+                "layout": {
+                  "type": "none",
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "color": "white",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "comp_3",
+                "type": "ProgressBar",
+                "name": "progress",
+                "props": {
+                  "value": 40,
+                  "max": 100,
+                  "width": 20
+                },
+                "layout": {
+                  "type": "none",
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "comp_4",
+                "type": "Table",
+                "name": "jobs",
+                "props": {
+                  "columns": [
+                    "Column 1",
+                    "Column 2"
+                  ],
+                  "rows": [
+                    [
+                      "Cell 1",
+                      "Cell 2"
+                    ],
+                    [
+                      "Cell 3",
+                      "Cell 4"
+                    ]
+                  ],
+                  "width": 50,
+                  "height": 6
+                },
+                "layout": {
+                  "type": "none",
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "comp_7",
+                "type": "Box",
+                "name": "actions",
+                "props": {
+                  "width": "auto",
+                  "height": "auto"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "row",
+                  "padding": 0,
+                  "gap": 2,
+                  "x": 0,
+                  "y": 0
+                },
+                "style": {
+                  "color": "white",
+                  "border": false,
+                  "borderStyle": "single",
+                  "borderColor": "white"
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "comp_5",
+                    "type": "Button",
+                    "name": "run",
+                    "props": {
+                      "label": "Run",
+                      "disabled": false,
+                      "iconLeft": "",
+                      "iconLeftEnabled": false,
+                      "iconRight": "",
+                      "iconRightEnabled": false,
+                      "separated": false,
+                      "width": "auto",
+                      "height": "auto"
+                    },
+                    "layout": {
+                      "type": "none",
+                      "padding": 1,
+                      "x": 0,
+                      "y": 0
+                    },
+                    "style": {
+                      "color": "white",
+                      "border": true,
+                      "borderStyle": "rounded",
+                      "borderColor": "white",
+                      "bold": true
+                    },
+                    "events": {
+                      "onClick": "handleClick"
+                    },
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "comp_6",
+                    "type": "Button",
+                    "name": "stop",
+                    "props": {
+                      "label": "Stop",
+                      "disabled": false,
+                      "iconLeft": "",
+                      "iconLeftEnabled": false,
+                      "iconRight": "",
+                      "iconRightEnabled": false,
+                      "separated": false,
+                      "width": "auto",
+                      "height": "auto"
+                    },
+                    "layout": {
+                      "type": "none",
+                      "padding": 1,
+                      "x": 0,
+                      "y": 0
+                    },
+                    "style": {
+                      "color": "white",
+                      "border": true,
+                      "borderStyle": "rounded",
+                      "borderColor": "white",
+                      "bold": true
+                    },
+                    "events": {
+                      "onClick": "handleClick"
+                    },
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "comp_11",
+        "type": "Text",
+        "name": "footer",
+        "props": {
+          "content": "q quit  r run  ? help",
+          "wrap": false,
+          "align": "left"
+        },
+        "layout": {
+          "type": "none",
+          "x": 0,
+          "y": 0
+        },
+        "style": {
+          "color": "brightBlack"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

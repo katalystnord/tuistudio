@@ -82,6 +82,7 @@ npm ci
 npm run dev        # Vite dev server on http://localhost:5173
 npm run build      # tsc -b && vite build, output to web/dist
 npm run lint       # one pre-existing error in src/types/export.ts
+npm test           # Vitest (tests/): layout rules and golden boxes
 ```
 
 Desktop app (Go 1.25+, Node 20+, Wails CLI v2, Linux: `libgtk-3-dev

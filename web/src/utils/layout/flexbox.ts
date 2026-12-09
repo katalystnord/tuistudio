@@ -1,254 +1,127 @@
-// Flexbox layout calculator
+// Flexbox placement. Children sit inside the container's border and padding
+// (per side). A child's size across the main axis is its number, `fill`
+// (shares the free space) or its natural size; across the other axis it is
+// its number, the whole line for `fill` or `align: stretch`, or its natural
+// size clamped to the space there is.
 
 import type { ComponentNode } from '../../types';
-import type { ComputedLayout, FlexItem } from './types';
-
-interface FlexLine {
-  items: FlexItem[];
-  crossSize: number;
-}
+import { autoWidth, naturalHeight } from './autosize';
+import { cellsProp, horizontal, inset, layoutNumOr, layoutStr, layoutTruthy, sizeProp, vertical } from './node';
+import type { LayoutBox } from './types';
 
 export function calculateFlexboxLayout(
   container: ComponentNode,
   availableWidth: number,
-  availableHeight: number
-): Map<string, ComputedLayout> {
-  const layouts = new Map<string, ComputedLayout>();
+  availableHeight: number,
+  forceColumn = false
+): Map<string, LayoutBox> {
+  const direction = forceColumn ? 'column' : (layoutStr(container, 'direction') ?? 'row');
+  const justify = layoutStr(container, 'justify') ?? 'start';
+  const align = layoutStr(container, 'align') ?? 'start';
+  const gap = layoutNumOr(container, 'gap', 0);
+  const wrap = layoutTruthy(container, 'wrap');
+  const ins = inset(container);
 
-  const direction = container.layout.direction || 'row';
-  const justify = container.layout.justify || 'start';
-  const align = container.layout.align || 'start';
-  const gap = container.layout.gap || 0;
-  const wrap = container.layout.wrap || false;
-  const padding = typeof container.layout.padding === 'number' ? container.layout.padding : 0;
-
-  // Calculate content area
-  const contentWidth = availableWidth - padding * 2;
-  const contentHeight = availableHeight - padding * 2;
-
+  const contentW = availableWidth - horizontal(ins);
+  const contentH = availableHeight - vertical(ins);
   const isRow = direction === 'row';
-  const mainSize = isRow ? contentWidth : contentHeight;
-  // Convert children to flex items
-  const flexItems: FlexItem[] = container.children.map((child) => ({
-    id: child.id,
-    flexGrow: 0,
-    flexShrink: 1,
-    flexBasis: 'auto',
-    width: child.props.width,
-    height: child.props.height,
-    minWidth: 1,
-    minHeight: 1,
-  }));
+  const mainSize = isRow ? contentW : contentH;
+  const crossAvail = isRow ? contentH : contentW;
+  const mainStart = isRow ? ins.left : ins.top;
+  const crossStart = isRow ? ins.top : ins.left;
+  const mainKey = isRow ? 'width' : 'height';
+  const crossKey = isRow ? 'height' : 'width';
 
-  // Collect items into flex lines
-  const lines = wrap
-    ? collectFlexLines(flexItems, mainSize, gap, isRow)
-    : [{ items: flexItems, crossSize: 0 }];
+  // [cross size, main size or undefined to share the free space]
+  const items = container.children.map((n): [number, number | undefined] => {
+    const naturalW = () => autoWidth(n);
+    const c = sizeProp(n, crossKey);
+    let cross: number;
+    if (typeof c === 'object') cross = c.cells;
+    else if (c === 'fill' || align === 'stretch') cross = crossAvail;
+    else {
+      const natural = isRow ? naturalHeight(n, cellsProp(n, 'width') ?? naturalW()) : naturalW();
+      cross = Math.max(Math.min(natural, crossAvail), 0);
+    }
+    const m = sizeProp(n, mainKey);
+    let main: number | undefined;
+    if (typeof m === 'object') main = m.cells;
+    else if (m === 'fill') main = undefined;
+    else main = isRow ? naturalW() : naturalHeight(n, cross);
+    return [cross, main];
+  });
 
-  let crossOffset = padding;
+  const indices = container.children.map((_, i) => i);
+  let lines: number[][] = [indices];
+  if (wrap) {
+    lines = [];
+    let current: number[] = [];
+    let size = 0;
+    for (const i of indices) {
+      const s = items[i][1] ?? 1;
+      const withGap = current.length === 0 ? 0 : gap;
+      if (size + s + withGap > mainSize && current.length > 0) {
+        lines.push(current);
+        current = [i];
+        size = s;
+      } else {
+        current.push(i);
+        size += s + withGap;
+      }
+    }
+    if (current.length > 0) lines.push(current);
+  }
 
-  lines.forEach((line) => {
-    let mainOffset = padding;
+  const out = new Map<string, LayoutBox>();
+  let crossOffset = crossStart;
+  for (const line of lines) {
+    let mainOffset = mainStart;
+    const totalGap = (line.length - 1) * gap;
+    const fixed = line.map((i) => items[i][1]);
+    const remaining = mainSize - totalGap - fixed.reduce<number>((s, v) => s + (v ?? 0), 0);
+    // Items without a size share what is left, or get one cell.
+    const fillCount = fixed.filter((s) => s === undefined).length;
+    const share = fillCount > 0 && remaining > 0 ? Math.max(Math.floor(remaining / fillCount), 1) : 1;
+    const sizes = fixed.map((s) => s ?? share);
+    const lineCross = line.reduce((m, i) => Math.max(m, items[i][0]), 0);
 
-    // Calculate sizes for items in this line
-    const sizes = resolveFlexItemSizes(line.items, mainSize, gap, isRow);
-
-    // Calculate cross size for this line
-    const lineCrossSize = line.items.reduce((max, item) => {
-      const size = isRow ? resolveHeight(item) : resolveWidth(item);
-      return Math.max(max, size);
-    }, 0);
-
-    // Apply justify-content
-    const totalMainSize = sizes.reduce((sum, size) => sum + size, 0);
-    const totalGap = (line.items.length - 1) * gap;
-    const freeSpace = mainSize - totalMainSize - totalGap;
-
-    const { spacing, offset } = calculateJustifySpacing(justify, freeSpace, line.items.length);
+    const free = mainSize - sizes.reduce((s, v) => s + v, 0) - totalGap;
+    const { spacing, offset } = justifySpacing(justify, free, line.length);
     mainOffset += offset;
 
-    // Position each item
-    line.items.forEach((item, i) => {
-      const itemMainSize = sizes[i];
-      const itemCrossSize = isRow ? resolveHeight(item) : resolveWidth(item);
-
-      // Calculate cross-axis alignment
-      const crossAlignOffset = calculateAlignOffset(align, lineCrossSize, itemCrossSize);
-
-      const x = isRow ? mainOffset : crossOffset + crossAlignOffset;
-      const y = isRow ? crossOffset + crossAlignOffset : mainOffset;
-      const width = isRow ? itemMainSize : itemCrossSize;
-      const height = isRow ? itemCrossSize : itemMainSize;
-
-      layouts.set(item.id, createComputedLayout(x, y, width, height, 0, 0));
-
-      // Add spacing: use justify-content spacing OR gap (not both)
-      // Only add gap if not the last item
-      const isLastItem = i === line.items.length - 1;
-      if (!isLastItem) {
-        if (justify === 'space-between' || justify === 'space-around') {
-          mainOffset += itemMainSize + spacing;
-        } else {
-          mainOffset += itemMainSize + gap;
-        }
+    line.forEach((i, k) => {
+      const itemSize = sizes[k];
+      const cross = items[i][0];
+      const alignOffset =
+        align === 'center' ? (lineCross - cross) / 2 : align === 'end' ? lineCross - cross : 0;
+      const box = isRow
+        ? { x: mainOffset, y: crossOffset + alignOffset, width: itemSize, height: cross }
+        : { x: crossOffset + alignOffset, y: mainOffset, width: cross, height: itemSize };
+      out.set(container.children[i].id, box);
+      if (k + 1 < line.length) {
+        const between = justify === 'space-between' || justify === 'space-around' ? spacing : gap;
+        mainOffset += itemSize + between;
       }
     });
-
-    crossOffset += lineCrossSize + gap;
-  });
-
-  return layouts;
-}
-
-function collectFlexLines(
-  items: FlexItem[],
-  maxSize: number,
-  gap: number,
-  isRow: boolean
-): FlexLine[] {
-  const lines: FlexLine[] = [];
-  let currentLine: FlexItem[] = [];
-  let currentSize = 0;
-
-  items.forEach((item) => {
-    const itemSize = isRow ? resolveWidth(item) : resolveHeight(item);
-    const withGap = currentLine.length > 0 ? gap : 0;
-
-    if (currentSize + itemSize + withGap > maxSize && currentLine.length > 0) {
-      lines.push({ items: currentLine, crossSize: 0 });
-      currentLine = [item];
-      currentSize = itemSize;
-    } else {
-      currentLine.push(item);
-      currentSize += itemSize + withGap;
-    }
-  });
-
-  if (currentLine.length > 0) {
-    lines.push({ items: currentLine, crossSize: 0 });
+    crossOffset += lineCross + gap;
   }
-
-  return lines;
+  return out;
 }
 
-function resolveFlexItemSizes(
-  items: FlexItem[],
-  availableSize: number,
-  gap: number,
-  isRow: boolean
-): number[] {
-  const totalGap = (items.length - 1) * gap;
-  let remainingSize = availableSize - totalGap;
-
-  // First pass: resolve fixed and auto sizes
-  const sizes = items.map((item) => {
-    const value = isRow ? item.width : item.height;
-    if (typeof value === 'number') {
-      remainingSize -= value;
-      return value;
-    }
-    return -1; // unresolved
-  });
-
-  // Second pass: distribute remaining space to 'fill' items
-  const fillCount = sizes.filter((s) => s === -1).length;
-  if (fillCount > 0 && remainingSize > 0) {
-    const fillSize = Math.max(1, Math.floor(remainingSize / fillCount));
-    for (let i = 0; i < sizes.length; i++) {
-      if (sizes[i] === -1) {
-        sizes[i] = fillSize;
-      }
-    }
-  } else {
-    // Fallback for auto items
-    for (let i = 0; i < sizes.length; i++) {
-      if (sizes[i] === -1) {
-        sizes[i] = isRow ? items[i].minWidth || 10 : items[i].minHeight || 3;
-      }
-    }
-  }
-
-  return sizes;
-}
-
-function resolveWidth(item: FlexItem): number {
-  if (typeof item.width === 'number') return item.width;
-  return item.minWidth || 10;
-}
-
-function resolveHeight(item: FlexItem): number {
-  if (typeof item.height === 'number') return item.height;
-  return item.minHeight || 3;
-}
-
-function calculateJustifySpacing(
-  justify: string,
-  freeSpace: number,
-  itemCount: number
-): { spacing: number; offset: number } {
-  if (freeSpace <= 0) return { spacing: 0, offset: 0 };
-
+function justifySpacing(justify: string, free: number, count: number) {
+  if (free <= 0) return { spacing: 0, offset: 0 };
   switch (justify) {
     case 'center':
-      return { spacing: 0, offset: freeSpace / 2 };
+      return { spacing: 0, offset: free / 2 };
     case 'end':
-      return { spacing: 0, offset: freeSpace };
+      return { spacing: 0, offset: free };
     case 'space-between':
-      return itemCount > 1
-        ? { spacing: freeSpace / (itemCount - 1), offset: 0 }
-        : { spacing: 0, offset: 0 };
+      return count > 1 ? { spacing: free / (count - 1), offset: 0 } : { spacing: 0, offset: 0 };
     case 'space-around': {
-      const spacing = freeSpace / itemCount;
+      const spacing = free / count;
       return { spacing, offset: spacing / 2 };
     }
-    default: // 'start'
+    default:
       return { spacing: 0, offset: 0 };
   }
-}
-
-function calculateAlignOffset(align: string, containerSize: number, itemSize: number): number {
-  switch (align) {
-    case 'center':
-      return (containerSize - itemSize) / 2;
-    case 'end':
-      return containerSize - itemSize;
-    case 'stretch':
-      return 0; // TODO: stretch item size
-    default: // 'start'
-      return 0;
-  }
-}
-
-function createComputedLayout(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  padding: number,
-  margin: number
-): ComputedLayout {
-  return {
-    x,
-    y,
-    width,
-    height,
-    contentBox: {
-      x: x + padding,
-      y: y + padding,
-      width: Math.max(0, width - padding * 2),
-      height: Math.max(0, height - padding * 2),
-    },
-    paddingBox: {
-      x,
-      y,
-      width,
-      height,
-    },
-    marginBox: {
-      x: x - margin,
-      y: y - margin,
-      width: width + margin * 2,
-      height: height + margin * 2,
-    },
-  };
 }

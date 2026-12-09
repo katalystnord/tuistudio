@@ -1,6 +1,57 @@
 # TUIStudio roadmap
 
-Status: planning only, written 2026-10-24. No work has started. Phase 0 comes first.
+## Plan (David, 2026-12-09)
+
+A Rust rewrite with an egui editor was tried from 2026-12-08 (local
+`../tuistudio-rs`; its GitHub repo and forge mirror were deleted). Its core,
+generators and tools worked and were proven, but its GUI did not come close to
+this editor's polish, so this program stays the product and the rewrite's
+results are carried over into it, in TypeScript. When that is done,
+tuistudio-rs is deleted and this repo goes public with a GitHub Pages site.
+
+Steps, in order (each: implement, test with a case that fails when broken on
+purpose, document, commit, push):
+
+1. Done (2026-12-09): **layout fixes.** Auto and unset sizes are natural
+   instead of 1 cell; children sit inside the parent's border; `align:
+   stretch` stretches; per-side padding counts; a size the parent resolved is
+   final (grid `auto` stays in its cell); a Text's height follows its wrapped
+   lines; text is measured in terminal columns (`string-width`). Proven by
+   `web/tests/layout/` against the Rust engine's boxes for seven designs.
+2. **A headless cell renderer** (`render.rs` and `kit.rs` in TypeScript): the
+   design as exact terminal cells, with the themes. The canvas paints it, so
+   what the editor shows is what the exported code draws; DOM stays only for
+   selection and dragging. Proven against the Rust renderer's cells.
+3. **Code export** for every target: Ratatui, Bubble Tea, tview, Textual, Ink,
+   OpenTUI, Blessed, notcurses (new). Generated code is for people and agents
+   to work with (David, 2026-12-09): the design becomes a struct of its data
+   (`New<Name>`, fields a program changes, `View`/`render`), with Part, PartAt
+   and EntryAt for mouse input, drawing through a kit file in the target's
+   language written beside it (`tuistudio_kit.go` and `kit.rs` exist already
+   in tuistudio-rs). Each target says what it cannot draw (`gaps`).
+4. **Proof for exports:** compile and run each export in a pseudo-terminal
+   and compare it with the renderer, cell by cell (tuistudio-rs
+   `crates/gen/tests/common`), with each language's own checks.
+5. **Tools for agents:** a `tuistudio` command (render as text, check,
+   inspect, edit, generate `--watch`) and an MCP server, in Node, sharing
+   `web/src` code.
+6. **Smaller things:** the strict schema and lint with typo hints; saving that
+   keeps unknown keys; reloading when the file changes on disk; ANSI 16 and
+   256-colour export; drawings the canvas lacks (Toggle, Modal title in the
+   border, a progress bar that fits narrow boxes).
+7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in
+   a browser), then make the repo public.
+
+Packaging, done 2026-12-09: `make packages` builds the Linux binary, `.deb`
+and AppImage in Debian 12 with only Docker; the release workflow adds the
+AppImage beside the Linux binary, `.deb`, Windows `.exe` and installer and the
+macOS app. The AppImage (local and CI builds) was started on Debian 13 with
+no GTK or WebKit installed; the `.deb` installs on Debian 12, Debian 13 and
+Ubuntu 24.04. The Windows and macOS builds have not been run by us yet.
+
+## Background: the 2026-10-24 plan
+
+Kept for its audit and reasoning; the plan above supersedes its phases.
 
 Decisions so far: aimed at any developer in any terminal UI framework; phase 0 fixes
 before building out the stub exporters; each framework adapter generates a module the

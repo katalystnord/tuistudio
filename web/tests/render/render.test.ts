@@ -1,9 +1,13 @@
-// The cell renderer against the Rust core: every cell of every sample design
-// (symbol, colours, modifiers) must equal cells-golden.json, written by
-// tuistudio-rs's `dump_cells` example. Plus the Rust renderer's own unit
-// tests and cases the designs do not reach.
+// The cell renderer: every cell of every sample design (symbol, colours,
+// modifiers) must equal cells-golden.json. That file was first written by the
+// Rust rewrite's renderer (2026-12-09), which this one matched cell for cell;
+// the Rust rewrite is gone and this renderer owns the file now. After a
+// deliberate change to how something draws, rewrite it and review the diff:
+//   UPDATE_GOLDEN=1 npx vitest run tests/render/render.test.ts
+// Plus the Rust renderer's own unit tests, ported, and cases the designs do
+// not reach.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
@@ -78,10 +82,21 @@ function differences(name: string, got: GoldenCell[][], want: GoldenCell[][]): s
 }
 
 const dir = join(__dirname, '..', 'layout', 'designs');
-const golden = JSON.parse(readFileSync(join(__dirname, 'cells-golden.json'), 'utf8')) as Golden;
+const GOLDEN_FILE = join(__dirname, 'cells-golden.json');
 const load = (name: string) => JSON.parse(readFileSync(join(dir, `${name}.tui`), 'utf8')) as Design;
+if (process.env.UPDATE_GOLDEN) {
+  // The same designs at the same sizes, drawn by this renderer.
+  const old = JSON.parse(readFileSync(GOLDEN_FILE, 'utf8')) as Golden;
+  const out: Golden = {};
+  for (const [name, { width, height }] of Object.entries(old)) {
+    const r = render(load(name), { width, height, responsive: false });
+    out[name] = { width, height, rows: dump(r.buffer) };
+  }
+  writeFileSync(GOLDEN_FILE, JSON.stringify(out));
+}
+const golden = JSON.parse(readFileSync(GOLDEN_FILE, 'utf8')) as Golden;
 
-describe('every cell of the sample designs matches the Rust renderer', () => {
+describe('every cell of the sample designs matches the golden cells', () => {
   for (const [name, want] of Object.entries(golden)) {
     test(name, () => {
       const r = render(load(name), { width: want.width, height: want.height, responsive: false });

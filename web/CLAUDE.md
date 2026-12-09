@@ -52,7 +52,8 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
   Text's height follows its wrapped lines, text is measured in terminal columns.
   `tests/layout/layout.test.ts` has one test per rule and checks every box of
   the sample designs in `tests/layout/designs/` against `fixed-golden.json`,
-  computed by the Rust rewrite's engine, which proved the same rules.
+  first computed by the Rust rewrite's engine, which proved the same rules;
+  this engine owns it now (`UPDATE_GOLDEN=1 npx vitest run tests/layout`).
 
 ### The cell renderer (`src/core/`, headless)
 
@@ -65,7 +66,8 @@ calls. `toText`, `toAnsi`/`toAnsiWith` (truecolor, 256, 16) and `legend`.
 
 A port of the Rust rewrite's `render.rs` and `kit.rs`, names kept so the two
 compare side by side. `tests/render/` checks every cell of seven designs against
-`cells-golden.json` (from tuistudio-rs `dump_cells`) and the kit's lines and
+`cells-golden.json` (first written by the Rust renderer, owned here now;
+`UPDATE_GOLDEN=1` rewrites it) and the kit's lines and
 styles directly; text and ANSI output matched the Rust CLI byte for byte.
 Character widths in `put` follow unicode-width 0.2.3 through an exception table
 over string-width (397 code points differ). One deliberate difference: `wrap`

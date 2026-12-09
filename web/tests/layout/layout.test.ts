@@ -1,8 +1,11 @@
 // The layout engine's rules, one test per fix, and every box of the sample
-// designs against the Rust rewrite's corrected engine (fixed-golden.json,
-// written by tuistudio-rs's `dump_layout` example on 2026-12-09).
+// designs against fixed-golden.json. That file was first written by the Rust
+// rewrite's engine (2026-12-09), which this engine matched box for box; the
+// Rust rewrite is gone and this engine owns the file now. After a deliberate
+// layout change, rewrite it and review the diff:
+//   UPDATE_GOLDEN=1 npx vitest run tests/layout
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { LayoutEngine } from '../../src/utils/layout';
@@ -22,7 +25,14 @@ function rect(e: LayoutEngine, id: string) {
   return [l.x, l.y, l.width, l.height];
 }
 
-const node = (id: string, type: string, props: Json, layout: Json, style: Json, children: Json[] = []) => ({
+const node = (
+  id: string,
+  type: string,
+  props: Json,
+  layout: Json,
+  style: Json,
+  children: Json[] = []
+) => ({
   id,
   type,
   name: id,
@@ -38,7 +48,14 @@ const text = (id: string, content: string, props: Json = {}) =>
 
 /** A 60x20 screen without border or padding, laying out `children` in a column. */
 const column = (layout: Json, children: Json[], style: Json = { border: false }) =>
-  node('root', 'Screen', { width: 60, height: 20 }, { type: 'flexbox', direction: 'column', ...layout }, style, children);
+  node(
+    'root',
+    'Screen',
+    { width: 60, height: 20 },
+    { type: 'flexbox', direction: 'column', ...layout },
+    style,
+    children
+  );
 
 describe('fixes', () => {
   test('1: auto and unset sizes are natural, not one cell', () => {
@@ -67,7 +84,9 @@ describe('fixes', () => {
   });
 
   test('4: per-side padding counts', () => {
-    const d = column({ padding: { top: 1, right: 2, bottom: 0, left: 3 }, align: 'stretch' }, [text('t', 'Hi')]);
+    const d = column({ padding: { top: 1, right: 2, bottom: 0, left: 3 }, align: 'stretch' }, [
+      text('t', 'Hi'),
+    ]);
     expect(rect(lay(d), 't')).toEqual([3, 1, 55, 1]);
   });
 
@@ -107,7 +126,9 @@ describe('fixes', () => {
   });
 
   test("a Text's height follows its wrapped lines", () => {
-    expect(rect(lay(column({}, [text('t', 'aaa bbb ccc ddd', { width: 7 })])), 't')).toEqual([0, 0, 7, 2]);
+    expect(rect(lay(column({}, [text('t', 'aaa bbb ccc ddd', { width: 7 })])), 't')).toEqual([
+      0, 0, 7, 2,
+    ]);
   });
 
   test('overflow is measured inside the border', () => {
@@ -117,9 +138,27 @@ describe('fixes', () => {
   });
 });
 
-describe('the sample designs match the Rust engine', () => {
-  const dir = join(__dirname, 'designs');
-  const golden = JSON.parse(readFileSync(join(__dirname, 'fixed-golden.json'), 'utf8')) as Record<
+const GOLDEN_DIR = join(__dirname, 'designs');
+const GOLDEN_FILE = join(__dirname, 'fixed-golden.json');
+const ids = (n: Json): string[] => [n.id as string, ...((n.children as Json[]) ?? []).flatMap(ids)];
+
+if (process.env.UPDATE_GOLDEN) {
+  const out: Record<string, { boxes: Record<string, number[]>; warnings: string[] }> = {};
+  for (const file of readdirSync(GOLDEN_DIR)
+    .filter((f) => f.endsWith('.tui'))
+    .sort()) {
+    const design = JSON.parse(readFileSync(join(GOLDEN_DIR, file), 'utf8'));
+    const e = lay(design.tree);
+    const boxes: Record<string, number[]> = {};
+    for (const id of ids(design.tree)) if (e.getLayout(id)) boxes[id] = rect(e, id);
+    out[file.replace(/\.tui$/, '')] = { boxes, warnings: [...e.getNodesWithWarnings()].sort() };
+  }
+  writeFileSync(GOLDEN_FILE, JSON.stringify(out, null, 2) + '\n');
+}
+
+describe('the sample designs match the golden boxes', () => {
+  const dir = GOLDEN_DIR;
+  const golden = JSON.parse(readFileSync(GOLDEN_FILE, 'utf8')) as Record<
     string,
     { boxes: Record<string, number[]>; warnings: string[] }
   >;

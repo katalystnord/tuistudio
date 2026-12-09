@@ -10,21 +10,18 @@
 // colour is its ANSI index, any other the nearest xterm colour), not from
 // Blessed's own matching.
 
-import type { ComponentNode } from '../types';
 import {
   ANSI_NAMES,
   Theme,
-  drawList,
   themeName,
   xterm256,
   type Design,
   type RenderOptions,
   charWidth,
 } from '../core';
-import { index } from './bubbletea';
-import { runs, type Look } from './cells';
-import { gapText, gaps } from './gaps';
-import { camel, handlers, jsString } from './ink';
+import type { Look } from './cells';
+import { gapText, gapsOf } from './gaps';
+import { camel, describe, jsString, prepare } from './shared';
 import { commentText, pascal, rgbOf } from './text';
 
 /** A cell as Blessed keeps it. */
@@ -83,13 +80,9 @@ function of(look: Look, theme: Theme): Blessed {
  * design file in the header.
  */
 export function module(design: Design, opts: RenderOptions, name: string, source: string): string {
-  const [, drawn] = drawList(design, opts);
-  const all = runs(drawn, opts.width, opts.height);
-  const theme = Theme.named(themeName(design));
+  const prepared = prepare(design, opts);
+  const { drawn, runs: all, theme, nodes } = prepared;
   const base = pascal(name);
-
-  const nodes = new Map<string, ComponentNode>();
-  index(design.tree, nodes);
 
   const colors = new Map<number, string>();
   const styles = new Map<string, [Blessed, string]>();
@@ -125,7 +118,7 @@ export function module(design: Design, opts: RenderOptions, name: string, source
   drawn.forEach((d, i) => {
     const rs = all[i];
     if (rs.length === 0) return;
-    body += `\n\t// ${commentText(d.name)}: ${d.type}${handlers(nodes.get(d.id))}\n`;
+    body += `\n\t// ${describe(d, nodes.get(d.id))[0]}\n`;
     for (const r of rs) {
       let x = r.x;
       for (const [text, look, cells] of r.segs) {
@@ -150,7 +143,7 @@ export function module(design: Design, opts: RenderOptions, name: string, source
   w('//');
   w('// Drawn in 256 colours, as `tuistudio render --format ansi256` shows it.');
   w('// The screen needs `fullUnicode: true` for double-width characters.');
-  const lost = gaps('blessed', design, opts);
+  const lost = gapsOf('blessed', prepared);
   if (lost.length > 0) {
     w('// What Blessed cannot draw as designed:');
     for (const g of lost) w(`//   ${commentText(gapText(g))}`);
@@ -252,7 +245,7 @@ export function module(design: Design, opts: RenderOptions, name: string, source
 }
 
 /** Strings in code point order (Rust's `str` order). */
-export function byCodePoint(a: string, b: string): number {
+function byCodePoint(a: string, b: string): number {
   const x = [...a].map((c) => c.codePointAt(0)!);
   const y = [...b].map((c) => c.codePointAt(0)!);
   for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i];

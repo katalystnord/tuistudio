@@ -10,18 +10,15 @@
 // widget matches (a border with different sides, a gradient, anything partly
 // off the canvas) are written as the cells they produce.
 
-import type { ComponentNode } from '../types';
 import {
   ANSI_NAMES,
-  Buffer,
-  Exec,
   Modifier,
   Style,
   Theme,
   charWidth,
   symbolWidth,
-  drawList,
   isPlain,
+  kit,
   lineWidth,
   offset,
   themeName,
@@ -34,7 +31,8 @@ import {
   type Op,
   type RenderOptions,
 } from '../core';
-import { textWidth } from '../utils/layout/measure';
+import { marked } from './cells';
+import { describe, prepare } from './shared';
 import * as rustKit from './rustKit';
 import {
   commentText,
@@ -65,27 +63,15 @@ export function module(
   source: string,
   format?: Formatter
 ): string {
-  const [, drawn] = drawList(file, opts);
-  const g = new Gen(Theme.named(themeName(file)), opts.width, opts.height);
-  const nodes = new Map<string, ComponentNode>();
-  index(file.tree, nodes);
+  const { drawn, theme, nodes } = prepare(file, opts);
+  const g = new Gen(theme, opts.width, opts.height);
 
   const names = new Set<string>();
   const variants = new Set<string>();
   for (const d of drawn) {
     const v = uniqueWith(names, snake(d.name), '_');
     const variant = uniqueWith(variants, partName(d.name), '');
-    const node = nodes.get(d.id);
-    let about = `${commentText(d.name)}: ${d.type}`;
-    const handlers: [string, string][] = [];
-    if (node) {
-      for (const [event, h] of Object.entries(node.events ?? {})) {
-        if (typeof h === 'string' && h !== '') {
-          about += `, ${event} -> ${commentText(h)}`;
-          handlers.push([event, h]);
-        }
-      }
-    }
+    const [about, handlers] = describe(d, nodes.get(d.id));
     g.components.push({ variant, area: d.area, handlers, about });
     g.body += `\n    // ${about}\n`;
     const a = d.area;
@@ -111,11 +97,6 @@ export function module(
   }
   const code = g.finish(file, opts, source);
   return format ? format('rust', code) : code;
-}
-
-function index(n: ComponentNode, out: Map<string, ComponentNode>): void {
-  out.set(n.id, n);
-  for (const c of n.children ?? []) index(c, out);
 }
 
 const KEYWORDS = new Set([
@@ -152,8 +133,6 @@ interface Component {
   handlers: [string, string][];
   about: string;
 }
-
-const UNSET = '\u{E000}';
 
 class Gen {
   /** Theme colours used, by ANSI index: constant name and colour. */
@@ -336,7 +315,7 @@ class Gen {
     let late: string | undefined;
     if (b.title !== undefined) {
       const shown = ` ${b.title} `;
-      const tw = textWidth(shown);
+      const tw = kit.width(shown);
       const bold = b.style.withModifier(Modifier.BOLD);
       if (b.area.w - 4 >= 3 && tw <= b.area.w - 4) {
         const l = this.line([[shown, bold]]);
@@ -348,7 +327,7 @@ class Gen {
     this.body += `    ${call}.render(${r}, buf);\n`;
     if (late !== undefined) {
       const a = b.area;
-      const tx = a.x + 2 + offset('center', a.w - 4 - textWidth(late));
+      const tx = a.x + 2 + offset('center', a.w - 4 - kit.width(late));
       const clip = { x: a.x + 1, y: a.y, w: a.w - 2, h: 1 };
       this.exact(tx, a.y, [[late, b.style.withModifier(Modifier.BOLD)]], clip);
     }
@@ -439,35 +418,24 @@ class Gen {
 
   /** A step no widget draws the same: the cells it sets, row by row. */
   raster(op: Op): void {
-    const buf = Buffer.empty({ x: 0, y: 0, width: this.width, height: this.height });
-    for (const c of buf.content) c.setSymbol(UNSET);
-    new Exec(buf).run(op);
-    for (let y = 0; y < this.height; y++) {
-      let x = 0;
-      while (x < this.width) {
-        if (buf.get(x, y).symbol === UNSET) {
-          x += 1;
-          continue;
-        }
-        const x0 = x;
-        const segs: Line = [];
-        while (x < this.width && buf.get(x, y).symbol !== UNSET) {
-          const cell = buf.get(x, y);
-          const sym = cell.symbol;
-          const w = symbolWidth(sym);
-          // Colours the step leaves alone stay unset, so it draws over what
-          // is there as the core's renderer does.
-          let st = Style.new().withModifier(cell.modifier);
-          if (cell.fg !== undefined) st = st.withFg(cell.fg);
-          if (cell.bg !== undefined) st = st.withBg(cell.bg);
-          const last = segs[segs.length - 1];
-          if (last && sameStyle(last[1], st)) last[0] += sym;
-          else segs.push([sym, st]);
-          x += w;
-        }
-        const l = this.line(segs);
-        this.body += `    ${l}.render(at(area, ${x0}, ${y}, ${x - x0}, 1), buf);\n`;
+    const [buf, stretches] = marked([op], this.width, this.height);
+    for (const { y, xs } of stretches) {
+      const segs: Line = [];
+      for (const x of xs) {
+        const cell = buf.get(x, y);
+        // Colours the step leaves alone stay unset, so it draws over what
+        // is there as the core's renderer does.
+        let st = Style.new().withModifier(cell.modifier);
+        if (cell.fg !== undefined) st = st.withFg(cell.fg);
+        if (cell.bg !== undefined) st = st.withBg(cell.bg);
+        const last = segs[segs.length - 1];
+        if (last && sameStyle(last[1], st)) last[0] += cell.symbol;
+        else segs.push([cell.symbol, st]);
       }
+      const x0 = xs[0];
+      const end = xs[xs.length - 1] + symbolWidth(buf.get(xs[xs.length - 1], y).symbol);
+      const l = this.line(segs);
+      this.body += `    ${l}.render(at(area, ${x0}, ${y}, ${end - x0}, 1), buf);\n`;
     }
   }
 

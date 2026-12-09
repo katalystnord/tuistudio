@@ -302,8 +302,11 @@ export function distance(a: Rgb, b: Rgb): number {
  * 8 to 238 in steps of 10), whichever is closer. Indices 0 to 15 are left
  * out: terminals theme them.
  */
+/** The six levels of each channel in xterm's 6x6x6 colour cube. */
+export const XTERM_LEVELS = [0, 95, 135, 175, 215, 255];
+
 export function xterm256(r: number, g: number, b: number): number {
-  const LEVELS = [0, 95, 135, 175, 215, 255];
+  const LEVELS = XTERM_LEVELS;
   const near = (v: number) => {
     let best = 0;
     for (let i = 1; i < 6; i++) if (Math.abs(LEVELS[i] - v) < Math.abs(LEVELS[best] - v)) best = i;

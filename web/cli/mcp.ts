@@ -147,7 +147,7 @@ export class Server {
       width: [size, false],
       height: [size, false],
       responsive: [flag, false],
-          output: [text, false],
+      output: [text, false],
     });
     const design = this.load(a.file);
     const opts = this.opts(a);

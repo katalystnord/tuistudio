@@ -80,7 +80,6 @@ export function group(names: string[]): string {
 }
 
 const string = (s: string) => `${rustString(s)}.into()`;
-const number = (n: number) => rustF64(n);
 
 export function align(a: Align): string {
   switch (a) {
@@ -153,7 +152,7 @@ export class Literals {
         const p = data.progress;
         return [
           'kit::Progress',
-          `kit::Progress { value: ${number(p.value)}, max: ${number(p.max)} }`,
+          `kit::Progress { value: ${rustF64(p.value)}, max: ${rustF64(p.max)} }`,
         ];
       }
       case 'check': {

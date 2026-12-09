@@ -120,7 +120,12 @@ Defines `COMPONENT_LIBRARY`: 20 TUI component types (Screen, Box, Grid, Spacer, 
 
 A port of tuistudio-rs `crates/gen`, all eight targets (Ratatui, Bubble Tea,
 Textual, Ink, OpenTUI, Blessed, tview, notcurses): `generate(target, design, opts, name, pkg, source, format?)`, `TARGETS`,
-`gaps`, `supportFiles` (the Go kit for Bubble Tea). Generators write the core's
+`gaps`, `supportFiles` (the Go kit for Bubble Tea). Each entry of `TARGETS`
+carries its own `generate`, so a new target is one file and one entry.
+`shared.ts` holds what every generator starts from (`prepare`: drawing steps,
+theme, components by id, runs) and the shared naming (`describe` for the
+comment text, `Names` with a target's `Naming` for colours and styles);
+`cells.ts` `marked` finds the cells a step sets. Generators write the core's
 `drawList` steps as framework calls and never decide what a component looks
 like. Text from the design (names, handlers, the file name) goes into a
 comment or docstring only through `commentText` (`gen/text.ts`): one line,

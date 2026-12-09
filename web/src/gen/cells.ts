@@ -5,7 +5,16 @@
 // Each run carries the cells' full style as it is once the component is
 // drawn, so drawing the runs in order gives exactly the core's screen.
 
-import { Buffer, Exec, Modifier, contains, symbolWidth, type Color, type Drawn } from '../core';
+import {
+  Buffer,
+  Exec,
+  Modifier,
+  contains,
+  symbolWidth,
+  type Color,
+  type Drawn,
+  type Op,
+} from '../core';
 
 /** A cell's look: colours ("#rrggbb", undefined for the terminal's own) and attributes. */
 export interface Look {
@@ -76,47 +85,64 @@ function look(fg: Color, bg: Color, m: number): Look {
 
 const UNSET = '\u{E000}';
 
+/** A row's stretch of cells that steps set: the column of each character in it. */
+export interface Stretch {
+  y: number;
+  xs: number[];
+}
+
+/**
+ * `ops` run on a `width` x `height` canvas of unset cells: the canvas, and the
+ * stretches of cells they set, row by row. A cell the steps set keeps only
+ * what they set (colours they leave alone stay undefined).
+ */
+export function marked(ops: Op[], width: number, height: number): [Buffer, Stretch[]] {
+  const marks = Buffer.empty({ x: 0, y: 0, width, height });
+  for (const c of marks.content) c.setSymbol(UNSET);
+  for (const op of ops) new Exec(marks).run(op);
+  const out: Stretch[] = [];
+  for (let y = 0; y < height; y++) {
+    let x = 0;
+    while (x < width) {
+      if (marks.get(x, y).symbol === UNSET) {
+        x += 1;
+        continue;
+      }
+      const xs: number[] = [];
+      while (x < width && marks.get(x, y).symbol !== UNSET) {
+        xs.push(x);
+        x += symbolWidth(marks.get(x, y).symbol);
+      }
+      out.push({ y, xs });
+    }
+  }
+  return [marks, out];
+}
+
 /**
  * Each drawn component's runs, in drawing order, on a `width` x `height`
  * canvas. A component that sets no cell on the canvas has no runs.
  */
 export function runs(drawn: Drawn[], width: number, height: number): Run[][] {
-  const area = { x: 0, y: 0, width, height };
-  const screen = Buffer.empty(area);
-  const out: Run[][] = [];
-  for (const d of drawn) {
+  const screen = Buffer.empty({ x: 0, y: 0, width, height });
+  return drawn.map((d) => {
     // Which cells this component sets: its steps run on a marked canvas.
-    const marks = Buffer.empty(area);
-    for (const c of marks.content) c.setSymbol(UNSET);
-    for (const op of d.ops) {
-      new Exec(marks).run(op);
-      new Exec(screen).run(op);
-    }
-    const rs: Run[] = [];
-    for (let y = 0; y < height; y++) {
-      let x = 0;
-      while (x < width) {
-        if (marks.get(x, y).symbol === UNSET) {
-          x += 1;
-          continue;
-        }
-        const run: Run = { x, y, segs: [] };
-        while (x < width && marks.get(x, y).symbol !== UNSET) {
-          const cell = screen.get(x, y);
-          const sym = cell.symbol;
-          const w = symbolWidth(sym);
-          const l = look(cell.fg, cell.bg, cell.modifier);
-          const last = run.segs[run.segs.length - 1];
-          if (last && sameLook(last[1], l)) {
-            last[0] += sym;
-            last[2] += w;
-          } else run.segs.push([sym, l, w]);
-          x += w;
-        }
-        rs.push(run);
+    const [, stretches] = marked(d.ops, width, height);
+    for (const op of d.ops) new Exec(screen).run(op);
+    return stretches.map(({ y, xs }) => {
+      const run: Run = { x: xs[0], y, segs: [] };
+      for (const x of xs) {
+        const cell = screen.get(x, y);
+        const sym = cell.symbol;
+        const w = symbolWidth(sym);
+        const l = look(cell.fg, cell.bg, cell.modifier);
+        const last = run.segs[run.segs.length - 1];
+        if (last && sameLook(last[1], l)) {
+          last[0] += sym;
+          last[2] += w;
+        } else run.segs.push([sym, l, w]);
       }
-    }
-    out.push(rs);
-  }
-  return out;
+      return run;
+    });
+  });
 }

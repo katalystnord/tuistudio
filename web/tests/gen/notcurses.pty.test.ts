@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { generate, snake } from '../../src/gen';
+import { cSnake as snake, generate } from '../../src/gen';
 import { designs, load, type Sample } from './designs';
 import { CACHE, checkAllBy, differencesWithoutDimAndReverse, must, run, write } from './harness';
 

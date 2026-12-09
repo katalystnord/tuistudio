@@ -5,10 +5,9 @@
 // Runs come from cells.ts, in drawing order, at the core's layout for the
 // design's canvas size; Ink draws later boxes over earlier ones.
 
-import type { ComponentNode } from '../types';
-import { ANSI_NAMES, Theme, drawList, themeName, type Design, type RenderOptions } from '../core';
-import { Styles, index } from './bubbletea';
-import { plainLook, runs, sameLook, type Look } from './cells';
+import { themeName, type Design, type RenderOptions } from '../core';
+import type { Look } from './cells';
+import { Names, describe, camelNaming, jsString, prepare } from './shared';
 import { commentText, hex2, pascal, rgbOf } from './text';
 
 /**
@@ -16,24 +15,18 @@ import { commentText, hex2, pascal, rgbOf } from './text';
  * ("dashboard" gives `Dashboard`), `source` the design file in the header.
  */
 export function module(design: Design, opts: RenderOptions, name: string, source: string): string {
-  const [, drawn] = drawList(design, opts);
-  const all = runs(drawn, opts.width, opts.height);
-  const theme = Theme.named(themeName(design));
+  const g = prepare(design, opts);
   const component = pascal(name);
-
-  const nodes = new Map<string, ComponentNode>();
-  index(design.tree, nodes);
-
-  const colors = new Map<string, string>();
-  const styles = new Styles();
+  const names = new Names(g.theme, INK_NAMING);
+  const { colors, styles } = names;
   let body = '';
-  drawn.forEach((d, i) => {
-    const rs = all[i];
+  g.drawn.forEach((d, i) => {
+    const rs = g.runs[i];
     if (rs.length === 0) return;
-    body += `\n\t\t\t{/* ${commentText(d.name)}: ${d.type}${handlers(nodes.get(d.id))} */}\n`;
+    body += `\n\t\t\t{/* ${describe(d, g.nodes.get(d.id))[0]} */}\n`;
     for (const r of rs) {
       const parts = r.segs.map(([text, look]) => {
-        const s = styleName(look, theme, colors, styles);
+        const s = names.style(look);
         return s !== undefined
           ? `<Text {...${s}}>{${jsString(text)}}</Text>`
           : `{${jsString(text)}}`;
@@ -65,7 +58,7 @@ export function module(design: Design, opts: RenderOptions, name: string, source
     }
     w();
   }
-  for (const [look, n] of styles.sorted()) w(`const ${n} = ${styleExpr(look, colors)};`);
+  for (const [look, n] of styles.sorted()) w(`const ${n} = ${styleExpr(look, names)};`);
   if (styles.size > 0) w();
   w(`/** ${commentText(design.tree.name)}, drawn at WIDTH x HEIGHT cells. */`);
   w(`export function ${component}() {`);
@@ -78,88 +71,13 @@ export function module(design: Design, opts: RenderOptions, name: string, source
   return out;
 }
 
-/** `, event -> handler` for each handler the component names. */
-export function handlers(n: ComponentNode | undefined): string {
-  let out = '';
-  for (const [event, h] of Object.entries(n?.events ?? {})) {
-    if (typeof h === 'string' && h !== '') out += `, ${event} -> ${commentText(h)}`;
-  }
-  return out;
-}
+/** Ink's names: `dim` and `inverse` are its props. */
+export const INK_NAMING = camelNaming('dim', 'inverse');
 
-const CONTROL = /^\p{Cc}$/u;
-
-/** A JavaScript string literal. */
-export function jsString(s: string): string {
-  let out = "'";
-  for (const ch of s) {
-    if (ch === "'") out += "\\'";
-    else if (ch === '\\') out += '\\\\';
-    else if (ch === '\n') out += '\\n';
-    else if (CONTROL.test(ch) || ch === ' ' || ch === ' ')
-      out += `\\u${ch.codePointAt(0)!.toString(16).padStart(4, '0')}`;
-    else out += ch;
-  }
-  return out + "'";
-}
-
-/** "brightBlue" as `brightBlue`, "my screen" as `myScreen`. */
-export function camel(s: string): string {
-  const p = pascal(s);
-  const [first, ...rest] = p;
-  return first === undefined ? p : first.toLowerCase() + rest.join('');
-}
-
-/** A colour's name: the theme's name for it, else its hex value. */
-export function colorName(c: string, theme: Theme, colors: Map<string, string>): string {
-  const known = colors.get(c);
-  if (known !== undefined) return known;
-  const i = theme.ansiIndex(c);
-  const [r, g, b] = rgbOf(c);
-  const name = i !== undefined ? camel(ANSI_NAMES[i]) : `rgb${hex2(r)}${hex2(g)}${hex2(b)}`;
-  colors.set(c, name);
-  return name;
-}
-
-/** The name of the style for `look`, or undefined for the plain look. */
-export function styleName(
-  look: Look,
-  theme: Theme,
-  colors: Map<string, string>,
-  styles: Styles
-): string | undefined {
-  if (sameLook(look, plainLook())) return undefined;
-  const known = styles.get(look);
-  if (known !== undefined) return known;
-  const parts: string[] = [];
-  if (look.fg !== undefined) parts.push(colorName(look.fg, theme, colors));
-  if (look.bg !== undefined) parts.push(`on${pascal(colorName(look.bg, theme, colors))}`);
-  for (const [on, n] of [
-    [look.bold, 'bold'],
-    [look.dim, 'dim'],
-    [look.italic, 'italic'],
-    [look.underline, 'underline'],
-    [look.reverse, 'inverse'],
-    [look.strikethrough, 'strike'],
-  ] as const) {
-    if (on) parts.push(n);
-  }
-  const base = parts.map((p, i) => (i === 0 ? p : pascal(p))).join('') + 'Style';
-  let unique = base;
-  let k = 2;
-  const taken = styles.names();
-  while (taken.includes(unique)) {
-    unique = `${base}${k}`;
-    k += 1;
-  }
-  styles.set(look, unique);
-  return unique;
-}
-
-function styleExpr(look: Look, colors: Map<string, string>): string {
+function styleExpr(look: Look, names: Names): string {
   const props: string[] = [];
-  if (look.fg !== undefined) props.push(`color: ${colors.get(look.fg)}`);
-  if (look.bg !== undefined) props.push(`backgroundColor: ${colors.get(look.bg)}`);
+  if (look.fg !== undefined) props.push(`color: ${names.color(look.fg)}`);
+  if (look.bg !== undefined) props.push(`backgroundColor: ${names.color(look.bg)}`);
   for (const [on, p] of [
     [look.bold, 'bold'],
     [look.dim, 'dimColor'],

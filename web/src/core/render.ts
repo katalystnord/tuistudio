@@ -243,8 +243,9 @@ export function toAnsiWith(buf: Buffer, theme: Theme, colors: AnsiColorMode): st
 
 /** The SGR parameter for one colour, foreground or background. */
 function colorCode(c: Color, background: boolean, theme: Theme, colors: AnsiColorMode) {
-  const rgb = c === undefined ? undefined : toRgb(c);
-  if (!rgb || c === undefined) return undefined;
+  if (c === undefined) return undefined;
+  const rgb = toRgb(c);
+  if (!rgb) return undefined;
   const [r, g, b] = rgb;
   const named = (i: number) => {
     const base = i < 8 ? (background ? 40 : 30) : background ? 100 - 8 : 90 - 8;
@@ -283,9 +284,6 @@ function sgr(fg: Color, bg: Color, m: Modifier, theme: Theme, colors: AnsiColorM
 }
 
 // -------------------------------------------------------------------- painter
-
-/** A run of text in one style. */
-export type Seg = [string, Style];
 
 function alignOf(s: string | undefined, fallback: Align): Align {
   switch (s) {
@@ -350,7 +348,8 @@ export function borderChars(style: string): BorderChars {
   return { h, v, tl, tr, bl, br };
 }
 
-const sameChars = (a: BorderChars, b: BorderChars) =>
+/** Whether two sets of border characters are the same. */
+export const sameChars = (a: BorderChars, b: BorderChars) =>
   a.h === b.h && a.v === b.v && a.tl === b.tl && a.tr === b.tr && a.bl === b.bl && a.br === b.br;
 
 /** A border as the editor draws it. */

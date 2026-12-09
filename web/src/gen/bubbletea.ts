@@ -7,20 +7,11 @@
 // the Go port of the core's kit and renderer, at the core's layout for the
 // design's canvas size.
 
-import type { ComponentNode } from '../types';
-import {
-  ANSI_NAMES,
-  Theme,
-  drawList,
-  themeName,
-  type Area,
-  type Design,
-  type RenderOptions,
-} from '../core';
-import { compareLook, lookKey, sameLook, plainLook, type Look } from './cells';
+import type { Area, Design, RenderOptions } from '../core';
 import type { Formatter } from './format';
 import { Go, KIT_FILE, KIT_NAMES, areaLiteral } from './goKit';
-import { commentText, goString, hex2, pascal, replaceAll, rgbOf } from './text';
+import { describe, prepare } from './shared';
+import { commentText, goString, pascal, replaceAll, uniqueWith } from './text';
 
 /** A component for `{p}Part`: its constant, box, handlers (event, name) and what it is. */
 type PartInfo = [string, Area, [string, string][], string];
@@ -39,13 +30,9 @@ export function file(
   source: string,
   format?: Formatter
 ): string {
-  const [, drawn] = drawList(design, opts);
-  const theme = Theme.named(themeName(design));
+  const { drawn, theme, nodes } = prepare(design, opts);
   const p = typeName(name);
   const go = new Go(theme);
-
-  const nodes = new Map<string, ComponentNode>();
-  index(design.tree, nodes);
 
   let body = '';
   const fields: [string, string, string, string][] = [];
@@ -54,18 +41,8 @@ export function file(
   const fieldNames = new Set<string>();
   const partNames = new Set<string>();
   for (const d of drawn) {
-    let about = `${commentText(d.name)}: ${d.type}`;
-    const handlers: [string, string][] = [];
-    const n = nodes.get(d.id);
-    if (n) {
-      for (const [event, h] of Object.entries(n.events ?? {})) {
-        if (typeof h === 'string' && h !== '') {
-          about += `, ${event} -> ${commentText(h)}`;
-          handlers.push([event, h]);
-        }
-      }
-    }
-    const part = unique(partNames, `${p}${pascal(d.name)}`);
+    const [about, handlers] = describe(d, nodes.get(d.id));
+    const part = uniqueWith(partNames, `${p}${pascal(d.name)}`, '');
     parts.push([part, d.area, handlers, about]);
     body += `\n\t// ${about}\n`;
     for (const op of d.ops.slice(0, d.frame)) body += `\t${go.op(op)}\n`;
@@ -75,7 +52,7 @@ export function file(
       const [ty, value] = f;
       let field = pascal(d.name);
       if (['Draw', 'View', 'EntryAt'].includes(field)) field += pascal(d.type);
-      field = unique(fieldNames, field);
+      field = uniqueWith(fieldNames, field, '');
       const style = go.style(c.style);
       const at = areaLiteral(c.area);
       // The muted style only where the kit takes one, so that only colours
@@ -199,98 +176,4 @@ function writeParts(p: string, parts: PartInfo[], entries: [string, string][]): 
 export function typeName(name: string): string {
   const p = pascal(name);
   return KIT_NAMES.has(p) ? `${p}Screen` : p;
-}
-
-/** `base`, or `base` and a number when it is taken. */
-function unique(names: Set<string>, base: string): string {
-  let name = base;
-  let k = 2;
-  while (names.has(name)) {
-    name = `${base}${k}`;
-    k += 1;
-  }
-  names.add(name);
-  return name;
-}
-
-export function index(n: ComponentNode, out: Map<string, ComponentNode>): void {
-  out.set(n.id, n);
-  for (const c of n.children ?? []) index(c, out);
-}
-
-function camel(s: string): string {
-  const p = pascal(s);
-  return p === '' ? p : p.charAt(0).toLowerCase() + p.slice(1);
-}
-
-/** A colour's Go name: the theme's name for it, else its hex value. */
-export function colorName(c: string, theme: Theme, colors: Map<string, string>): string {
-  const known = colors.get(c);
-  if (known !== undefined) return known;
-  const i = theme.ansiIndex(c);
-  const [r, g, b] = rgbOf(c);
-  const base = i !== undefined ? camel(ANSI_NAMES[i]) : `rgb${hex2(r)}${hex2(g)}${hex2(b)}`;
-  colors.set(c, base);
-  return base;
-}
-
-/** Styles by look, kept in Rust's `BTreeMap<Look, String>` order. */
-export class Styles {
-  private readonly byKey = new Map<string, [Look, string]>();
-
-  get(l: Look): string | undefined {
-    return this.byKey.get(lookKey(l))?.[1];
-  }
-
-  set(l: Look, name: string): void {
-    this.byKey.set(lookKey(l), [l, name]);
-  }
-
-  names(): string[] {
-    return [...this.byKey.values()].map(([, n]) => n);
-  }
-
-  /** Every (look, name), in look order. */
-  sorted(): [Look, string][] {
-    return [...this.byKey.values()].sort((a, b) => compareLook(a[0], b[0]));
-  }
-
-  get size(): number {
-    return this.byKey.size;
-  }
-}
-
-/** The name of the style for `look`, or undefined for the plain look. */
-export function styleName(
-  look: Look,
-  theme: Theme,
-  colors: Map<string, string>,
-  styles: Styles
-): string | undefined {
-  if (sameLook(look, plainLook())) return undefined;
-  const known = styles.get(look);
-  if (known !== undefined) return known;
-  const parts: string[] = [];
-  if (look.fg !== undefined) parts.push(colorName(look.fg, theme, colors));
-  if (look.bg !== undefined) parts.push(`on${pascal(colorName(look.bg, theme, colors))}`);
-  for (const [on, n] of [
-    [look.bold, 'bold'],
-    [look.dim, 'faint'],
-    [look.italic, 'italic'],
-    [look.underline, 'underline'],
-    [look.reverse, 'reverse'],
-    [look.strikethrough, 'strike'],
-  ] as const) {
-    if (on) parts.push(n);
-  }
-  const name = parts.map((p, i) => (i === 0 ? p : pascal(p))).join('') + 'Style';
-  let u = name;
-  let k = 2;
-  const taken = styles.names();
-  while (taken.includes(u)) {
-    u = `${name}${k}`;
-    k += 1;
-  }
-  styles.set(look, u);
-  return u;
 }

@@ -1,5 +1,5 @@
-// The headless core: the cell renderer, the kit and the themes, ported from
-// the Rust core (tuistudio-rs/crates/core/src/render.rs, kit.rs, theme.rs).
+// The headless core: the cell renderer, the kit and the themes, first ported
+// from the Rust rewrite's core (render.rs, kit.rs, theme.rs).
 // No React, no DOM, no stores.
 
 export * from './cells';
@@ -17,6 +17,7 @@ export {
   lineWidth,
   offset,
   render,
+  sameChars,
   themeName,
   toAnsi,
   toAnsiWith,
@@ -37,5 +38,4 @@ export type {
   Region,
   RenderOptions,
   Rendered,
-  Seg,
 } from './render';

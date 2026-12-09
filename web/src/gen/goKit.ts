@@ -9,6 +9,7 @@ import {
   ANSI_NAMES,
   Modifier,
   borderChars,
+  sameChars,
   type Align,
   type Area,
   type BorderChars,
@@ -81,9 +82,6 @@ export function modifiers(m: number): string | undefined {
     .map(([, n]) => n);
   return names.length > 0 ? names.join(' | ') : undefined;
 }
-
-const sameChars = (a: BorderChars, b: BorderChars) =>
-  a.h === b.h && a.v === b.v && a.tl === b.tl && a.tr === b.tr && a.bl === b.bl && a.br === b.br;
 
 /** Writes Go for one design: colours get names from the theme and are declared where used. */
 export class Go {

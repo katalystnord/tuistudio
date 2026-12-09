@@ -5,11 +5,10 @@
 // Runs come from cells.ts, in drawing order, at the core's layout for the
 // design's canvas size, each segment at its own column.
 
-import type { ComponentNode } from '../types';
-import { Theme, drawList, themeName, type Design, type RenderOptions } from '../core';
-import { Styles, index } from './bubbletea';
-import { runs, type Look } from './cells';
-import { handlers, jsString, styleName } from './ink';
+import { themeName, type Design, type RenderOptions } from '../core';
+import type { Look } from './cells';
+import { INK_NAMING } from './ink';
+import { Names, describe, jsString, prepare } from './shared';
 import { commentText, hex2, pascal, rgbOf } from './text';
 
 /**
@@ -17,25 +16,19 @@ import { commentText, hex2, pascal, rgbOf } from './text';
  * ("dashboard" gives `Dashboard`), `source` the design file in the header.
  */
 export function module(design: Design, opts: RenderOptions, name: string, source: string): string {
-  const [, drawn] = drawList(design, opts);
-  const all = runs(drawn, opts.width, opts.height);
-  const theme = Theme.named(themeName(design));
+  const g = prepare(design, opts);
   const cls = pascal(name);
-
-  const nodes = new Map<string, ComponentNode>();
-  index(design.tree, nodes);
-
-  const colors = new Map<string, string>();
-  const styles = new Styles();
+  const names = new Names(g.theme, INK_NAMING);
+  const { colors, styles } = names;
   let body = '';
-  drawn.forEach((d, i) => {
-    const rs = all[i];
+  g.drawn.forEach((d, i) => {
+    const rs = g.runs[i];
     if (rs.length === 0) return;
-    body += `\n\t\t// ${commentText(d.name)}: ${d.type}${handlers(nodes.get(d.id))}\n`;
+    body += `\n\t\t// ${describe(d, g.nodes.get(d.id))[0]}\n`;
     for (const r of rs) {
       let x = r.x;
       for (const [text, look, cells] of r.segs) {
-        const style = styleName(look, theme, colors, styles) ?? 'plain';
+        const style = names.style(look) ?? 'plain';
         body += `\t\tput(${x}, ${r.y}, ${jsString(text)}, ${style});\n`;
         x += cells;
       }
@@ -75,7 +68,7 @@ export function module(design: Design, opts: RenderOptions, name: string, source
   }
   w();
   w('const plain: Look = [terminalFg, terminalBg, TextAttributes.NONE];');
-  for (const [look, n] of styles.sorted()) w(`const ${n}: Look = ${lookExpr(look, colors)};`);
+  for (const [look, n] of styles.sorted()) w(`const ${n}: Look = ${lookExpr(look, names)};`);
   w();
   w(`/** ${commentText(design.tree.name)}, drawn at WIDTH x HEIGHT cells. */`);
   w(`export class ${cls} extends Renderable {`);
@@ -94,9 +87,9 @@ export function module(design: Design, opts: RenderOptions, name: string, source
   return out;
 }
 
-function lookExpr(look: Look, colors: Map<string, string>): string {
-  const fg = look.fg === undefined ? 'terminalFg' : colors.get(look.fg)!;
-  const bg = look.bg === undefined ? 'terminalBg' : colors.get(look.bg)!;
+function lookExpr(look: Look, names: Names): string {
+  const fg = look.fg === undefined ? 'terminalFg' : names.color(look.fg);
+  const bg = look.bg === undefined ? 'terminalBg' : names.color(look.bg);
   const attrs = (
     [
       [look.bold, 'BOLD'],

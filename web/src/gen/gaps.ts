@@ -1,10 +1,10 @@
 // What a target cannot draw as the core does, by component (gaps.rs in
-// tuistudio-rs crates/gen): the one list the generated files and the editor
-// show. The three targets ported so far (Ratatui, Bubble Tea, tview) draw
-// everything; Blessed and notcurses are listed for when they are ported.
+// tuistudio-rs crates/gen): the one list the generated files, the CLI and the
+// editor show. Blessed and notcurses lose some looks; the other six targets
+// draw everything.
 
-import { Theme, drawList, themeName, type Design, type RenderOptions } from '../core';
-import { runs } from './cells';
+import { XTERM_LEVELS, type Design, type RenderOptions } from '../core';
+import { prepare, type Prepared } from './shared';
 import { rgbOf } from './text';
 
 /** One component's losses on one target. */
@@ -23,9 +23,12 @@ export const gapText = (g: Gap) => `${g.component} (${g.lost.join(', ')})`;
  * order, each with what it loses; empty for an exact target or an unknown one.
  */
 export function gaps(target: string, design: Design, opts: RenderOptions): Gap[] {
-  const [, drawn] = drawList(design, opts);
-  const all = runs(drawn, opts.width, opts.height);
-  const theme = Theme.named(themeName(design));
+  return gapsOf(target, prepare(design, opts));
+}
+
+/** `gaps` for a design already prepared. */
+export function gapsOf(target: string, { drawn, runs: all, theme }: Prepared): Gap[] {
+  if (target !== 'blessed' && target !== 'notcurses') return [];
   const out: Gap[] = [];
   drawn.forEach((d, i) => {
     const lost: string[] = [];
@@ -65,8 +68,7 @@ export function gaps(target: string, design: Design, opts: RenderOptions): Gap[]
 
 /** Whether the colour is exactly one of xterm's 256 (cube or grey ramp). */
 function inXterm256(r: number, g: number, b: number): boolean {
-  const CUBE = [0, 95, 135, 175, 215, 255];
-  const cube = [r, g, b].every((v) => CUBE.includes(v));
+  const cube = [r, g, b].every((v) => XTERM_LEVELS.includes(v));
   const grey = r === g && g === b && r >= 8 && (r - 8) % 10 === 0 && r <= 238;
   return cube || grey;
 }

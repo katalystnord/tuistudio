@@ -5,10 +5,9 @@
 // Runs come from cells.ts, in drawing order, at the core's layout for the
 // design's canvas size, each segment at its own column.
 
-import type { ComponentNode } from '../types';
-import { Theme, drawList, themeName, type Design, type RenderOptions } from '../core';
-import { index, styleName, Styles } from './bubbletea';
-import { runs, type Look } from './cells';
+import type { Design, RenderOptions } from '../core';
+import type { Look } from './cells';
+import { Names, camelNaming, describe, prepare } from './shared';
 import { commentText, goString, hex2, pascal, rgbOf } from './text';
 
 /**
@@ -24,32 +23,19 @@ export function file(
   name: string,
   source: string
 ): string {
-  const [, drawn] = drawList(design, opts);
-  const all = runs(drawn, opts.width, opts.height);
-  const theme = Theme.named(themeName(design));
+  const g = prepare(design, opts);
   const t = pascal(name);
-
-  const nodes = new Map<string, ComponentNode>();
-  index(design.tree, nodes);
-
-  const colors = new Map<string, string>();
-  const styles = new Styles();
+  const names = new Names(g.theme, GO_NAMING);
+  const { colors, styles } = names;
   let body = '';
-  drawn.forEach((d, i) => {
-    const rs = all[i];
+  g.drawn.forEach((d, i) => {
+    const rs = g.runs[i];
     if (rs.length === 0) return;
-    body += `\n\t// ${commentText(d.name)}: ${d.type}`;
-    const n = nodes.get(d.id);
-    if (n) {
-      for (const [event, h] of Object.entries(n.events ?? {})) {
-        if (typeof h === 'string' && h !== '') body += `, ${event} -> ${commentText(h)}`;
-      }
-    }
-    body += '\n';
+    body += `\n\t// ${describe(d, g.nodes.get(d.id))[0]}\n`;
     for (const r of rs) {
       let x = r.x;
       for (const [text, look, cells] of r.segs) {
-        const style = styleName(look, theme, colors, styles) ?? 'tcell.StyleDefault';
+        const style = names.style(look) ?? 'tcell.StyleDefault';
         body += `\tput(${x}, ${r.y}, ${goString(text)}, ${style})\n`;
         x += cells;
       }
@@ -97,7 +83,7 @@ export function file(
     w(`\t${colors.get(c)} := tcell.NewRGBColor(0x${hex2(r)}, 0x${hex2(g)}, 0x${hex2(b)})`);
   }
   if (colors.size > 0) w();
-  for (const [look, n] of styles.sorted()) w(`\t${n} := ${styleExpr(look, colors)}`);
+  for (const [look, n] of styles.sorted()) w(`\t${n} := ${styleExpr(look, names)}`);
   if (styles.size > 0) w();
   w('\t// put draws text from cell (x, y), one grapheme cluster per cell or two.');
   w('\tput := func(x, y int, text string, style tcell.Style) {');
@@ -116,10 +102,13 @@ export function file(
   return out;
 }
 
-function styleExpr(look: Look, colors: Map<string, string>): string {
+/** Go names, as tcell's attributes read: `faint` for dim. */
+const GO_NAMING = camelNaming('faint', 'reverse');
+
+function styleExpr(look: Look, names: Names): string {
   let s = 'tcell.StyleDefault';
-  if (look.fg !== undefined) s += `.Foreground(${colors.get(look.fg)})`;
-  if (look.bg !== undefined) s += `.Background(${colors.get(look.bg)})`;
+  if (look.fg !== undefined) s += `.Foreground(${names.color(look.fg)})`;
+  if (look.bg !== undefined) s += `.Background(${names.color(look.bg)})`;
   for (const [on, m] of [
     [look.bold, 'Bold'],
     [look.dim, 'Dim'],

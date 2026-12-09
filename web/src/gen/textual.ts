@@ -5,19 +5,9 @@
 // Each component's cells are placed as styled runs (cells.ts), in drawing
 // order, at the core's layout for the design's canvas size.
 
-import type { ComponentNode } from '../types';
-import {
-  ANSI_NAMES,
-  Theme,
-  drawList,
-  kit,
-  themeName,
-  type Design,
-  type RenderOptions,
-} from '../core';
-import { Styles, index } from './bubbletea';
-import { plainLook, runs, sameLook, type Look } from './cells';
-import { handlers } from './ink';
+import { kit, themeName, type Design, type RenderOptions } from '../core';
+import type { Look } from './cells';
+import { Names, describe, prepare, type Naming } from './shared';
 import { commentText, hex2, isAsciiDigit, isLowercase, isUppercase, pascal, rgbOf } from './text';
 
 /** ruff format's line length. */
@@ -28,24 +18,18 @@ const LINE = 88;
  * ("dashboard" gives `Dashboard`), `source` the design file in the header.
  */
 export function module(design: Design, opts: RenderOptions, name: string, source: string): string {
-  const [, drawn] = drawList(design, opts);
-  const all = runs(drawn, opts.width, opts.height);
-  const theme = Theme.named(themeName(design));
+  const g = prepare(design, opts);
   const cls = pascal(name);
-
-  const nodes = new Map<string, ComponentNode>();
-  index(design.tree, nodes);
-
-  const colors = new Map<string, string>();
-  const styles = new Styles();
+  const names = new Names(g.theme, PY_NAMING);
+  const { colors, styles } = names;
   let body = '';
-  drawn.forEach((d, i) => {
-    const rs = all[i];
+  g.drawn.forEach((d, i) => {
+    const rs = g.runs[i];
     if (rs.length === 0) return;
-    body += `\n    # ${commentText(d.name)}: ${d.type}${handlers(nodes.get(d.id))}\n`;
+    body += `\n    # ${describe(d, g.nodes.get(d.id))[0]}\n`;
     for (const r of rs) {
       const parts = r.segs.map(
-        ([text, look]) => [pyString(text), styleName(look, theme, colors, styles)] as const
+        ([text, look]) => [pyString(text), names.style(look) ?? 'PLAIN'] as const
       );
       const call = `    put(${r.x}, ${r.y}, ${parts.map(([t, s]) => `(${t}, ${s})`).join(', ')})`;
       // Laid out as ruff format does, so a formatter leaves it alone: lines
@@ -93,7 +77,7 @@ export function module(design: Design, opts: RenderOptions, name: string, source
     w();
   }
   w('PLAIN = Style()');
-  for (const [look, n] of styles.sorted()) w(`${n} = ${styleExpr(look, colors)}`);
+  for (const [look, n] of styles.sorted()) w(`${n} = ${styleExpr(look, names)}`);
   w();
   w();
   w('def draw() -> list[Strip]:');
@@ -171,52 +155,27 @@ function upperSnake(s: string): string {
   return out;
 }
 
-function colorName(c: string, theme: Theme, colors: Map<string, string>): string {
-  const known = colors.get(c);
-  if (known !== undefined) return known;
-  const i = theme.ansiIndex(c);
-  const [r, g, b] = rgbOf(c);
-  const name =
-    i !== undefined
-      ? upperSnake(ANSI_NAMES[i])
-      : `RGB_${hex2(r)}${hex2(g)}${hex2(b)}`.toUpperCase();
-  colors.set(c, name);
-  return name;
-}
+/** Python constants: `BRIGHT_BLUE`, `BRIGHT_BLUE_ON_BLACK_BOLD_STYLE`. */
+const PY_NAMING: Naming = {
+  ansi: upperSnake,
+  rgb: (hex) => `RGB_${hex}`.toUpperCase(),
+  on: (c) => `ON_${c}`,
+  flags: [
+    ['bold', 'BOLD'],
+    ['dim', 'DIM'],
+    ['italic', 'ITALIC'],
+    ['underline', 'UNDERLINE'],
+    ['reverse', 'REVERSE'],
+    ['strikethrough', 'STRIKE'],
+  ],
+  join: (parts) => `${parts.join('_')}_STYLE`,
+  again: (name, k) => `${name}_${k}`,
+};
 
-function styleName(look: Look, theme: Theme, colors: Map<string, string>, styles: Styles): string {
-  if (sameLook(look, plainLook())) return 'PLAIN';
-  const known = styles.get(look);
-  if (known !== undefined) return known;
-  const parts: string[] = [];
-  if (look.fg !== undefined) parts.push(colorName(look.fg, theme, colors));
-  if (look.bg !== undefined) parts.push(`ON_${colorName(look.bg, theme, colors)}`);
-  for (const [on, n] of [
-    [look.bold, 'BOLD'],
-    [look.dim, 'DIM'],
-    [look.italic, 'ITALIC'],
-    [look.underline, 'UNDERLINE'],
-    [look.reverse, 'REVERSE'],
-    [look.strikethrough, 'STRIKE'],
-  ] as const) {
-    if (on) parts.push(n);
-  }
-  const base = `${parts.join('_')}_STYLE`;
-  let unique = base;
-  let k = 2;
-  const taken = styles.names();
-  while (taken.includes(unique)) {
-    unique = `${base}_${k}`;
-    k += 1;
-  }
-  styles.set(look, unique);
-  return unique;
-}
-
-function styleExpr(look: Look, colors: Map<string, string>): string {
+function styleExpr(look: Look, names: Names): string {
   const args: string[] = [];
-  if (look.fg !== undefined) args.push(`color=${colors.get(look.fg)}`);
-  if (look.bg !== undefined) args.push(`bgcolor=${colors.get(look.bg)}`);
+  if (look.fg !== undefined) args.push(`color=${names.color(look.fg)}`);
+  if (look.bg !== undefined) args.push(`bgcolor=${names.color(look.bg)}`);
   for (const [on, m] of [
     [look.bold, 'bold'],
     [look.dim, 'dim'],

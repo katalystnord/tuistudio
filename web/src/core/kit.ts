@@ -32,7 +32,6 @@ export type Line = [string, Style][];
 
 /** Where content goes along one axis of its box. */
 export type Align = 'start' | 'center' | 'end';
-export const Align = { Start: 'start', Center: 'center', End: 'end' } as const;
 
 /** The space before content of some size in `free` spare cells. */
 export function offset(align: Align, free: number): number {
@@ -544,7 +543,6 @@ export interface Menu {
  * (in a row); or `line`, each entry in a rounded outline (in a row).
  */
 export type MenuStyle = 'plain' | 'filled' | 'line';
-export const MenuStyle = { Plain: 'plain', Filled: 'filled', Line: 'line' } as const;
 
 /** How a Menu looks: the design's choices. */
 export interface MenuLook {

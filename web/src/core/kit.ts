@@ -725,7 +725,7 @@ export interface Tree {
   items: TreeItem[];
 }
 
-/** Every node on its own row, with guide lines. */
+/** Every node on its own row, with guide lines, from the top left. */
 export function tree(t: Tree, style: Style): Lines {
   const rows = (item: TreeItem, prefix: string, last: boolean, out: string[]) => {
     out.push(`${prefix}${last ? '╰╼' : '├╼'} ${item.label}`);
@@ -734,10 +734,12 @@ export function tree(t: Tree, style: Style): Lines {
   };
   const out = ['┬'];
   t.items.forEach((it, i) => rows(it, '', i + 1 === t.items.length, out));
+  // Top left in its box, as a terminal tree is; it was centred, which split
+  // it from its root's guide line in a box taller or wider than it.
   return new Lines(
     out.map((r): Line => [[r, style]]),
-    'center',
-    'center',
+    'start',
+    'start',
     'start'
   );
 }

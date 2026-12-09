@@ -128,9 +128,9 @@ def draw() -> list[Strip]:
     put(26, 20, ("└────────────┘", WHITE_STYLE))
 
     # Tree: Tree
-    put(53, 16, ("┬", WHITE_STYLE))
-    put(53, 17, ("├╼ Root", WHITE_STYLE))
-    put(53, 18, ("│  ├╼ Child 1", WHITE_STYLE))
+    put(52, 16, ("┬", WHITE_STYLE))
+    put(52, 17, ("├╼ Root", WHITE_STYLE))
+    put(52, 18, ("│  ├╼ Child 1", WHITE_STYLE))
 
     # Menu: Menu
     put(0, 20, ("┌─────────────────┐", WHITE_STYLE))

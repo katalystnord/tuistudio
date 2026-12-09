@@ -167,13 +167,13 @@ export function Gallery() {
 			</Box>
 
 			{/* Tree: Tree */}
-			<Box position="absolute" left={53} top={16}>
+			<Box position="absolute" left={52} top={16}>
 				<Text><Text {...whiteStyle}>{'┬'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={53} top={17}>
+			<Box position="absolute" left={52} top={17}>
 				<Text><Text {...whiteStyle}>{'├╼ Root'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={53} top={18}>
+			<Box position="absolute" left={52} top={18}>
 				<Text><Text {...whiteStyle}>{'│  ├╼ Child 1'}</Text></Text>
 			</Box>
 

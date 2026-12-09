@@ -141,12 +141,12 @@ static inline void autosize_draw(struct ncplane* n, int y, int x) {
 	autosize_put(n, y + 18, x + 2, "└────────────┘", white_style);
 
 	// Tree: Tree
-	autosize_put(n, y + 19, x + 3, "┬", white_style);
-	autosize_put(n, y + 20, x + 3, "├╼ Root", white_style);
-	autosize_put(n, y + 21, x + 3, "│  ├╼ Child 1", white_style);
-	autosize_put(n, y + 22, x + 3, "│  ╰╼ Child 2", white_style);
-	autosize_put(n, y + 23, x + 3, "│     ╰╼ Nested 1", white_style);
-	autosize_put(n, y + 24, x + 3, "╰╼ Root 2", white_style);
+	autosize_put(n, y + 19, x + 2, "┬", white_style);
+	autosize_put(n, y + 20, x + 2, "├╼ Root", white_style);
+	autosize_put(n, y + 21, x + 2, "│  ├╼ Child 1", white_style);
+	autosize_put(n, y + 22, x + 2, "│  ╰╼ Child 2", white_style);
+	autosize_put(n, y + 23, x + 2, "│     ╰╼ Nested 1", white_style);
+	autosize_put(n, y + 24, x + 2, "╰╼ Root 2", white_style);
 }
 
 #endif

@@ -139,7 +139,10 @@ Found while making the website's example designs (2026-12-09), not fixed yet:
   Dropping the floor changes the golden boxes of most sample designs, like
   the Checkbox width above; `width: fill` with `align: "center"` on the
   Text centres it today.
-- A Tree with `height: fill` is drawn centred vertically in its box.
+- Done 2026-12-09: a Tree was drawn centred in a box bigger than itself
+  (`height: fill` left it floating mid-box); it is drawn from the top left
+  now, in the core and both kits. The Trees in `autosize` and `gallery`
+  move one cell left.
 - Opening a design does not set the canvas to its Screen's width and height;
   the canvas stays 80x25. The CLI `check` and `render` also use 80x25 unless
   given `--size`, even when the Screen says otherwise.

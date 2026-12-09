@@ -153,9 +153,9 @@ export function drawGallery(screen, left = 0, top = 0) {
 	put(26, 20, '└────────────┘', whiteStyle);
 
 	// Tree: Tree
-	put(53, 16, '┬', whiteStyle);
-	put(53, 17, '├╼ Root', whiteStyle);
-	put(53, 18, '│  ├╼ Child 1', whiteStyle);
+	put(52, 16, '┬', whiteStyle);
+	put(52, 17, '├╼ Root', whiteStyle);
+	put(52, 18, '│  ├╼ Child 1', whiteStyle);
 
 	// Menu: Menu
 	put(0, 20, '┌─────────────────┐', whiteStyle);

@@ -1015,7 +1015,7 @@ type TreeItem struct {
 // Tree is a Tree's top-level nodes.
 type Tree struct{ Items []TreeItem }
 
-// Lines is every node on its own row, with guide lines.
+// Lines is every node on its own row, with guide lines, from the top left.
 func (t Tree) Lines(s Style) Lines {
 	rows := []string{"┬"}
 	var add func(item TreeItem, prefix string, last bool)
@@ -1032,7 +1032,7 @@ func (t Tree) Lines(s Style) Lines {
 	for i, item := range t.Items {
 		add(item, "", i+1 == len(t.Items))
 	}
-	out := Lines{H: AlignCenter, V: AlignCenter}
+	out := Lines{H: AlignStart, V: AlignStart}
 	for _, r := range rows {
 		out.Lines = append(out.Lines, one(r, s))
 	}

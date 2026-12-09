@@ -1489,7 +1489,7 @@ pub mod kit {
         pub items: Vec<TreeItem>,
     }
 
-    /// Every node on its own row, with guide lines.
+    /// Every node on its own row, with guide lines, from the top left.
     pub fn tree(t: &Tree, style: Style) -> Lines {
         fn rows(item: &TreeItem, prefix: &str, last: bool, out: &mut Vec<String>) {
             out.push(format!(
@@ -1508,8 +1508,8 @@ pub mod kit {
         }
         Lines::new(
             out.into_iter().map(|r| vec![(r, style)]).collect(),
-            Align::Center,
-            Align::Center,
+            Align::Start,
+            Align::Start,
             Align::Start,
         )
     }

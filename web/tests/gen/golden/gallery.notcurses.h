@@ -137,9 +137,9 @@ static inline void gallery_draw(struct ncplane* n, int y, int x) {
 	gallery_put(n, y + 20, x + 26, "└────────────┘", white_style);
 
 	// Tree: Tree
-	gallery_put(n, y + 16, x + 53, "┬", white_style);
-	gallery_put(n, y + 17, x + 53, "├╼ Root", white_style);
-	gallery_put(n, y + 18, x + 53, "│  ├╼ Child 1", white_style);
+	gallery_put(n, y + 16, x + 52, "┬", white_style);
+	gallery_put(n, y + 17, x + 52, "├╼ Root", white_style);
+	gallery_put(n, y + 18, x + 52, "│  ├╼ Child 1", white_style);
 
 	// Menu: Menu
 	gallery_put(n, y + 20, x + 0, "┌─────────────────┐", white_style);

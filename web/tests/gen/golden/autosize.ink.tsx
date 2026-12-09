@@ -209,22 +209,22 @@ export function Autosize() {
 			</Box>
 
 			{/* Tree: Tree */}
-			<Box position="absolute" left={3} top={19}>
+			<Box position="absolute" left={2} top={19}>
 				<Text><Text {...whiteStyle}>{'┬'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={3} top={20}>
+			<Box position="absolute" left={2} top={20}>
 				<Text><Text {...whiteStyle}>{'├╼ Root'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={3} top={21}>
+			<Box position="absolute" left={2} top={21}>
 				<Text><Text {...whiteStyle}>{'│  ├╼ Child 1'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={3} top={22}>
+			<Box position="absolute" left={2} top={22}>
 				<Text><Text {...whiteStyle}>{'│  ╰╼ Child 2'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={3} top={23}>
+			<Box position="absolute" left={2} top={23}>
 				<Text><Text {...whiteStyle}>{'│     ╰╼ Nested 1'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={3} top={24}>
+			<Box position="absolute" left={2} top={24}>
 				<Text><Text {...whiteStyle}>{'╰╼ Root 2'}</Text></Text>
 			</Box>
 		</Box>

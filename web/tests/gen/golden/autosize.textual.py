@@ -134,12 +134,12 @@ def draw() -> list[Strip]:
     put(2, 18, ("└────────────┘", WHITE_STYLE))
 
     # Tree: Tree
-    put(3, 19, ("┬", WHITE_STYLE))
-    put(3, 20, ("├╼ Root", WHITE_STYLE))
-    put(3, 21, ("│  ├╼ Child 1", WHITE_STYLE))
-    put(3, 22, ("│  ╰╼ Child 2", WHITE_STYLE))
-    put(3, 23, ("│     ╰╼ Nested 1", WHITE_STYLE))
-    put(3, 24, ("╰╼ Root 2", WHITE_STYLE))
+    put(2, 19, ("┬", WHITE_STYLE))
+    put(2, 20, ("├╼ Root", WHITE_STYLE))
+    put(2, 21, ("│  ├╼ Child 1", WHITE_STYLE))
+    put(2, 22, ("│  ╰╼ Child 2", WHITE_STYLE))
+    put(2, 23, ("│     ╰╼ Nested 1", WHITE_STYLE))
+    put(2, 24, ("╰╼ Root 2", WHITE_STYLE))
 
     strips = []
     for row in cells:

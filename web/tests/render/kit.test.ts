@@ -148,6 +148,19 @@ describe('kit', () => {
     expect(on.lines[0][0][1].fg).toBe(GREEN);
   });
 
+  test('a tree is drawn from the top left of a bigger box', () => {
+    const t = { items: [{ label: 'a', children: [] }] };
+    const buf = Buffer.empty({ x: 0, y: 0, width: 8, height: 4 });
+    const area = { x: 0, y: 0, width: 8, height: 4 };
+    kit.tree(t, Style.new()).draw(buf, area, kit.area(0, 0, 8, 4));
+    expect(toText(buf).split('\n').slice(0, 4)).toEqual([
+      '┬       ',
+      '╰╼ a    ',
+      '        ',
+      '        ',
+    ]);
+  });
+
   test('lines are drawn relative to the area and clipped to it', () => {
     const buf = Buffer.empty({ x: 0, y: 0, width: 10, height: 3 });
     const area = { x: 2, y: 1, width: 5, height: 2 };

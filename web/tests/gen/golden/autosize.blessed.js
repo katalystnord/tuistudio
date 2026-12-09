@@ -156,12 +156,12 @@ export function drawAutosize(screen, left = 0, top = 0) {
 	put(2, 18, '└────────────┘', whiteStyle);
 
 	// Tree: Tree
-	put(3, 19, '┬', whiteStyle);
-	put(3, 20, '├╼ Root', whiteStyle);
-	put(3, 21, '│  ├╼ Child 1', whiteStyle);
-	put(3, 22, '│  ╰╼ Child 2', whiteStyle);
-	put(3, 23, '│     ╰╼ Nested 1', whiteStyle);
-	put(3, 24, '╰╼ Root 2', whiteStyle);
+	put(2, 19, '┬', whiteStyle);
+	put(2, 20, '├╼ Root', whiteStyle);
+	put(2, 21, '│  ├╼ Child 1', whiteStyle);
+	put(2, 22, '│  ╰╼ Child 2', whiteStyle);
+	put(2, 23, '│     ╰╼ Nested 1', whiteStyle);
+	put(2, 24, '╰╼ Root 2', whiteStyle);
 }
 
 /**

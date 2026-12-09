@@ -21,7 +21,18 @@ interface ComponentState {
   loadRoot: (root: ComponentNode) => void;
   addComponent: (parentId: string, component: Omit<ComponentNode, 'id'>, index?: number) => string;
   removeComponent: (id: string) => void;
+  /** Remove several components as one undo step; skips the root. */
+  removeComponents: (ids: string[]) => void;
+  /**
+   * Insert a copy of `node` and its subtree under `parentId`, with new ids and
+   * every size kept, as one undo step. Returns the copy's id.
+   */
+  insertSubtree: (parentId: string, node: ComponentNode, index?: number) => string;
   updateComponent: (id: string, updates: Partial<ComponentNode>) => void;
+  /**
+   * Move a component under `newParentId`. `index` is a position in the new
+   * parent's children as they are now, the moved component still among them.
+   */
   moveComponent: (id: string, newParentId: string, index?: number) => void;
   duplicateComponent: (id: string) => string | null;
   groupComponents: (
@@ -40,12 +51,29 @@ interface ComponentState {
   undo: () => void;
   redo: () => void;
   saveHistory: () => void;
+  /**
+   * Run `fn` as one undo step: its changes save history once, at the end. For
+   * a gesture spanning many events (a resize drag), call beginBatch and
+   * endBatch instead. Batches nest.
+   */
+  batch: (fn: () => void) => void;
+  beginBatch: () => void;
+  endBatch: () => void;
 
   // Queries
   getComponent: (id: string) => ComponentNode | undefined;
   getParent: (id: string) => ComponentNode | undefined;
   getChildren: (id: string) => ComponentNode[];
 }
+
+// Open batches, and whether a change inside them is waiting to be saved.
+let batches = 0;
+let batchChanged = false;
+
+const newIds = (node: ComponentNode) => {
+  node.id = generateComponentId();
+  node.children.forEach(newIds);
+};
 
 export const useComponentStore = create<ComponentState>((set, get) => ({
   // Initial state
@@ -144,6 +172,25 @@ export const useComponentStore = create<ComponentState>((set, get) => ({
     get().saveHistory();
   },
 
+  removeComponents: (ids) => {
+    get().batch(() => ids.forEach((id) => get().removeComponent(id)));
+  },
+
+  insertSubtree: (parentId, node, index) => {
+    const { root } = get();
+    if (!root) return '';
+    const newRoot = cloneNode(root);
+    const parent = findNodeById(newRoot, parentId);
+    if (!parent) return '';
+    const copy = cloneNode(node);
+    newIds(copy);
+    if (index !== undefined) parent.children.splice(index, 0, copy);
+    else parent.children.push(copy);
+    set({ root: newRoot, components: flattenTree(newRoot) });
+    get().saveHistory();
+    return copy.id;
+  },
+
   // Update component
   updateComponent: (id, updates) => {
     const { root } = get();
@@ -182,6 +229,10 @@ export const useComponentStore = create<ComponentState>((set, get) => ({
     if (componentIndex === -1) return;
 
     const [component] = oldParent.children.splice(componentIndex, 1);
+    // The index counted the component itself; it has left the list now.
+    if (index !== undefined && oldParent.id === newParentId && componentIndex < index) {
+      index -= 1;
+    }
 
     // Add to new parent in the NEW tree
     const newParent = findNodeById(newRoot, newParentId);
@@ -387,10 +438,36 @@ export const useComponentStore = create<ComponentState>((set, get) => ({
     get().saveHistory();
   },
 
+  batch: (fn) => {
+    get().beginBatch();
+    try {
+      fn();
+    } finally {
+      get().endBatch();
+    }
+  },
+
+  beginBatch: () => {
+    batches += 1;
+  },
+
+  endBatch: () => {
+    if (batches === 0) return;
+    batches -= 1;
+    if (batches === 0 && batchChanged) {
+      batchChanged = false;
+      get().saveHistory();
+    }
+  },
+
   // Save history
   saveHistory: () => {
     const { root, history, historyIndex, maxHistorySize } = get();
     if (!root) return;
+    if (batches > 0) {
+      batchChanged = true;
+      return;
+    }
 
     // Clone root for history
     const snapshot = cloneNode(root);

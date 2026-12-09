@@ -27,7 +27,7 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
 
 ### State Management (Zustand stores in `src/stores/`)
 
-- **componentStore.ts**: The core store. Manages the component tree (`ComponentNode[]`), history/undo-redo, and all tree mutations (add, remove, update, move, duplicate).
+- **componentStore.ts**: The core store. Manages the component tree (`ComponentNode[]`), history/undo-redo, and all tree mutations (add, remove, update, move, duplicate). One user action is one undo step: wrap several mutations in `batch(fn)`, or a gesture spanning many events in `beginBatch`/`endBatch` (`tests/stores/`).
 - **canvasStore.ts**: Viewport state: zoom, pan, grid settings, canvas dimensions.
 - **selectionStore.ts**: Multi-selection (selected, hovered, focused component IDs).
 - **themeStore.ts**: TUI color theme for rendering.

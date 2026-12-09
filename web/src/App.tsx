@@ -15,34 +15,6 @@ import type { ComponentType } from './types';
 // In-memory clipboard for component copy/paste
 let componentClipboard: import('./types').ComponentNode[] = [];
 
-// Recursively paste a component tree, returning the top-level new ID
-function pasteTree(
-  node: import('./types').ComponentNode,
-  parentId: string,
-  store: {
-    addComponent: (parentId: string, c: Omit<import('./types').ComponentNode, 'id'>) => string;
-  },
-  offsetX = 0,
-  offsetY = 0
-): string {
-  const { children, layout, ...rest } = node;
-  const newId = store.addComponent(parentId, {
-    ...rest,
-    layout: {
-      ...layout,
-      x: ((layout.x as number) ?? 0) + offsetX,
-      y: ((layout.y as number) ?? 0) + offsetY,
-    },
-    children: [],
-  });
-  if (newId && children.length > 0) {
-    for (const child of children) {
-      pasteTree(cloneNode(child), newId, store);
-    }
-  }
-  return newId || '';
-}
-
 function App() {
   const componentStore = useComponentStore();
   const selectionStore = useSelectionStore();
@@ -196,11 +168,21 @@ function App() {
           const root = componentStore.root;
           const parentId = root?.id;
           if (!parentId) return;
+          // Each copy a little down and right of its original, all as
+          // one undo step, sizes and children as they were.
           const newIds: string[] = [];
-          for (const original of componentClipboard) {
-            const id = pasteTree(cloneNode(original), parentId, componentStore, 2, 2);
-            if (id) newIds.push(id);
-          }
+          componentStore.batch(() => {
+            for (const original of componentClipboard) {
+              const copy = cloneNode(original);
+              copy.layout = {
+                ...copy.layout,
+                x: ((copy.layout.x as number) ?? 0) + 2,
+                y: ((copy.layout.y as number) ?? 0) + 2,
+              };
+              const id = componentStore.insertSubtree(parentId, copy);
+              if (id) newIds.push(id);
+            }
+          });
           if (newIds.length === 1) selectionStore.select(newIds[0]);
         }
         return;
@@ -253,15 +235,11 @@ function App() {
         const selectedIds = Array.from(selectionStore.selectedIds);
         if (selectedIds.length > 0) {
           e.preventDefault();
-          // Delete all selected components that aren't root and aren't locked
-          selectedIds.forEach((selectedId) => {
-            if (selectedId !== 'root') {
-              const component = componentStore.getComponent(selectedId);
-              if (component && !component.locked) {
-                componentStore.removeComponent(selectedId);
-              }
-            }
-          });
+          // Delete the selected components that aren't the root or locked,
+          // as one undo step.
+          componentStore.removeComponents(
+            selectedIds.filter((id) => id !== 'root' && !componentStore.getComponent(id)?.locked)
+          );
           selectionStore.clearSelection();
         }
       }

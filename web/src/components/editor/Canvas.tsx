@@ -158,33 +158,36 @@ export function Canvas() {
       // Shift key = move 5 units, otherwise 1 unit
       const step = e.shiftKey ? 5 : 1;
 
-      selectedIds.forEach((id) => {
-        const component = componentStore.getComponent(id);
-        if (!component || component.locked) return;
+      // One undo step for the whole selection.
+      componentStore.batch(() =>
+        selectedIds.forEach((id) => {
+          const component = componentStore.getComponent(id);
+          if (!component || component.locked) return;
 
-        const currentX = component.layout.x || 0;
-        const currentY = component.layout.y || 0;
+          const currentX = component.layout.x || 0;
+          const currentY = component.layout.y || 0;
 
-        let newX = currentX;
-        let newY = currentY;
+          let newX = currentX;
+          let newY = currentY;
 
-        switch (e.key) {
-          case 'ArrowUp':
-            newY = Math.max(0, currentY - step);
-            break;
-          case 'ArrowDown':
-            newY = currentY + step;
-            break;
-          case 'ArrowLeft':
-            newX = Math.max(0, currentX - step);
-            break;
-          case 'ArrowRight':
-            newX = currentX + step;
-            break;
-        }
+          switch (e.key) {
+            case 'ArrowUp':
+              newY = Math.max(0, currentY - step);
+              break;
+            case 'ArrowDown':
+              newY = currentY + step;
+              break;
+            case 'ArrowLeft':
+              newX = Math.max(0, currentX - step);
+              break;
+            case 'ArrowRight':
+              newX = currentX + step;
+              break;
+          }
 
-        componentStore.updateLayout(id, { x: newX, y: newY });
-      });
+          componentStore.updateLayout(id, { x: newX, y: newY });
+        })
+      );
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -472,9 +475,12 @@ function ComponentHitBox({
     startHeight: number;
   } | null>(null);
 
-  // Global mouse handlers while a resize drag is active
+  // Global mouse handlers while a resize drag is active. The whole drag is
+  // one undo step: the batch closes when the drag ends (or the box unmounts).
   useEffect(() => {
     if (!resizing) return;
+    const store = useComponentStore.getState();
+    store.beginBatch();
 
     const handleMouseMove = (e: MouseEvent) => {
       const deltaCharW = Math.round((e.clientX - resizing.startX) / (cellWidth * zoom));
@@ -486,7 +492,7 @@ function ComponentHitBox({
       if (resizing.direction !== 'e') {
         updates.height = Math.max(1, resizing.startHeight + deltaCharH);
       }
-      componentStore.updateProps(node.id, updates);
+      store.updateProps(node.id, updates);
     };
 
     const handleMouseUp = () => setResizing(null);
@@ -496,8 +502,9 @@ function ComponentHitBox({
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
+      store.endBatch();
     };
-  }, [resizing, cellWidth, cellHeight, zoom, node.id, componentStore]);
+  }, [resizing, cellWidth, cellHeight, zoom, node.id]);
 
   if (!region) return null;
   // The renderer draws nothing of a hidden component or its children.

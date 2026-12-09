@@ -64,7 +64,7 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    the old tree into the new file); a change on disk during the reload
    question is lost; in the browser a poll can take the app's own save for
    someone else's.
-4. **Undo:** a resize drag, arrow nudges, multi-delete and paste fill the
+4. Done: **Undo:** a resize drag, arrow nudges, multi-delete and paste fill the
    50-step history one entry per mousemove or component; moving a component
    down within its parent lands one slot too far; paste loses a Box's fixed
    size.

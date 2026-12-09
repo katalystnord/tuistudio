@@ -6,7 +6,7 @@ import { ChevronDown, ChevronRight, Eye, EyeOff, Lock, Unlock, AlertTriangle } f
 import { useComponentStore, useSelectionStore } from '../../stores';
 import type { ComponentNode } from '../../types';
 import { getComponentIcon } from './componentIcons';
-import { dragStore } from '../../hooks/useDragAndDrop';
+import { dragStore } from '../../hooks/dragStore';
 import { COMPONENT_LIBRARY, canHaveChildren } from '../../constants/components';
 import { findNodeById } from '../../utils/treeUtils';
 

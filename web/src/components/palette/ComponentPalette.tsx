@@ -6,7 +6,7 @@ import * as LucideIcons from 'lucide-react';
 import { COMPONENT_LIBRARY, CATEGORIES, getComponentsByCategory } from '../../constants/components';
 import { useComponentStore, useSelectionStore } from '../../stores';
 import type { ComponentNode } from '../../types';
-import { dragStore } from '../../hooks/useDragAndDrop';
+import { dragStore } from '../../hooks/dragStore';
 
 export function ComponentPalette() {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(

@@ -1,6 +1,5 @@
-// Drag and drop hook for components
+// Drag state shared by the palette, toolbar, tree and canvas.
 
-import { useState, useCallback } from 'react';
 import type { ComponentType } from '../types';
 
 export interface DragData {
@@ -8,28 +7,6 @@ export interface DragData {
   componentType?: ComponentType;
   componentId?: string;
   sourceIndex?: number;
-}
-
-export function useDragAndDrop() {
-  const [dragData, setDragData] = useState<DragData | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const startDrag = useCallback((data: DragData) => {
-    setDragData(data);
-    setIsDragging(true);
-  }, []);
-
-  const endDrag = useCallback(() => {
-    setDragData(null);
-    setIsDragging(false);
-  }, []);
-
-  return {
-    dragData,
-    isDragging,
-    startDrag,
-    endDrag,
-  };
 }
 
 // Drag store for global drag state

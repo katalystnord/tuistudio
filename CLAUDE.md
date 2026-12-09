@@ -184,8 +184,8 @@ Wails binds a `Desktop` struct into the page as `window.go.main.Desktop`, and it
 runtime as `window.runtime`. `web/src/utils/desktop.ts` wraps both with typed
 functions and an `isDesktop()` check. The callers branch on it:
 
-- `fileOps.ts`: save and open `.tui` (`SaveTextAs`, `OpenText`), errors via
-  `ShowMessage`
+- `fileOps.ts`: open, save and follow the `.tui` (the design methods below),
+  errors via `ShowMessage`
 - `downloadManager.ts`: default download folder (`ChooseFolder`,
   `WriteIntoFolder`). On desktop the folder is stored as a path in localStorage
   (`settings-download-folder-path`), so it survives a restart; the browser version

@@ -61,7 +61,6 @@ it('lists the tools with schemas', async () => {
     'height',
     'responsive',
     'legend',
-    'layout',
   ]);
 });
 
@@ -108,13 +107,6 @@ it('reads arguments as serde does', async () => {
     'failed to deserialize parameters: invalid type: string "yes", expected a boolean',
     true,
   ]);
-  expect(await c.call('render', { file: f, layout: 5 })).toEqual([
-    'failed to deserialize parameters: invalid type: integer `5`, expected string or map',
-    true,
-  ]);
-  const [web, isError] = await c.call('render', { file: f, layout: 'web' });
-  expect(isError).toBe(true);
-  expect(web).toContain('"web"');
   // null is "not given" for an optional argument (serde's Option).
   expect(
     await c.call('render', {
@@ -122,7 +114,7 @@ it('reads arguments as serde does', async () => {
       width: 3,
       height: 2,
       legend: false,
-      layout: 'fixed',
+      layout: 'fixed', // the Rust layout argument: unknown now, so ignored
       responsive: null,
       other: 1,
     })

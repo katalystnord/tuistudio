@@ -2,9 +2,6 @@
 // them: the Rust rewrite's `tuistudio_gen` interface (TARGETS as names,
 // generate, gaps as text, support files written beside the code), with
 // rustfmt and gofmt run as the Rust generators run them, when installed.
-//
-// The Rust rewrite has more targets than are ported here; asking for one of
-// those says so, rather than calling it unknown.
 
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -14,29 +11,12 @@ import type { Design, RenderOptions } from '../src/core';
 import { debugStr } from '../src/model/rust';
 import { ioMessage, join } from './files';
 
-/** Every target the Rust rewrite has, in its order. */
-const RUST_TARGETS = [
-  'ratatui',
-  'bubbletea',
-  'textual',
-  'ink',
-  'opentui',
-  'blessed',
-  'tview',
-  'notcurses',
-];
-
-/** The targets this build can generate, in the Rust order. */
-export const TARGETS: string[] = (gen.TARGETS as { id: string }[])
-  .map((t) => t.id)
-  .sort((a, b) => RUST_TARGETS.indexOf(a) - RUST_TARGETS.indexOf(b));
+/** The targets, in the order src/gen lists them. */
+export const TARGETS: string[] = gen.TARGETS.map((t) => t.id);
 
 /** Why `target` cannot be generated, or undefined when it can. */
 export function refuse(target: string): string | undefined {
   if (TARGETS.includes(target)) return undefined;
-  if (RUST_TARGETS.includes(target)) {
-    return `the ${target} generator is not ported to this build yet; use one of ${TARGETS.join(', ')}`;
-  }
   return `unknown target ${debugStr(target)}; use one of ${TARGETS.join(', ')}`;
 }
 

@@ -14,7 +14,6 @@ export interface FileType {
 
 interface DesktopBinding {
   SaveTextAs(suggestedName: string, types: FileType[], content: string): Promise<string>;
-  OpenText(types: FileType[]): Promise<{ path: string; content: string }>;
   ChooseFolder(title: string): Promise<string>;
   WriteIntoFolder(folder: string, name: string, content: string): Promise<void>;
   ShowMessage(title: string, message: string): Promise<void>;
@@ -57,8 +56,6 @@ function desktop(): DesktopBinding {
   return d;
 }
 
-export const TUI_FILE: FileType = { label: 'TUI Studio File', pattern: '*.tui' };
-
 /** Save dialog, then write. Returns the chosen path, or null if cancelled. */
 export async function saveTextAs(
   suggestedName: string,
@@ -66,12 +63,6 @@ export async function saveTextAs(
   types: FileType[] = []
 ): Promise<string | null> {
   return (await desktop().SaveTextAs(suggestedName, types, content)) || null;
-}
-
-/** Open dialog, then read. Returns null if cancelled. */
-export async function openText(types: FileType[] = []): Promise<string | null> {
-  const file = await desktop().OpenText(types);
-  return file.path ? file.content : null;
 }
 
 /** Folder dialog. Returns the absolute path, or null if cancelled. */

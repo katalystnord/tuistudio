@@ -59,7 +59,7 @@ describe('tuistudio', () => {
     const doc = JSON.parse(o.stdout);
     expect(doc.errors).toBe(0);
     expect(doc.warnings).toBeGreaterThan(0);
-    expect(doc.layout).toBe('fixed');
+    expect(doc).not.toHaveProperty('layout');
 
     o = run(['check', D, '--strict']);
     expect(o.code, '--strict fails on warnings').toBe(1);
@@ -117,10 +117,8 @@ describe('tuistudio', () => {
     expect(o.stderr).toBe('tuistudio: unknown option "--bogus"\n');
     o = run(['render', D, 'extra']);
     expect(o.stderr).toBe('tuistudio: unexpected argument "extra"\n');
-    o = run(['render', D, '--layout', 'web']);
-    expect(o.code).toBe(1);
-    expect(o.stderr).toContain('--layout web');
-    expect(run(['render', D, '--layout', 'fixed', '--no-legend']).code).toBe(0);
+    o = run(['render', D, '--layout', 'fixed']);
+    expect(o.stderr, 'the Rust layout option is gone').toBe('tuistudio: unknown option "--layout"\n');
     o = run([]);
     expect([o.code, o.stdout.split('\n')[0]]).toEqual([
       0,
@@ -222,7 +220,6 @@ describe('tuistudio', () => {
       'width',
       'height',
       'responsive',
-      'layout',
       'lines',
       'regions',
     ]);

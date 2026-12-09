@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { useCanvasStore, useComponentStore, useSelectionStore, useThemeStore } from '../../stores';
 import { layoutEngine } from '../../utils/layout';
-import { dragStore } from '../../hooks/useDragAndDrop';
+import { dragStore } from '../../hooks/dragStore';
 import { COMPONENT_LIBRARY, canHaveChildren } from '../../constants/components';
 import { Theme, render, type Region } from '../../core';
 import { ComponentToolbar } from './ComponentToolbar';

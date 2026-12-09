@@ -142,8 +142,13 @@ and calls the wrapper directly; in a browser nothing changes.
 
 | Method | Used for |
 |---|---|
-| `SaveTextAs(name, types, content)` | Save `.tui`; export when no folder is set |
-| `OpenText(types)` | Open `.tui` |
+| `OpenDesign()` | Open `.tui`; it becomes the open design |
+| `StartupDesign()` | The `.tui` named on the command line, if any |
+| `SaveDesign(path, content)` | Ctrl+S: write the open design |
+| `SaveDesignAs(name, content)` | Ctrl+Shift+S: save dialog, then it becomes the open design |
+| `CloseDesign()` | New design: forget the open file |
+| `AskReload(name)` | The file changed on disk while there are unsaved changes |
+| `SaveTextAs(name, types, content)` | Export when no folder is set |
 | `ChooseFolder(title)` | Settings, default download folder |
 | `WriteIntoFolder(folder, name, content)` | Export into that folder |
 | `ShowMessage(title, message)` | Error messages |

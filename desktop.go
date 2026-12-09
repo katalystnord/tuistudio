@@ -35,7 +35,7 @@ type FileType struct {
 	Pattern string `json:"pattern"`
 }
 
-// OpenedFile is what OpenText returns. Path is empty if the user cancelled.
+// OpenedFile is what OpenDesign and StartupDesign return. Path is empty if the user cancelled.
 type OpenedFile struct {
 	Path    string `json:"path"`
 	Content string `json:"content"`
@@ -65,22 +65,6 @@ func (d *Desktop) SaveTextAs(suggestedName string, types []FileType, content str
 		return "", err
 	}
 	return path, nil
-}
-
-// OpenText asks for a file and returns its contents.
-func (d *Desktop) OpenText(types []FileType) (OpenedFile, error) {
-	path, err := runtime.OpenFileDialog(d.ctx, runtime.OpenDialogOptions{
-		Title:   "Open",
-		Filters: dialogFilters(types),
-	})
-	if err != nil || path == "" {
-		return OpenedFile{}, err
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return OpenedFile{}, err
-	}
-	return OpenedFile{Path: path, Content: string(data)}, nil
 }
 
 // ChooseFolder asks for a folder and returns its path.

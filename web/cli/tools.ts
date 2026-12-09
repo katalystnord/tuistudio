@@ -1,7 +1,7 @@
 // The MCP tools' names, descriptions and argument schemas, as the Rust
-// rewrite's tuistudio-mcp lists them (rmcp and schemars wrote those), so an
-// agent sees the same tools from either server. One difference, on purpose:
-// the layout argument takes "fixed" only (this build has no "web" layout).
+// rewrite's tuistudio-mcp listed them (rmcp and schemars wrote those), so an
+// agent saw the same tools from either server. The Rust layout argument is
+// gone: this build has one layout, and an unknown argument is ignored.
 
 export const TOOLS = [
   {
@@ -10,18 +10,6 @@ export const TOOLS = [
       'Problems in the design (errors and warnings, named by component and\nfield), and with code_dir, event handlers missing from the code.',
     inputSchema: {
       $schema: 'https://json-schema.org/draft/2020-12/schema',
-      $defs: {
-        Mode: {
-          description: 'Which layout rules to use.',
-          oneOf: [
-            {
-              description: 'The corrected engine (the default, and the only one in this build).',
-              type: 'string',
-              const: 'fixed',
-            },
-          ],
-        },
-      },
       type: 'object',
       properties: {
         file: {
@@ -45,17 +33,6 @@ export const TOOLS = [
         responsive: {
           description: 'The root fills the canvas (default false).',
           type: ['boolean', 'null'],
-        },
-        layout: {
-          description: '"fixed" (default, the corrected layout; the only one in this build).',
-          anyOf: [
-            {
-              $ref: '#/$defs/Mode',
-            },
-            {
-              type: 'null',
-            },
-          ],
         },
         code_dir: {
           description:
@@ -287,18 +264,6 @@ export const TOOLS = [
       'The design as source code for a framework, drawing exactly what render\nshows. Returns the code, or writes it to `output`.',
     inputSchema: {
       $schema: 'https://json-schema.org/draft/2020-12/schema',
-      $defs: {
-        Mode: {
-          description: 'Which layout rules to use.',
-          oneOf: [
-            {
-              description: 'The corrected engine (the default, and the only one in this build).',
-              type: 'string',
-              const: 'fixed',
-            },
-          ],
-        },
-      },
       type: 'object',
       properties: {
         file: {
@@ -331,17 +296,6 @@ export const TOOLS = [
         responsive: {
           description: 'The root fills the canvas (default false).',
           type: ['boolean', 'null'],
-        },
-        layout: {
-          description: '"fixed" (default, the corrected layout; the only one in this build).',
-          anyOf: [
-            {
-              $ref: '#/$defs/Mode',
-            },
-            {
-              type: 'null',
-            },
-          ],
         },
         output: {
           description:
@@ -414,18 +368,6 @@ export const TOOLS = [
     description: 'The design as terminal cells, followed by a legend of its components.',
     inputSchema: {
       $schema: 'https://json-schema.org/draft/2020-12/schema',
-      $defs: {
-        Mode: {
-          description: 'Which layout rules to use.',
-          oneOf: [
-            {
-              description: 'The corrected engine (the default, and the only one in this build).',
-              type: 'string',
-              const: 'fixed',
-            },
-          ],
-        },
-      },
       type: 'object',
       properties: {
         file: {
@@ -453,17 +395,6 @@ export const TOOLS = [
         legend: {
           description: 'Add the legend of components and their cells (default true).',
           type: ['boolean', 'null'],
-        },
-        layout: {
-          description: '"fixed" (default, the corrected layout; the only one in this build).',
-          anyOf: [
-            {
-              $ref: '#/$defs/Mode',
-            },
-            {
-              type: 'null',
-            },
-          ],
         },
       },
       required: ['file'],

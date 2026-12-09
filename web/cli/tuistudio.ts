@@ -3,9 +3,8 @@
 // Made for people at a shell and for coding agents: `render` prints a design
 // as the exact cells a terminal would show, followed by a legend that names
 // every component and the cells it occupies, so the design can be read as a
-// spec. A port of the Rust rewrite's command (tuistudio-rs, crates/cli), with
-// the same commands, options, output and exit codes; it has the corrected
-// layout only (the Rust `--layout web` mode is not here).
+// spec. First a port of the Rust rewrite's command (since deleted), with the
+// same commands, options, output and exit codes.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname } from 'node:path';
@@ -214,17 +213,6 @@ export function parseSize(v: string): [number, number] {
   return [w, h];
 }
 
-/** `--layout`: only `fixed` here. */
-function parseLayout(v: string | undefined): void {
-  if (v === 'fixed') return;
-  if (v === 'web') {
-    throw new Fail(
-      "--layout web (the old web editor's layout) is not in this build; it lays out with fixed only"
-    );
-  }
-  throw new Fail('--layout needs fixed');
-}
-
 const defaultOpts = (): RenderOptions => ({ width: 80, height: 25, responsive: false });
 
 function cmdRender(argv: string[], io: Io): void {
@@ -239,9 +227,6 @@ function cmdRender(argv: string[], io: Io): void {
         break;
       case '--responsive':
         opts.responsive = true;
-        break;
-      case '--layout':
-        parseLayout(a.next());
         break;
       case '--format':
         format = a.value('--format needs text, ansi, ansi256, ansi16 or json');
@@ -277,7 +262,6 @@ function cmdRender(argv: string[], io: Io): void {
         width: opts.width,
         height: opts.height,
         responsive: opts.responsive,
-        layout: 'fixed',
         lines: lines(toText(out.buffer)),
         regions: out.regions.map(({ events, ...r }) =>
           Object.keys(events).length ? { ...r, events } : r
@@ -328,9 +312,6 @@ function cmdCheck(argv: string[], io: Io): void {
       case '--responsive':
         opts.responsive = true;
         break;
-      case '--layout':
-        parseLayout(a.next());
-        break;
       case '--code':
         code = a.value('--code needs a folder');
         break;
@@ -363,7 +344,6 @@ function cmdCheck(argv: string[], io: Io): void {
       width: opts.width,
       height: opts.height,
       responsive: opts.responsive,
-      layout: 'fixed',
       code: code ?? null,
       errors,
       warnings,
@@ -457,9 +437,6 @@ function cmdGenerate(argv: string[], io: Io): void | Promise<void> {
         break;
       case '--responsive':
         opts.responsive = true;
-        break;
-      case '--layout':
-        parseLayout(a.next());
         break;
       case '--watch':
         watch = true;

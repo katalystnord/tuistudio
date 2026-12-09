@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'vitest';
 import { buildTuiData, loadTuiText } from '../../src/utils/fileOps';
 import { useComponentStore } from '../../src/stores/componentStore';
-import { designForSave, lint, parseDesign, serializeDesign } from '../../src/model';
+import { designForSave, lint, serializeDesign } from '../../src/model';
 import type { ComponentNode } from '../../src/types';
 import { sampleDesigns, type Json } from './helpers';
 
@@ -114,16 +114,6 @@ describe('load and save', () => {
       name: 'Renamed',
       savedAt: 'T',
     });
-  });
-
-  test('parseDesign accepts version 1 with a tree and keeps everything', () => {
-    const parsed = parseDesign(JSON.stringify(unusual));
-    expect(parsed).toEqual({ design: unusual });
-    expect(parseDesign('{')).toHaveProperty('error');
-    expect(parseDesign('{"version":"2","tree":{}}')).toEqual({
-      error: 'unsupported .tui version "2" (this editor reads version "1")',
-    });
-    expect(parseDesign('{"version":"1"}')).toEqual({ error: 'not a valid .tui file: no tree' });
   });
 
   test('lint names what the editor keeps but does not know', () => {

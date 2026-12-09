@@ -69,16 +69,6 @@ const size: Read = (v) => {
   return n;
 };
 const flag: Read = (v) => bool(v, unplaced);
-const mode: Read = (v) => {
-  if (v.t !== 'str') throw invalidType(v, 'string or map', unplaced);
-  if (v.v === 'web') {
-    throw new ToolError(
-      'layout "web" (the old web editor\'s layout) is not in this build; use "fixed"'
-    );
-  }
-  if (v.v !== 'fixed') throw new JsonError(`unknown variant \`${v.v}\`, expected \`fixed\``, null);
-  return v.v;
-};
 const ops: Read = (v) => readOps(v, null);
 
 /** A tool's arguments: each field's reader and whether it is required (`Option` fields may be null). */
@@ -115,7 +105,6 @@ const VIEW: Spec = {
   width: [size, false],
   height: [size, false],
   responsive: [flag, false],
-  layout: [mode, false],
 };
 
 // ---------------------------------------------------------------------- tools
@@ -158,8 +147,7 @@ export class Server {
       width: [size, false],
       height: [size, false],
       responsive: [flag, false],
-      layout: [mode, false],
-      output: [text, false],
+          output: [text, false],
     });
     const design = this.load(a.file);
     const opts = this.opts(a);

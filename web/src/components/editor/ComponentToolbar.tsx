@@ -14,7 +14,7 @@ import {
   GripHorizontal,
 } from 'lucide-react';
 import { ComponentType } from '../../types';
-import { dragStore } from '../../hooks/useDragAndDrop';
+import { dragStore } from '../../hooks/dragStore';
 import { useComponentStore, useSelectionStore } from '../../stores';
 import { COMPONENT_HOTKEYS, COMPONENT_LIBRARY } from '../../constants/components';
 import { getComponentIcon } from './componentIcons';

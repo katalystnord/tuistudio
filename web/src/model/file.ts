@@ -22,27 +22,6 @@ const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * Parse a `.tui` file. Like the editor always has, it accepts version "1" with a
- * tree object and nothing else checks the contents: `lint` reports problems.
- */
-export function parseDesign(text: string): { design: TuiFile } | { error: string } {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch (e) {
-    return { error: `not a valid .tui file: ${(e as Error).message}` };
-  }
-  if (!isObject(data)) return { error: 'not a valid .tui file: expected an object' };
-  if (data.version !== '1') {
-    return {
-      error: `unsupported .tui version ${JSON.stringify(data.version)} (this editor reads version "1")`,
-    };
-  }
-  if (!isObject(data.tree)) return { error: 'not a valid .tui file: no tree' };
-  return { design: data as TuiFile };
-}
-
-/**
  * The file to save: the opened file (if any) with its version, meta name,
  * theme and save time and its tree replaced, every other key kept in place.
  * Without an opened file it is `{ version, meta: { name, theme, savedAt }, tree }`,

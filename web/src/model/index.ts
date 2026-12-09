@@ -19,7 +19,7 @@ export type { Component, Defaults, Field, Kind } from './catalog';
 export { HANDLER_PATTERN, SCHEMA_ID, schema } from './schema';
 export { editDistance, formatProblem, isIdentifier, lint, suggest, summary } from './lint';
 export type { Problem, Severity } from './lint';
-export { designForSave, parseDesign, serializeDesign } from './file';
+export { designForSave, serializeDesign } from './file';
 export type { TuiFile } from './file';
 export { loadTui } from './load';
 export {

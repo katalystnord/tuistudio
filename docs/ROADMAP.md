@@ -88,9 +88,12 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    the dead code the reviews listed deleted; Canvas.tsx, Toolbar.tsx and
    PropertyPanel.tsx split. Found on the way and fixed: the app menu's Copy
    and Paste did nothing, its Save opened Save As, and the property panel
-   edited only the first of several selected components. Still to do:
-   Prettier over the tree and in CI; the release workflow with read-only
-   default permissions, Go from go.mod and lint and tests before a tag.
+   edited only the first of several selected components. Prettier over
+   `web/`, checked in CI. CI: the release workflow is read-only by default,
+   takes Go from go.mod and runs lint, format check and tests before
+   building; Pages no longer cancels a deployment in progress; the Go tests
+   run with `-race`; the AppImage tools are checked against pinned SHA-256;
+   the `.deb` registers `*.tui`; `make packages` needs no Go on the host.
 
 Carried over from the Rust rewrite before it was deleted (2026-12-09). Its
 egui editor had these, and this editor does not yet:

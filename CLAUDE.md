@@ -254,12 +254,18 @@ shell. It lives in the private Forgejo repo `git.katalyst.now/katalystnord/tuist
 `.github/workflows/release.yml` (written fresh, not from the old shell) runs on `v*`
 tags and by hand:
 
-- `linux-windows`: in a `node:22-bookworm` container on an Ubuntu runner. Builds the
-  editor, runs the Go tests, builds the Linux binary, `.deb` and AppImage, and cross-compiles
+- `linux-windows`: in a `node:22-bookworm` container on an Ubuntu runner. Runs the
+  editor's lint, format check and tests, builds the editor, runs the Go tests, builds the Linux binary, `.deb` and AppImage, and cross-compiles
   the Windows `.exe` and NSIS installer. Debian 12 is chosen so the Linux binary's
   glibc floor stays low.
 - `macos`: universal `.app`, zipped, unsigned.
 - `publish`: tags only. Creates the GitHub release with every file plus `SHA256SUMS`.
+
+Permissions are read-only by default; only `publish` may write. Go comes from
+`go.mod` everywhere. `scripts/build-appimage.sh` checks the pinned tools'
+SHA-256 before running them (a mismatch deletes the file and stops). The
+`.deb` ships `usr/share/mime/packages/tuistudio.xml`, so `*.tui` opens in
+TUIStudio (registered by shared-mime-info's dpkg trigger; checked on Debian 12).
 
 Every `linux-windows` step up to the artifact upload was run locally with
 `forgejo-runner exec -W .github/workflows/release.yml -j linux-windows -E

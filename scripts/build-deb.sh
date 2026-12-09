@@ -26,6 +26,7 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE/DEBIAN" \
          "$STAGE/usr/bin" \
          "$STAGE/usr/share/applications" \
+         "$STAGE/usr/share/mime/packages" \
          "$STAGE/usr/share/icons/hicolor/512x512/apps" \
          "$STAGE/usr/share/doc/tuistudio"
 
@@ -51,6 +52,21 @@ Categories=Development;IDE;
 MimeType=application/x-tui;
 StartupWMClass=TUIStudio
 DESKTOP
+
+# The .tui type the desktop file names, so a file manager opens a design in
+# TUIStudio. dpkg triggers in shared-mime-info and desktop-file-utils update
+# their databases on install; no maintainer script needed.
+cat > "$STAGE/usr/share/mime/packages/tuistudio.xml" <<'MIME'
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-tui">
+    <sub-class-of type="application/json"/>
+    <comment>TUIStudio design</comment>
+    <glob pattern="*.tui"/>
+  </mime-type>
+</mime-info>
+MIME
+chmod 0644 "$STAGE/usr/share/mime/packages/tuistudio.xml"
 
 {
   echo "TUIStudio desktop app (everything outside web/):"

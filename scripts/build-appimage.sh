@@ -33,6 +33,11 @@ WEBKIT="/usr/lib/$MULTIARCH/webkit2gtk-4.1"
 LINUXDEPLOY=https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
 GTK_PLUGIN=https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/7a3fbc31a9e5/linuxdeploy-plugin-gtk.sh
 APPIMAGETOOL=https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+# Their SHA-256, checked before each use (downloaded 2026-12-09; the same
+# files built the AppImage that was tested on Debian 13).
+LINUXDEPLOY_SHA256=c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d
+GTK_PLUGIN_SHA256=b0f4cbc684a0103a9651f0955b635eaea0096b3a66c0f5a2c2aa337960375171
+APPIMAGETOOL_SHA256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
 
 if [ ! -x "$BIN" ]; then
   echo "error: $BIN not found. Build it first: make build" >&2
@@ -47,10 +52,18 @@ fi
 # (absent in containers).
 export APPIMAGE_EXTRACT_AND_RUN=1
 mkdir -p "$TOOLS"
-fetch() { [ -s "$TOOLS/$2" ] || curl -fsSL -o "$TOOLS/$2" "$1"; chmod +x "$TOOLS/$2"; }
-fetch "$LINUXDEPLOY" linuxdeploy
-fetch "$GTK_PLUGIN" linuxdeploy-plugin-gtk
-fetch "$APPIMAGETOOL" appimagetool
+fetch() {
+  [ -s "$TOOLS/$2" ] || curl -fsSL -o "$TOOLS/$2" "$1"
+  if ! echo "$3  $TOOLS/$2" | sha256sum -c --quiet -; then
+    echo "error: $TOOLS/$2 does not have the pinned checksum; deleted, not run" >&2
+    rm -f "$TOOLS/$2"
+    exit 1
+  fi
+  chmod +x "$TOOLS/$2"
+}
+fetch "$LINUXDEPLOY" linuxdeploy "$LINUXDEPLOY_SHA256"
+fetch "$GTK_PLUGIN" linuxdeploy-plugin-gtk "$GTK_PLUGIN_SHA256"
+fetch "$APPIMAGETOOL" appimagetool "$APPIMAGETOOL_SHA256"
 export PATH="$PWD/$TOOLS:$PATH"
 
 rm -rf "$APPDIR"

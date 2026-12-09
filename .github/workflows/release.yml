@@ -18,6 +18,10 @@ on:
         description: The macOS runner (macos-latest, arm64, had no capacity on 2026-12-09)
         default: macos-15-intel
 
+# Read-only by default; only publish may write (the release).
+permissions:
+  contents: read
+
 jobs:
   linux-windows:
     runs-on: ubuntu-24.04
@@ -29,7 +33,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: stable
+          go-version-file: go.mod
 
       - name: Install build dependencies
         run: |
@@ -50,14 +54,22 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Building $VERSION"
 
+      # The same checks as the Test workflow, so a tag on a broken commit
+      # builds nothing.
+      - name: Check the editor
+        working-directory: web
+        run: |
+          npm ci
+          npm run lint
+          npm run format:check
+          npm test
+
       - name: Build the editor
         working-directory: web
         env:
           # Shown in the About panel; web/vite.config.ts reads it.
           VITE_APP_VERSION: ${{ env.VERSION }}
-        run: |
-          npm ci
-          npm run build
+        run: npm run build
 
       - name: Test
         run: go test -tags webkit2_41 ./...
@@ -93,7 +105,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: stable
+          go-version-file: go.mod
 
       - uses: actions/setup-node@v4
         with:

@@ -5,7 +5,15 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname } from 'node:path';
-import { legend, render, themeNames, toText, type RenderOptions } from '../src/core';
+import {
+  legend,
+  render,
+  screenSize,
+  themeNames,
+  toText,
+  type Design,
+  type RenderOptions,
+} from '../src/core';
 import {
   Ids,
   apply,
@@ -22,16 +30,28 @@ import { handlersInCode } from './code';
 import { exists, ioMessage, load, parse, refuseDesignOutput, save } from './files';
 import * as gen from './gen';
 
-/** The canvas when none is given. */
-export const defaultOpts = (): RenderOptions => ({ width: 80, height: 25, responsive: false });
+/**
+ * The options before a size is given: a width or height of 0 is taken from
+ * the design's Screen (`sized`).
+ */
+export const defaultOpts = (): RenderOptions => ({ width: 0, height: 0, responsive: false });
+
+/** `opts` with a width or height of 0 taken from the design's Screen, or 80x25 without one. */
+export function sized(design: Design, opts: RenderOptions): RenderOptions {
+  const [w, h] = screenSize(design) ?? [80, 25];
+  return { ...opts, width: opts.width || w, height: opts.height || h };
+}
 
 /** The design as text, and the legend of its components when `withLegend`. */
 export function renderText(path: string, opts: RenderOptions, withLegend: boolean, shown = path) {
-  const out = render(load(path, shown), opts);
+  const design = load(path, shown);
+  const out = render(design, sized(design, opts));
   return toText(out.buffer) + (withLegend ? '\n' + legend(out.regions) : '');
 }
 
 export interface CheckReport {
+  /** The options the design was checked at, its size resolved. */
+  opts: RenderOptions;
   issues: Issue[];
   errors: number;
   warnings: number;
@@ -48,19 +68,16 @@ export function checkDesign(
   shown = path
 ): CheckReport {
   const design = load(path, shown);
+  const at = sized(design, opts);
   const extra = code === undefined ? [] : handlersInCode(design, code.path, code.shown);
-  const issues = check(design, opts, extra);
+  const issues = check(design, at, extra);
   const errors = issues.filter((i) => i.severity === 'error').length;
-  return { issues, errors, warnings: issues.length - errors };
+  return { opts: at, issues, errors, warnings: issues.length - errors };
 }
 
 /** A check's last line: "file: 1 error, 2 warnings at 80x25". */
-export function checkLine(
-  name: string,
-  opts: RenderOptions,
-  report: CheckReport,
-  codeName?: string
-): string {
+export function checkLine(name: string, report: CheckReport, codeName?: string): string {
+  const opts = report.opts;
   let line = `${name}: ${summary(report.issues)} at ${opts.width}x${opts.height}`;
   if (opts.responsive) line += ' responsive';
   if (codeName !== undefined) line += `, handlers checked in ${codeName}`;
@@ -91,8 +108,8 @@ export function generateCode(
   const source = basename(shown) || shown;
   const stem = basename(shown, extname(shown)) || 'design';
   return {
-    code: gen.generate(target, design, opts, stem, pkg, source),
-    gaps: gen.gaps(target, design, opts),
+    code: gen.generate(target, design, sized(design, opts), stem, pkg, source),
+    gaps: gen.gaps(target, design, sized(design, opts)),
   };
 }
 

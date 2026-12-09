@@ -2,7 +2,11 @@
 
 import { create } from 'zustand';
 
-export type CanvasSizeMode = 'default' | 'responsive' | 'custom';
+/**
+ * `screen`: the design's Screen size (screenSync.ts keeps it so); `responsive`:
+ * the window's; `custom`: being typed in, applied to the Screen.
+ */
+export type CanvasSizeMode = 'screen' | 'responsive' | 'custom';
 
 interface CanvasState {
   // Dimensions (in terminal columns/rows)
@@ -35,7 +39,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   // Initial state - default terminal size
   width: 80,
   height: 25,
-  sizeMode: 'default',
+  sizeMode: 'screen',
   zoom: 1.0,
   panX: 0,
   panY: 0,
@@ -54,12 +58,7 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
 
   // Set size mode
   setSizeMode: (mode) => {
-    set(() => {
-      if (mode === 'default') {
-        return { sizeMode: mode, width: 80, height: 25 };
-      }
-      return { sizeMode: mode };
-    });
+    if (mode !== get().sizeMode) set({ sizeMode: mode });
   },
 
   // Set zoom

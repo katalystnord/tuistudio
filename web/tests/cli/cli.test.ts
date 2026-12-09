@@ -64,7 +64,7 @@ describe('tuistudio', () => {
     o = run(['check', D, '--strict']);
     expect(o.code, '--strict fails on warnings').toBe(1);
     expect(o.stderr).toBe('');
-    expect(o.stdout.endsWith('ui/dashboard.tui: 0 errors, 1 warning at 80x25\n')).toBe(true);
+    expect(o.stdout.endsWith('ui/dashboard.tui: 0 errors, 1 warning at 80x24\n')).toBe(true);
 
     o = run(['check', 'ui/edge.tui']);
     expect(o.code, 'errors fail').toBe(1);
@@ -213,10 +213,30 @@ describe('tuistudio', () => {
     ]);
   });
 
+  it("draws at the Screen's size unless --size is given, else 80x25", () => {
+    const rows = (args: string[]) => {
+      const lines = run(['render', ...args, '--no-legend']).stdout.split('\n');
+      lines.pop();
+      return [lines[0].length, lines.length];
+    };
+    // edge.tui's Screen is 60x14 (no wide characters on its first line).
+    expect(rows(['ui/edge.tui'])).toEqual([60, 14]);
+    expect(rows(['ui/edge.tui', '--size', '30x5'])).toEqual([30, 5]);
+    expect(run(['check', 'ui/edge.tui']).stdout).toMatch(/ at 60x14\n$/);
+    const json = JSON.parse(run(['check', 'ui/edge.tui', '--format', 'json']).stdout);
+    expect([json.width, json.height]).toEqual([60, 14]);
+    // A Screen without a size: 80x25.
+    const d = JSON.parse(readFileSync(join(dir, 'ui/edge.tui'), 'utf8'));
+    delete d.tree.props.width;
+    writeFileSync(join(dir, 'unsized.tui'), JSON.stringify(d));
+    expect(rows(['unsized.tui'])).toEqual([80, 25]);
+  });
+
   it('render prints the screen, then the legend; json has the lines and regions', () => {
     const text = run(['render', D]).stdout;
     const [screen, legend] = text.split('\n\n');
-    expect(screen.split('\n')).toHaveLength(25);
+    // The dashboard's Screen is 80x24.
+    expect(screen.split('\n')).toHaveLength(24);
     expect(screen.split('\n')[1]).toContain('⌂ Dashboard');
     expect(legend).toContain('onClick=handleClick id=comp_5');
     expect(run(['render', D, '--no-legend']).stdout).toBe(screen + '\n');

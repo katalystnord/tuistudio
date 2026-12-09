@@ -1,8 +1,8 @@
-// The canvas size under the canvas: default, responsive (fits the window)
-// or a custom size.
+// The canvas size under the canvas: the Screen's (the design's own size),
+// responsive (fits the window), or a custom size, which becomes the Screen's.
 
 import { useEffect, useState } from 'react';
-import { useCanvasStore } from '../../../stores';
+import { useCanvasStore, useComponentStore } from '../../../stores';
 import type { CanvasSizeMode } from '../../../stores/canvasStore';
 import { NumericInput } from '../../properties/LayoutEditor';
 
@@ -21,8 +21,16 @@ export function CanvasSizeControl() {
     }
   }, [sizeMode, width, height]);
 
+  // The size is the design's: it goes into the Screen (one undo step, saved
+  // with the design), and the canvas follows the Screen again.
   const handleApply = () => {
-    useCanvasStore.getState().setCanvasSize(cols, rows);
+    const root = useComponentStore.getState().root;
+    if (!root) {
+      useCanvasStore.getState().setCanvasSize(cols, rows);
+      return;
+    }
+    useComponentStore.getState().updateProps(root.id, { width: cols, height: rows });
+    useCanvasStore.getState().setSizeMode('screen');
   };
 
   return (
@@ -32,7 +40,7 @@ export function CanvasSizeControl() {
         onChange={(e) => useCanvasStore.getState().setSizeMode(e.target.value as CanvasSizeMode)}
         className="px-2 py-0.5 text-[11px] bg-card border border-border/50 rounded focus:border-primary focus:outline-none"
       >
-        <option value="default">Default (80×25)</option>
+        <option value="screen">Screen</option>
         <option value="responsive">Responsive</option>
         <option value="custom">Custom</option>
       </select>
@@ -56,6 +64,7 @@ export function CanvasSizeControl() {
           />
           <button
             onClick={handleApply}
+            title="Make this the Screen's size"
             className="px-2 py-0.5 text-[11px] bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
           >
             Apply

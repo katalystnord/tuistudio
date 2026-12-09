@@ -28,7 +28,7 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
 ### State Management (Zustand stores in `src/stores/`)
 
 - **componentStore.ts**: The core store. Manages the component tree (`ComponentNode[]`), history/undo-redo, and all tree mutations (add, remove, update, move, duplicate). One user action is one undo step: wrap several mutations in `batch(fn)`, or a gesture spanning many events in `beginBatch`/`endBatch` (`tests/stores/`).
-- **canvasStore.ts**: Viewport state: zoom, pan, grid settings, canvas dimensions.
+- **canvasStore.ts**: Viewport state: zoom, pan, grid settings, canvas dimensions. In `screen` mode the canvas is the design's Screen size (`screenSync.ts`, by `screenSize` in core; 80x25 without one), as `tuistudio render` draws it; the Custom size is written into the Screen.
 - **selectionStore.ts**: Multi-selection (selected, hovered, focused component IDs).
 - **themeStore.ts**: TUI color theme for rendering.
 

@@ -16,6 +16,7 @@ import {
   checkLine,
   createDesign,
   defaultOpts,
+  sized,
   editDesign,
   generateCode,
   writeCode,
@@ -55,7 +56,8 @@ Usage:
   tuistudio schema                          the JSON Schema for .tui files
 
 Options for render:
-  --size WxH      Canvas size in cells (default 80x25, the editor's default)
+  --size WxH      Canvas size in cells (default: the Screen's width and height,
+                  or 80x25 when it has none)
   --responsive    The root fills the canvas, ignoring its own width and height
   --format F      text (default): the screen as plain text, then a legend
                   ansi:           the screen with 24-bit colour escapes, then a legend
@@ -225,7 +227,8 @@ function cmdRender(argv: string[], io: Io): void {
   if (a.file === undefined) throw new Fail('render needs a .tui file');
   const path = a.file;
   const design = load(path);
-  const out = render(design, opts);
+  const at = sized(design, opts);
+  const out = render(design, at);
   switch (format) {
     case 'text':
     case 'ansi':
@@ -243,8 +246,8 @@ function cmdRender(argv: string[], io: Io): void {
         file: path,
         name: metaName(design),
         theme: themeName(design),
-        width: opts.width,
-        height: opts.height,
+        width: at.width,
+        height: at.height,
         responsive: opts.responsive,
         lines: lines(toText(out.buffer)),
         regions: out.regions.map(({ events, ...r }) =>
@@ -319,12 +322,12 @@ function cmdCheck(argv: string[], io: Io): void {
   const { issues, errors, warnings } = report;
   if (format === 'text') {
     for (const i of issues) io.out(formatIssue(i) + '\n');
-    io.out(checkLine(path, opts, report, code) + '\n');
+    io.out(checkLine(path, report, code) + '\n');
   } else if (format === 'json') {
     const doc = {
       file: path,
-      width: opts.width,
-      height: opts.height,
+      width: report.opts.width,
+      height: report.opts.height,
       responsive: opts.responsive,
       code: code ?? null,
       errors,

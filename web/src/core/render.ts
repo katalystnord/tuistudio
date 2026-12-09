@@ -45,11 +45,27 @@ export interface Design {
 }
 
 export interface RenderOptions {
-  /** Canvas size in cells. The editor's default canvas is 80 x 25. */
+  /** Canvas size in cells; the editor and the command line take the Screen's (`screenSize`). */
   width: number;
   height: number;
   /** The root fills the canvas, ignoring its own width and height. */
   responsive: boolean;
+}
+
+/** The largest Screen size `screenSize` accepts, as the command line's. */
+const MAX_SCREEN = 1000;
+
+/**
+ * The size the design's Screen gives itself, in cells: its root's numeric
+ * `width` and `height` (whole numbers, 1 to 1000), or undefined when either
+ * is missing. The editor's canvas and the command line draw at this size
+ * unless told otherwise.
+ */
+export function screenSize(design: Design): [number, number] | undefined {
+  const p = (design.tree?.props ?? {}) as Record<string, unknown>;
+  const ok = (v: unknown): v is number =>
+    typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= MAX_SCREEN;
+  return ok(p.width) && ok(p.height) ? [p.width, p.height] : undefined;
 }
 
 export const defaultRenderOptions = (): RenderOptions => ({

@@ -123,7 +123,8 @@ export class Server {
   }
 
   opts(a: Record<string, any>): RenderOptions {
-    return { width: a.width ?? 80, height: a.height ?? 25, responsive: a.responsive ?? false };
+    // Unset (0): the design's Screen size, as the command line (`sized`).
+    return { width: a.width ?? 0, height: a.height ?? 0, responsive: a.responsive ?? false };
   }
 
   /** The design as terminal cells, followed by a legend of its components. */
@@ -172,7 +173,7 @@ export class Server {
     const code = dir === undefined ? undefined : { path: dir, shown: dir };
     const report = checkDesign(this.path(a.file), opts, code);
     const out = report.issues.map((i) => formatIssue(i) + '\n').join('');
-    return out + checkLine(a.file, opts, report, a.code_dir);
+    return out + checkLine(a.file, report, a.code_dir);
   }
 
   /** The component types, or one type in full. */

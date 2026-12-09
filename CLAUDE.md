@@ -111,7 +111,8 @@ prints to stdout, which is the MCP channel).
   argument have no `web` layout (this editor has the corrected one only); an
   edit keeps the file's key order and keys, where Rust rewrites the file in
   its own field order (and its `Map::remove` reorders keys). Since the review
-  (2026-12-09): width and height are 1 to 1000 in MCP as in the CLI (a
+  (2026-12-09): with no size given, both draw at the Screen's width and
+  height (80x25 without them), as the editor's canvas does; width and height are 1 to 1000 in MCP as in the CLI (a
   65535x65535 render ran the server out of memory); JSON-RPC errors use the
   spec's codes (-32700 for a line that is not JSON, -32600 for a bad id,
   -32602 for unreadable `tools/call` params) where rmcp ignored the line or

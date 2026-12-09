@@ -17,14 +17,15 @@ export const TOOLS = [
           type: 'string',
         },
         width: {
-          description: 'Canvas width used to find overflowing components (default 80).',
+          description:
+            "Canvas width used to find overflowing components (default: the Screen's width, or 80).",
           type: ['integer', 'null'],
           format: 'uint16',
           minimum: 1,
           maximum: 1000,
         },
         height: {
-          description: 'Canvas height (default 25).',
+          description: "Canvas height (default: the Screen's height, or 25).",
           type: ['integer', 'null'],
           format: 'uint16',
           minimum: 1,
@@ -280,14 +281,15 @@ export const TOOLS = [
           type: ['string', 'null'],
         },
         width: {
-          description: 'Canvas width the design is laid out at (default 80).',
+          description:
+            "Canvas width the design is laid out at (default: the Screen's width, or 80).",
           type: ['integer', 'null'],
           format: 'uint16',
           minimum: 1,
           maximum: 1000,
         },
         height: {
-          description: 'Canvas height (default 25).',
+          description: "Canvas height (default: the Screen's height, or 25).",
           type: ['integer', 'null'],
           format: 'uint16',
           minimum: 1,
@@ -375,14 +377,14 @@ export const TOOLS = [
           type: 'string',
         },
         width: {
-          description: 'Canvas width in cells (default 80).',
+          description: "Canvas width in cells (default: the Screen's width, or 80).",
           type: ['integer', 'null'],
           format: 'uint16',
           minimum: 1,
           maximum: 1000,
         },
         height: {
-          description: 'Canvas height in cells (default 25).',
+          description: "Canvas height in cells (default: the Screen's height, or 25).",
           type: ['integer', 'null'],
           format: 'uint16',
           minimum: 1,

@@ -143,9 +143,11 @@ Found while making the website's example designs (2026-12-09), not fixed yet:
   (`height: fill` left it floating mid-box); it is drawn from the top left
   now, in the core and both kits. The Trees in `autosize` and `gallery`
   move one cell left.
-- Opening a design does not set the canvas to its Screen's width and height;
-  the canvas stays 80x25. The CLI `check` and `render` also use 80x25 unless
-  given `--size`, even when the Screen says otherwise.
+- Done 2026-12-09: the canvas and the command line ignored the Screen's
+  width and height (always 80x25 unless told). Now the canvas's "Screen"
+  size follows the Screen (open, edit, undo), "Custom" sets the Screen's
+  size, and `render`, `check`, `generate` and the MCP tools draw at the
+  Screen's size unless given one; 80x25 for a Screen without a size.
 - Done 2026-12-09: `tuistudio render file.tui | head` stops quietly (it
   ended with an EPIPE stack trace).
 

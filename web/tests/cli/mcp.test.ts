@@ -119,6 +119,16 @@ it('reads arguments as serde does', async () => {
       other: 1,
     })
   ).toEqual(['╭──\n│ ⌂\n', false]);
+  // Width and height not given: the Screen's (edge.tui is 60x14); one given:
+  // the other from the Screen.
+  const size = async (args: object) => {
+    const [out] = await c.call('render', { file: 'ui/edge.tui', legend: false, ...args });
+    const lines = (out as string).split('\n');
+    lines.pop();
+    return [lines[0].length, lines.length];
+  };
+  expect(await size({})).toEqual([60, 14]);
+  expect(await size({ height: 3 })).toEqual([60, 3]);
   expect(await c.call('edit', { file: f, ops: [{ op: 'set', target: 'run', prop: 1 }] })).toEqual([
     'failed to deserialize parameters: unknown field `prop`, expected one of `target`, `name`, `props`, `layout`, `style`, `events`, `hidden`, `locked`',
     true,
@@ -203,7 +213,7 @@ it('an agent session', async () => {
   expect(report).toContain('"cancelJob" does not appear');
   expect(report).not.toContain('"handleClick" does not appear');
   expect(
-    report.endsWith('ui/dashboard.tui: 1 error, 1 warning at 80x25, handlers checked in src')
+    report.endsWith('ui/dashboard.tui: 1 error, 1 warning at 80x24, handlers checked in src')
   ).toBe(true);
 
   [msg, err] = await c.call('new_design', {

@@ -17,6 +17,7 @@ export {
   lineWidth,
   offset,
   render,
+  screenSize,
   sameChars,
   themeName,
   toAnsi,

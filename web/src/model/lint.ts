@@ -55,7 +55,7 @@ export function formatProblem(p: Problem): string {
 }
 
 /** `N errors, M warnings`. */
-export function summary(problems: readonly Problem[]): string {
+export function summary(problems: readonly { severity: Severity }[]): string {
   const errors = problems.filter((p) => p.severity === 'error').length;
   const warnings = problems.length - errors;
   const plural = (n: number) => (n === 1 ? '' : 's');

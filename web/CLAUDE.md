@@ -97,7 +97,10 @@ DOM or zustand imports here.
 `cli/tuistudio.ts` (render, inspect, check, edit, new, generate with
 `--watch`, components, schema) and `cli/mcp.ts` (the same as MCP tools on
 stdio, hand-written JSON-RPC; tool list in `cli/tools.ts`) are ports of the
-Rust rewrite's `crates/cli` and `crates/mcp`, output byte for byte the same.
+Rust rewrite's `crates/cli` and `crates/mcp`. The work itself is
+`cli/commands.ts` (render, check, generate, edit, create), shared by both
+front ends, which only read their own arguments and print; the MCP tools are
+the `Server` methods named in `cli/tools.ts`.
 `cli/files.ts` reads and writes with Rust's io messages, `cli/code.ts` finds
 event handlers in source (`check --code`), `cli/gen.ts` adapts `src/gen`
 (formats with rustfmt and gofmt when installed). Type-checked by `tsc -p cli`

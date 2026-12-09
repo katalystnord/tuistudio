@@ -116,8 +116,10 @@ prints to stdout, which is the MCP channel).
   spec's codes (-32700 for a line that is not JSON, -32600 for a bad id,
   -32602 for unreadable `tools/call` params) where rmcp ignored the line or
   said -32601; a numeric id comes back exactly as sent; `generate` will not
-  write over a `.tui`; `edit` reports errors and warnings separately; `new`
-  makes missing folders.
+  write over a `.tui`; `edit` reports errors and warnings separately (the
+  command line too); `new` makes missing folders. The Rust `--layout` option
+  and MCP `layout` argument are gone (2026-12-09; MCP ignores unknown
+  arguments). Both front ends call `cli/commands.ts` for the work.
 - Tests: `tests/cli/cli.test.ts` and `mcp.test.ts` (ports of the Rust
   tests, run against a fresh bundle) and `tests/model/edit.test.ts`,
   `inspect.test.ts`. The output was compared byte for byte with the Rust

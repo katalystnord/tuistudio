@@ -6,35 +6,21 @@
 // spec. First a port of the Rust rewrite's command (since deleted), with the
 // same commands, options, output and exit codes.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname } from 'node:path';
-import {
-  Theme,
-  legend,
-  render,
-  themeName,
-  toAnsi,
-  toAnsiWith,
-  toText,
-  themeNames,
-} from '../src/core';
-import type { RenderOptions } from '../src/core';
-import {
-  Ids,
-  apply,
-  check,
-  describe,
-  formatIssue,
-  inspect,
-  newDesign,
-  nowIso,
-  parseOps,
-  schema,
-  type TuiFile,
-} from '../src/model';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { Theme, legend, render, themeName, toAnsi, toAnsiWith, toText } from '../src/core';
+import { describe, formatIssue, inspect, parseOps, schema, type TuiFile } from '../src/model';
 import { debugStr } from '../src/model/rust';
-import { handlersInCode } from './code';
-import { MAX_SIZE, exists, ioMessage, load, readText, refuseDesignOutput, save } from './files';
+import {
+  checkDesign,
+  checkLine,
+  createDesign,
+  defaultOpts,
+  editDesign,
+  generateCode,
+  writeCode,
+} from './commands';
+import { MAX_SIZE, ioMessage, load, readText, refuseDesignOutput } from './files';
 import * as gen from './gen';
 
 declare const __TUISTUDIO_VERSION__: string;
@@ -213,8 +199,6 @@ export function parseSize(v: string): [number, number] {
   return [w, h];
 }
 
-const defaultOpts = (): RenderOptions => ({ width: 80, height: 25, responsive: false });
-
 function cmdRender(argv: string[], io: Io): void {
   const opts = defaultOpts();
   let format = 'text';
@@ -327,17 +311,11 @@ function cmdCheck(argv: string[], io: Io): void {
   }
   if (a.file === undefined) throw new Fail('check needs a .tui file');
   const path = a.file;
-  const design = load(path);
-  const issues = check(design, opts, code === undefined ? [] : handlersInCode(design, code, code));
-  const errors = issues.filter((i) => i.severity === 'error').length;
-  const warnings = issues.length - errors;
+  const report = checkDesign(path, opts, code === undefined ? undefined : { path: code, shown: code });
+  const { issues, errors, warnings } = report;
   if (format === 'text') {
     for (const i of issues) io.out(formatIssue(i) + '\n');
-    io.out(
-      `${path}: ${summary(errors, warnings)} at ${opts.width}x${opts.height}${opts.responsive ? ' responsive' : ''}${
-        code === undefined ? '' : `, handlers checked in ${code}`
-      }\n`
-    );
+    io.out(checkLine(path, opts, report, code) + '\n');
   } else if (format === 'json') {
     const doc = {
       file: path,
@@ -357,11 +335,6 @@ function cmdCheck(argv: string[], io: Io): void {
   if (errors > 0 || (strict && warnings > 0)) io.exit = 1;
 }
 
-export function summary(errors: number, warnings: number): string {
-  const plural = (n: number) => (n === 1 ? '' : 's');
-  return `${errors} error${plural(errors)}, ${warnings} warning${plural(warnings)}`;
-}
-
 function cmdEdit(argv: string[], io: Io): void {
   if (argv.length !== 2) {
     throw new Fail('edit needs a .tui file and the operations (a .json file, or - for stdin)');
@@ -375,12 +348,9 @@ function cmdEdit(argv: string[], io: Io): void {
   }
   const parsed = parseOps(text);
   if ('error' in parsed) throw new Fail(`operations: ${parsed.error}`);
-  const design = load(path);
-  const { design: changed, done } = apply(design, parsed.ops, Ids.now());
-  (changed.meta ??= {}).savedAt = nowIso();
-  save(path, changed);
+  const { done, problems } = editDesign(path, parsed.ops);
   for (const d of done) io.out(d + '\n');
-  io.out(`saved ${path}\n`);
+  io.out(`saved ${path}${problems === undefined ? '' : `; ${problems}, see check`}\n`);
 }
 
 function cmdNew(argv: string[], io: Io): void {
@@ -405,19 +375,8 @@ function cmdNew(argv: string[], io: Io): void {
   }
   if (a.file === undefined) throw new Fail('new needs a .tui file to create');
   if (name === undefined) throw new Fail('new needs --name');
-  const path = a.file;
-  if (exists(path)) throw new Fail(`${path} already exists`);
-  const names: string[] = themeNames();
-  if (!names.includes(theme)) {
-    throw new Fail(`unknown theme ${debugStr(theme)}; the themes are ${names.join(', ')}`);
-  }
-  try {
-    mkdirSync(dirname(path), { recursive: true });
-  } catch (e) {
-    throw new Fail(`${dirname(path)}: ${ioMessage(e)}`);
-  }
-  save(path, newDesign(name, w, h, theme));
-  io.out(`created ${path}\n`);
+  createDesign(a.file, name, w, h, theme);
+  io.out(`created ${a.file}\n`);
 }
 
 function cmdGenerate(argv: string[], io: Io): void | Promise<void> {
@@ -454,14 +413,9 @@ function cmdGenerate(argv: string[], io: Io): void | Promise<void> {
   }
   if (a.file === undefined) throw new Fail('generate needs a .tui file');
   const path = a.file;
-  const once = (): string => {
-    const design = load(path);
-    const source = basename(path) || path;
-    const stem = basename(path, extname(path)) || 'design';
-    const code = gen.generate(target, design, opts, stem, pkg, source);
-    for (const g of gen.gaps(target, design, opts)) {
-      io.err(`note: ${target} cannot draw as designed: ${g}\n`);
-    }
+  const once = (text?: string): string => {
+    const { code, gaps } = generateCode(target, path, opts, pkg, path, text);
+    for (const g of gaps) io.err(`note: ${target} cannot draw as designed: ${g}\n`);
     return code;
   };
   if (out !== undefined) {
@@ -483,11 +437,7 @@ function cmdGenerate(argv: string[], io: Io): void | Promise<void> {
   }
   const code = once();
   if (out !== undefined) {
-    try {
-      writeFileSync(out, code);
-    } catch (e) {
-      throw new Fail(`${out}: ${ioMessage(e)}`);
-    }
+    writeCode(out, code);
     support(out);
   } else {
     io.out(code);
@@ -498,14 +448,15 @@ function cmdGenerate(argv: string[], io: Io): void | Promise<void> {
 }
 
 /**
- * Regenerate `out` whenever the design's contents change, until stopped.
+ * Regenerate `out` whenever the design's contents change, until stopped,
+ * from the very text compared (a write between reads cannot slip past).
  * A design that does not load (half saved, or a mistake) is reported and
  * the last good code stays; the output is written only when it changes.
  */
 async function watchDesign(
   path: string,
   out: string,
-  generate: () => string,
+  generate: (text: string) => string,
   io: Io
 ): Promise<void> {
   let seen: string | undefined;
@@ -518,7 +469,7 @@ async function watchDesign(
     }
     if (seen !== text) {
       try {
-        const code = generate();
+        const code = generate(text);
         let old: string | undefined;
         try {
           old = readFileSync(out, 'utf8');

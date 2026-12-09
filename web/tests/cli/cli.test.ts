@@ -169,6 +169,12 @@ describe('tuistudio', () => {
     );
   });
 
+  it('edit says when the saved design has problems', () => {
+    const o = run(['edit', 'ui/edge.tui', '-'], '[{"op":"set","target":"t","props":{"content":"x"}}]');
+    expect(o.code, o.stderr).toBe(0);
+    expect(o.stdout).toMatch(/\nsaved ui\/edge.tui; 4 errors, 0 warnings, see check\n$/);
+  });
+
   it('edit keeps the file as it was apart from the change', () => {
     const f = 'ui/justify.tui';
     const before = readFileSync(join(dir, f), 'utf8');

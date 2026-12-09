@@ -68,6 +68,11 @@ export function load(path: string, shown = path): TuiFile {
   } catch (e) {
     throw new Error(`${shown}: ${ioMessage(e)}`);
   }
+  return parse(text, shown);
+}
+
+/** A design from the text of the file `shown`. */
+export function parse(text: string, shown: string): TuiFile {
   const r = loadTui(text);
   if ('error' in r) throw new Error(`${shown}: ${r.error}`);
   return r.design;

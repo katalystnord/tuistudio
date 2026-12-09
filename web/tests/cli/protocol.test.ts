@@ -76,7 +76,7 @@ test('edit counts errors already in the design as errors, not warnings', () => {
     ops: [{ op: 'set', target: 't', props: { content: 'x' } }],
   });
   expect(isError).toBe(false);
-  expect(text).toMatch(/; 4 error\(s\), 0 warning\(s\), see check$/);
+  expect(text).toMatch(/; 4 errors, 0 warnings, see check$/);
 });
 
 test('an edit can set a key named __proto__', () => {

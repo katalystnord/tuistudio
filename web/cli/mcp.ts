@@ -6,32 +6,29 @@
 // validated before the file is written. Paths are relative to the folder the
 // server was started in, which is the project the agent works on.
 //
-// A port of the Rust rewrite's server (tuistudio-rs, crates/mcp, built on
-// rmcp): the same tools, arguments, results and errors. MCP over stdio is
+// First a port of the Rust rewrite's server (built on rmcp), with the same
+// tools, arguments, results and errors; the work is cli/commands.ts, shared
+// with the command line. MCP over stdio is
 // JSON-RPC, one message per line, and a tools-only server needs four methods
 // of it, so it is written out here rather than taken from the SDK.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, extname } from 'node:path';
-import { legend, render, themeNames, toText } from '../src/core';
+import { dirname } from 'node:path';
 import type { RenderOptions } from '../src/core';
-import {
-  Ids,
-  apply,
-  check,
-  describe,
-  formatIssue,
-  inspect,
-  lint,
-  newDesign,
-  nowIso,
-} from '../src/model';
+import { describe, formatIssue, inspect } from '../src/model';
 import { JsonError, parse, type JNode } from '../src/model/json';
 import { readOps } from '../src/model/edit';
 import { debugStr } from '../src/model/rust';
 import { bool, invalidType, missingField, string, unplaced, unsigned } from '../src/model/serde';
-import { handlersInCode } from './code';
-import { MAX_SIZE, exists, ioMessage, join, load, refuseDesignOutput, save } from './files';
+import {
+  checkDesign,
+  checkLine,
+  createDesign,
+  editDesign,
+  generateCode,
+  renderText,
+  writeCode,
+} from './commands';
+import { MAX_SIZE, join, load } from './files';
 import * as gen from './gen';
 import { TOOLS } from './tools';
 
@@ -132,10 +129,8 @@ export class Server {
   /** The design as terminal cells, followed by a legend of its components. */
   render(v: JNode): string {
     const a = args(v, { ...VIEW, legend: [flag, false] });
-    const out = render(this.load(a.file), this.opts(a));
-    let s = toText(out.buffer);
-    if (a.legend ?? true) s += '\n' + legend(out.regions);
-    return s;
+    const path = this.path(a.file);
+    return renderText(path, this.opts(a), a.legend ?? true);
   }
 
   /** The design as source code for a framework, drawing exactly what render shows. */
@@ -149,27 +144,17 @@ export class Server {
       responsive: [flag, false],
       output: [text, false],
     });
-    const design = this.load(a.file);
-    const opts = this.opts(a);
-    const source = basename(a.file) || a.file;
-    const stem = basename(a.file, extname(a.file)) || 'design';
     const pkg = a.package ?? 'ui';
-    const code = gen.generate(a.target, design, opts, stem, pkg, source);
+    const { code, gaps } = generateCode(a.target, this.path(a.file), this.opts(a), pkg);
     if (a.output === undefined) return code;
     const path = this.path(a.output);
-    try {
-      refuseDesignOutput(path);
-      writeFileSync(path, code);
-    } catch (e) {
-      throw new ToolError(`${path}: ${ioMessage(e)}`);
-    }
+    writeCode(path, code);
     const count = code.split('\n').length - (code.endsWith('\n') ? 1 : 0);
     let msg = `wrote ${path} (${code === '' ? 0 : count} lines)`;
     for (const f of gen.writeSupportFiles(a.target, pkg, dirname(path))) {
       msg += `\nwrote ${f} (the kit the code draws with)`;
     }
-    for (const g of gen.gaps(a.target, design, opts))
-      msg += `\n${a.target} cannot draw as designed: ${g}`;
+    for (const g of gaps) msg += `\n${a.target} cannot draw as designed: ${g}`;
     return msg;
   }
 
@@ -182,16 +167,12 @@ export class Server {
   /** Problems in the design, and with code_dir, event handlers missing from the code. */
   check(v: JNode): string {
     const a = args(v, { ...VIEW, code_dir: [text, false] });
-    const design = this.load(a.file);
     const opts = this.opts(a);
     const dir = a.code_dir === undefined ? undefined : this.path(a.code_dir);
-    const issues = check(design, opts, dir === undefined ? [] : handlersInCode(design, dir, dir));
-    const errors = issues.filter((i) => i.severity === 'error').length;
-    const plural = (n: number) => (n === 1 ? '' : 's');
-    let out = issues.map((i) => formatIssue(i) + '\n').join('');
-    out += `${a.file}: ${errors} error${plural(errors)}, ${issues.length - errors} warning${plural(issues.length - errors)} at ${opts.width}x${opts.height}`;
-    if (a.code_dir !== undefined) out += `, handlers checked in ${a.code_dir}`;
-    return out;
+    const code = dir === undefined ? undefined : { path: dir, shown: dir };
+    const report = checkDesign(this.path(a.file), opts, code);
+    const out = report.issues.map((i) => formatIssue(i) + '\n').join('');
+    return out + checkLine(a.file, opts, report, a.code_dir);
   }
 
   /** The component types, or one type in full. */
@@ -203,18 +184,10 @@ export class Server {
   /** Change a design with structured operations and save it, all or nothing. */
   edit(v: JNode): string {
     const a = args(v, { file: [text, true], ops: [ops, true] });
-    const design = this.load(a.file);
-    const { design: changed, done } = apply(design, a.ops, Ids.now());
-    (changed.meta ??= {}).savedAt = nowIso();
     const path = this.path(a.file);
-    save(path, changed, path);
-    // apply refuses errors the edit adds; ones already there are reported.
-    const problems = lint(changed);
-    const errors = problems.filter((p) => p.severity === 'error').length;
-    const warnings = problems.length - errors;
+    const { done, problems } = editDesign(path, a.ops);
     let out = done.map((d) => d + '\n').join('') + `saved ${path}`;
-    if (errors > 0 || warnings > 0)
-      out += `; ${errors} error(s), ${warnings} warning(s), see check`;
+    if (problems !== undefined) out += `; ${problems}, see check`;
     return out;
   }
 
@@ -228,19 +201,7 @@ export class Server {
       theme: [text, false],
     });
     const path = this.path(a.file);
-    if (exists(path)) throw new ToolError(`${path} already exists`);
-    const theme: string = a.theme ?? 'dracula';
-    const names: string[] = themeNames();
-    if (!names.includes(theme)) {
-      throw new ToolError(`unknown theme ${debugStr(theme)}; the themes are ${names.join(', ')}`);
-    }
-    const dir = dirname(path);
-    try {
-      mkdirSync(dir, { recursive: true });
-    } catch (e) {
-      throw new ToolError(`${dir}: ${ioMessage(e)}`);
-    }
-    save(path, newDesign(a.name, a.width ?? 80, a.height ?? 24, theme), path);
+    createDesign(path, a.name, a.width ?? 80, a.height ?? 24, a.theme ?? 'dracula');
     return `created ${path} with a Screen named ${debugStr(a.name)} (id root)`;
   }
 
@@ -297,16 +258,17 @@ export class Server {
         if (name?.t !== 'str' || (argv !== undefined && argv.t !== 'obj' && argv.t !== 'null')) {
           return error(-32602, 'invalid params: a tool name and an arguments object');
         }
-        const tool = (TOOL_NAMES as readonly string[]).includes(name.v)
-          ? (name.v as (typeof TOOL_NAMES)[number])
+        // Each tool listed in TOOLS is the method of the same name.
+        const tool = TOOLS.some((t) => t.name === name.v)
+          ? (this as unknown as Record<string, (v: JNode) => string>)[name.v]
           : undefined;
-        if (!tool) return error(-32602, 'tool not found');
+        if (typeof tool !== 'function') return error(-32602, 'tool not found');
         const input: JNode =
           argv && argv.t === 'obj' ? argv : { t: 'obj', entries: [], s: -1, e: -1, done: true };
         let text: string;
         let isError = false;
         try {
-          text = this[tool](input);
+          text = tool.call(this, input);
         } catch (e) {
           if (!(e instanceof Error)) throw e;
           text = e.message;
@@ -319,16 +281,6 @@ export class Server {
     }
   }
 }
-
-const TOOL_NAMES = [
-  'render',
-  'generate',
-  'inspect',
-  'check',
-  'components',
-  'edit',
-  'new_design',
-] as const;
 
 /** Serve on stdin and stdout until stdin closes. */
 export function serve(server: Server): void {

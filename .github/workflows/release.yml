@@ -15,8 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       mac_runner:
-        description: The macOS runner, if macos-latest has no capacity
-        default: macos-latest
+        description: The macOS runner (macos-latest, arm64, had no capacity on 2026-12-09)
+        default: macos-15-intel
 
 jobs:
   linux-windows:
@@ -87,7 +87,7 @@ jobs:
           path: release/
 
   macos:
-    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
+    runs-on: ${{ inputs.mac_runner || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v4
 

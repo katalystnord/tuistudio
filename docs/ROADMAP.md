@@ -40,9 +40,12 @@ purpose, document, commit, push):
    the Rust one) and lint with typo hints (the same messages as the Rust
    `check` on every sample), and saving that keeps unknown keys (it dropped
    unknown top-level and `meta` keys before). Reloading when the file changes on disk, done 2026-12-09 (desktop and
-   Chrome/Edge). Still to do: ANSI 16 and
-   256-colour export; drawings the canvas lacks (Toggle, Modal title in the
-   border, a progress bar that fits narrow boxes).
+   Chrome/Edge). ANSI 16 and 256-colour export
+   and the missing drawings (Toggle, Modal title in the border, a progress bar
+   on one line in a narrow box) came with the renderer, done 2026-12-09.
+   Open: a progress bar too narrow for its label cuts the label ("50/1" for
+   50/100 in 8 cells); dropping the label instead would change the kit every
+   generated program embeds, so it waits for a decision.
 7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in
    a browser), then make the repo public.
 

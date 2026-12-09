@@ -8,11 +8,11 @@ It runs as a web app, or as a desktop app with native file dialogs.
 
 ## Export targets
 
-OpenTUI (React), Ink (React), BubbleTea (Go), Blessed (JS), Textual (Python) and
-Ratatui (Rust), plus plain ASCII text and HTML.
-
-`tview-go` is declared in `web/src/types/export.ts` but not implemented; picking it
-returns an "Unsupported export format" comment.
+Ratatui (Rust), Bubble Tea and tview (Go), Textual (Python), Ink and OpenTUI
+(TypeScript), Blessed (Node.js) and notcurses (C), plus plain text, ANSI (16,
+256 or true colour) and HTML. Every target draws exactly what the canvas shows:
+the tests compile each generated program, run it in a terminal and compare
+every cell.
 
 ## Web app
 

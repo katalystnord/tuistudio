@@ -82,7 +82,7 @@ cd web
 npm ci
 npm run dev        # Vite dev server on http://localhost:5173
 npm run build      # tsc -b && vite build, output to web/dist
-npm run lint       # one pre-existing error in src/types/export.ts
+npm run lint       # clean
 npm test           # Vitest (tests/): layout rules and golden boxes
 npm run build:cli  # tsc -p cli, then web/dist-cli/tuistudio.mjs and tuistudio-mcp.mjs
 ```
@@ -159,13 +159,13 @@ lower without downgrading Wails.
   `selectionStore`, `themeStore`.
 - **Flow**: user action mutates `componentStore` -> `src/utils/layout/engine.ts`
   computes geometry (dispatching to `flexbox.ts` / `grid.ts` / `absolute.ts`) ->
-  `Canvas.tsx` renders via the ANSI system in `src/utils/rendering/` ->
+  `src/core/render.ts` turns it into terminal cells -> `Canvas.tsx` paints them ->
   `PropertyPanel.tsx` reads and writes the selection.
 - **Component library**: `src/constants/components.ts` defines 20 TUI types.
 - **Export**: `src/gen/` generates code for eight frameworks (Ratatui, Bubble
   Tea, Textual, Ink, OpenTUI, Blessed, tview, notcurses), equal to the Rust
   rewrite's; `src/utils/export/generatedCode.ts` feeds the export panel.
-  `textExporter.ts` does plain ASCII and HTML.
+  `cellExport.ts` does plain text, ANSI 16/256/true colour and HTML.
 - `Canvas.tsx` is large (~44 kB). Read it fully before editing it.
 
 Stack: React 19, TypeScript 5.8, Vite 7, Zustand 5, Tailwind 3, lucide-react,

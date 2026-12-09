@@ -2,8 +2,14 @@
 
 import { useState } from 'react';
 import { Download, Copy, Eye } from 'lucide-react';
-import { useComponentStore, useCanvasStore } from '../../stores';
-import { exportToText, exportToHtmlFile, ansiToHtml } from '../../utils/export';
+import { useComponentStore, useCanvasStore, useThemeStore } from '../../stores';
+import {
+  cellsHtml,
+  cellsHtmlPage,
+  exportCells,
+  type CellFormat,
+  type CellInput,
+} from '../../utils/export/cellExport';
 import { saveToDownloadFolder } from '../../utils/downloadManager';
 import {
   isDesktop,
@@ -22,19 +28,33 @@ import {
 
 type ExportMode = 'preview' | 'text' | 'code';
 
+/** The design as the canvas renders it: its tree, theme and size. */
+function useCellInput(): CellInput {
+  const root = useComponentStore((s) => s.root);
+  const theme = useThemeStore((s) => s.currentTheme);
+  const canvas = useCanvasStore();
+  return {
+    root,
+    theme,
+    width: canvas.width,
+    height: canvas.height,
+    responsive: canvas.sizeMode === 'responsive',
+  };
+}
+
 export function ExportPanel() {
-  const componentStore = useComponentStore();
   const canvasStore = useCanvasStore();
+  const input = useCellInput();
 
   const [mode, setMode] = useState<ExportMode>('preview');
-  const [textFormat, setTextFormat] = useState<'text' | 'ansi' | 'ansi256' | 'trueColor'>('ansi');
+  const [textFormat, setTextFormat] = useState<CellFormat>('ansi');
   const [codeFormat, setCodeFormat] = useState('opentui');
   const [goPackage, setGoPackage] = useState('ui');
   const [copied, setCopied] = useState(false);
 
   // Every framework comes from the generators (src/gen), which draw exactly
   // what the editor shows (Blessed and notcurses list what they cannot);
-  // HTML is the text exporter's ANSI page.
+  // text, ANSI and HTML are the renderer's cells (utils/export/cellExport).
   const generated =
     mode === 'code' && GENERATED_FORMATS.has(codeFormat)
       ? generatedCode(codeFormat, canvasStore.width, canvasStore.height, goPackage)
@@ -43,13 +63,9 @@ export function ExportPanel() {
   const getOutput = () => {
     if (mode === 'code') {
       if (generated) return generated.code;
-      return exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height);
+      return cellsHtmlPage(input);
     }
-    return exportToText(componentStore.root, {
-      format: textFormat,
-      width: canvasStore.width,
-      height: canvasStore.height,
-    });
+    return exportCells(input, textFormat);
   };
 
   const handleCopy = async () => {
@@ -63,15 +79,7 @@ export function ExportPanel() {
       await saveGenerated(generated);
       return;
     }
-    const output =
-      mode === 'code'
-        ? exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height)
-        : exportToText(componentStore.root, {
-            format: textFormat,
-            width: canvasStore.width,
-            height: canvasStore.height,
-            includeMetadata: true,
-          });
+    const output = mode === 'code' ? cellsHtmlPage(input) : exportCells(input, textFormat);
 
     const extension = mode === 'code' ? '.html' : '.txt';
     const filename = `tui-design${extension}`;
@@ -148,9 +156,7 @@ export function ExportPanel() {
             <label className="text-sm font-medium mb-2 block">Text Format</label>
             <select
               value={textFormat}
-              onChange={(e) =>
-                setTextFormat(e.target.value as 'text' | 'ansi' | 'ansi256' | 'trueColor')
-              }
+              onChange={(e) => setTextFormat(e.target.value as CellFormat)}
               className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm"
             >
               <option value="text">Plain Text</option>
@@ -192,12 +198,21 @@ export function ExportPanel() {
 
       {/* Preview/Output */}
       <div className="flex-1 overflow-auto p-4">
-        {mode === 'preview' && <PreviewOutput />}
-        {mode === 'text' && (
-          <TextOutput format={textFormat} width={canvasStore.width} height={canvasStore.height} />
+        {mode === 'preview' && <AnsiOutput input={input} format="trueColor" />}
+        {mode === 'text' && textFormat === 'text' && (
+          <pre className="text-xs font-mono bg-secondary p-4 rounded overflow-auto whitespace-pre border border-border">
+            {exportCells(input, 'text') || 'No components to export'}
+          </pre>
+        )}
+        {mode === 'text' && textFormat !== 'text' && (
+          <AnsiOutput input={input} format={textFormat} />
         )}
         {mode === 'code' && generated && <GeneratedOutput generated={generated} />}
-        {mode === 'code' && !generated && <HtmlOutput />}
+        {mode === 'code' && !generated && (
+          <pre className="text-xs font-mono bg-secondary p-4 rounded overflow-auto border border-border">
+            {cellsHtmlPage(input)}
+          </pre>
+        )}
       </div>
 
       {/* Actions */}
@@ -221,52 +236,14 @@ export function ExportPanel() {
   );
 }
 
-function PreviewOutput() {
-  const componentStore = useComponentStore();
-  const canvasStore = useCanvasStore();
-
-  const ansiOutput = exportToText(componentStore.root, {
-    format: 'ansi',
-    width: canvasStore.width,
-    height: canvasStore.height,
-  });
-
-  const html = ansiToHtml(ansiOutput);
-
+/** ANSI output shown as HTML, on the theme's background. */
+function AnsiOutput({ input, format }: { input: CellInput; format: CellFormat }) {
+  const { html, background } = cellsHtml(input, format);
   return (
     <div
-      className="text-xs font-mono bg-black text-[#cccccc] p-4 rounded overflow-auto leading-[1.4] border border-border"
-      style={{ fontFamily: "'Courier New', Consolas, Monaco, monospace", whiteSpace: 'pre' }}
-      dangerouslySetInnerHTML={{ __html: html || 'No components to preview' }}
-    />
-  );
-}
-
-function TextOutput({ format, width, height }: { format: string; width: number; height: number }) {
-  const componentStore = useComponentStore();
-
-  if (format === 'text') {
-    const output = exportToText(componentStore.root, { format: 'text', width, height });
-    return (
-      <pre className="text-xs font-mono bg-secondary p-4 rounded overflow-auto whitespace-pre border border-border">
-        {output || 'No components to export'}
-      </pre>
-    );
-  }
-
-  // For ANSI formats, show a visual (HTML) representation
-  const ansiOutput = exportToText(componentStore.root, {
-    format: format as 'ansi' | 'ansi256' | 'trueColor',
-    width,
-    height,
-  });
-  const html = ansiToHtml(ansiOutput);
-
-  return (
-    <div
-      className="text-xs font-mono bg-black text-[#cccccc] p-4 rounded overflow-auto leading-[1.4] border border-border"
-      style={{ fontFamily: "'Courier New', Consolas, Monaco, monospace", whiteSpace: 'pre' }}
-      dangerouslySetInnerHTML={{ __html: html || 'No components to export' }}
+      className="text-xs font-mono p-4 rounded overflow-auto leading-none border border-border"
+      style={{ background, whiteSpace: 'pre' }}
+      dangerouslySetInnerHTML={{ __html: input.root ? html : 'No components to preview' }}
     />
   );
 }
@@ -354,16 +331,5 @@ function GeneratedOutput({ generated: g }: { generated: GeneratedCode }) {
         {g.code}
       </pre>
     </div>
-  );
-}
-
-function HtmlOutput() {
-  const componentStore = useComponentStore();
-  const canvasStore = useCanvasStore();
-  const output = exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height);
-  return (
-    <pre className="text-xs font-mono bg-secondary p-4 rounded overflow-auto border border-border">
-      {output}
-    </pre>
   );
 }

@@ -90,9 +90,11 @@ Projects are saved as `.tui` files (JSON):
 | [Textual](https://github.com/Textualize/textual)        | Python             |
 | [OpenTUI](https://opentui.js.org/)                      | TypeScript         |
 | [Ratatui](https://ratatui.rs/)                          | Rust               |
+| [tview](https://github.com/rivo/tview)                  | Go                 |
+| [notcurses](https://github.com/dankamongmen/notcurses)  | C                  |
 
-`tview-go` is declared in `src/types/export.ts` but has no implementation in
-`codeExporter.ts`; choosing it yields an "Unsupported export format" comment.
+Each draws exactly what the canvas shows; `npm run test:gen` compiles every
+generated program, runs it in a terminal and compares every cell.
 
 ## Tech Stack
 

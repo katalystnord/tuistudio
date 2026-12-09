@@ -110,10 +110,6 @@ edits, all or nothing, a port of edit.rs), `inspect.ts`, `describe.ts`
 `inspect.test.ts`, `tests/cli/` (against a freshly built bundle; the
 `rust.test.ts` comparison runs with `TUISTUDIO_RS=<tuistudio-rs>`).
 
-### Rendering System (`src/utils/rendering/`)
-
-Converts the component tree into a visual TUI representation using ANSI escape codes and Unicode box-drawing characters. Key files: `canvas.ts`, `components.ts`, `ansi.ts`, `borders.ts`.
-
 ### Component Library (`src/constants/components.ts`)
 
 Defines `COMPONENT_LIBRARY`: 20 TUI component types (Screen, Box, Grid, Spacer, TextInput, Button, Checkbox, Radio, Select, Toggle, Text, Spinner, ProgressBar, Table, List, Tree, Menu, Tabs, Breadcrumb, Modal), each with default props, layout config, style, and event handlers.
@@ -151,7 +147,11 @@ module). Refresh them from tuistudio-rs when the Rust kit changes.
 
 - `generatedCode.ts`: the export panel's use of `src/gen` (every framework
   in `TARGETS`), with the gaps and the kit file saved beside the code.
-- `textExporter.ts`: Plain text/ASCII export, and the HTML page.
+- `cellExport.ts`: plain text, ANSI (16 colours as the theme's slots, 256,
+  true colour) and the HTML page, all from the core's `render()` with the
+  canvas's tree, theme and size; `ansiHtml.ts` shows ANSI as HTML in the
+  theme's palette. `tests/render/export.test.ts`. The old per-component text
+  renderer (`utils/rendering`) is gone: everything draws through `src/core`.
 
 ### Key Types (`src/types/`)
 

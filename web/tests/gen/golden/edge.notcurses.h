@@ -188,6 +188,10 @@ static inline void edge_draw(struct ncplane* n, int y, int x) {
 	edge_put(n, y + 3, x + 26, "║", yellow_style);
 	edge_put(n, y + 4, x + 15, "════════════", yellow_style);
 
+	// leading spaces: Text
+	edge_put(n, y + 2, x + 16, "  ab", plain);
+	edge_put(n, y + 3, x + 16, "   c", plain);
+
 	// filled: Box
 	edge_put(n, y + 1, x + 29, "              ", white_on_blue_style);
 	edge_put(n, y + 2, x + 29, " ", white_on_blue_style);

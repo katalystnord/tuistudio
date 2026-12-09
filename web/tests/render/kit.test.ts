@@ -224,6 +224,14 @@ describe('kit', () => {
     expect(kit.wrap('a\n\nb', 5)).toEqual(['a', '', 'b']);
   });
 
+  test('wrap keeps the spaces a line starts with', () => {
+    expect(kit.wrap('  Start / end', 20)).toEqual(['  Start / end']);
+    expect(kit.wrap('ab\n  cd', 20)).toEqual(['ab', '  cd']);
+    // A line that wraps still starts at its word, as before.
+    expect(kit.wrap('aaa  bbb', 3)).toEqual(['aaa', 'bbb']);
+    expect(kit.wrap('aaa bbb', 3)).toEqual(['aaa', 'bbb']);
+  });
+
   test('numbers are written as JavaScript writes them, never in exponent form', () => {
     expect(kit.number(3)).toBe('3');
     expect(kit.number(-0)).toBe('0');

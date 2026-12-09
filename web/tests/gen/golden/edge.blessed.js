@@ -203,6 +203,10 @@ export function drawEdge(screen, left = 0, top = 0) {
 	put(26, 3, '║', yellowStyle);
 	put(15, 4, '════════════', yellowStyle);
 
+	// leading spaces: Text
+	put(16, 2, '  ab', plain);
+	put(16, 3, '   c', plain);
+
 	// filled: Box
 	put(29, 1, '              ', whiteOnBlueStyle);
 	put(29, 2, ' ', whiteOnBlueStyle);

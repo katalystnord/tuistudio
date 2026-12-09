@@ -126,8 +126,9 @@ Found while making the website's example designs (2026-12-09), not fixed yet:
 - A Checkbox, Radio or Toggle with no width is 20 cells wide whatever its
   label, so a longer label is cut ("Check for update"). Same in the Rust
   rewrite; a fix changes the golden boxes, so it waits for a decision.
-- A Text drops leading spaces on each line (`"  Start / end"` draws as
-  `Start / end`).
+- Done 2026-12-09: a Text dropped the spaces each line starts with
+  (`"  Start / end"` drew as `Start / end`); fixed in the core and the Rust
+  and Go kits together, with a Text in `edge.tui` that the pty proof checks.
 - `align: center` in a column Box does not centre a Text that has no width;
   `width: fill` with `align: "center"` on the Text does.
 - A Tree with `height: fill` is drawn centred vertically in its box.

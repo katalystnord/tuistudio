@@ -493,22 +493,25 @@ func one(text string, s Style) Line { return Line{{text, s}} }
 func wrap(text string, columns int) []string {
 	var out []string
 	for _, para := range strings.Split(text, "\n") {
-		line, used := "", 0
+		// placed: a word is on the line, even an empty one, so the spaces a
+		// paragraph starts with are kept (Split makes them empty words).
+		line, used, placed := "", 0, false
 		for _, word := range strings.Split(para, " ") {
 			ww := Width(word)
 			need := ww
-			if line != "" {
+			if placed {
 				need = used + 1 + ww
 			}
 			if need <= columns {
-				if line != "" {
+				if placed {
 					line += " "
 				}
 				line += word
 				used = need
+				placed = true
 				continue
 			}
-			if line != "" {
+			if placed {
 				out = append(out, line)
 				line = ""
 			}
@@ -520,6 +523,7 @@ func wrap(text string, columns int) []string {
 			}
 			used = Width(rest)
 			line = rest
+			placed = rest != ""
 		}
 		out = append(out, line)
 	}

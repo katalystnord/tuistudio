@@ -23,7 +23,10 @@
         "layout": { "type": "none", "x": 15, "y": 1 },
         "style": { "border": true, "borderStyle": "double", "borderLeftStyle": "bold",
                    "borderCorners": false, "borderColor": "yellow" },
-        "events": {}, "children": [] },
+        "events": {}, "children": [
+          { "id": "sp", "type": "Text", "name": "leading spaces", "props": { "content": "  ab\n   c" },
+            "layout": { "type": "none" }, "style": {}, "events": {}, "children": [] }
+        ] },
       { "id": "f", "type": "Box", "name": "filled", "props": { "width": 14, "height": 4 },
         "layout": { "type": "none", "x": 29, "y": 1 },
         "style": { "border": true, "borderStyle": "hidden", "backgroundColor": "blue", "color": "white" },

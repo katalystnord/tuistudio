@@ -15,6 +15,8 @@ const (
 type Edge struct {
 	// WideOnGradient is wide on gradient: Text.
 	WideOnGradient string
+	// LeadingSpaces is leading spaces: Text.
+	LeadingSpaces string
 	// OnFill is on fill: Text.
 	OnFill string
 	// CutTextNExit1 is cut text * / "" "" " " \\N exit(1) \\.: Text.
@@ -29,6 +31,7 @@ type Edge struct {
 func NewEdge() *Edge {
 	return &Edge{
 		WideOnGradient: "世界 café",
+		LeadingSpaces:  "  ab\n   c",
 		OnFill:         "über 世界 wide",
 		CutTextNExit1:  "runs past the edge",
 		WideCutExit2:   Button{Label: "a世界"},
@@ -58,6 +61,9 @@ func (d *Edge) Draw(b *Buffer) {
 
 	// mixed sides: Box
 	b.Border(Border{Area: Area{15, 1, 12, 4}, Style: Style{Fg: yellow}, Chars: BorderDouble, Sides: [4]*BorderSet{nil, nil, nil, &BorderBold}, NoCorners: true})
+
+	// leading spaces: Text
+	TextLines(d.LeadingSpaces, 10, AlignStart, Style{}).Draw(b, Area{16, 2, 10, 2})
 
 	// filled: Box
 	b.Fill(Area{29, 1, 14, 4}, Style{Bg: blue})
@@ -117,6 +123,8 @@ const (
 	EdgeWideOnGradient
 	// EdgeMixedSides is mixed sides: Box.
 	EdgeMixedSides
+	// EdgeLeadingSpaces is leading spaces: Text.
+	EdgeLeadingSpaces
 	// EdgeFilled is filled: Box.
 	EdgeFilled
 	// EdgeOnFill is on fill: Text.
@@ -148,6 +156,8 @@ func (p EdgePart) Area() Area {
 		return Area{1, 2, 11, 1}
 	case EdgeMixedSides:
 		return Area{15, 1, 12, 4}
+	case EdgeLeadingSpaces:
+		return Area{16, 2, 10, 2}
 	case EdgeFilled:
 		return Area{29, 1, 14, 4}
 	case EdgeOnFill:
@@ -182,7 +192,7 @@ func (p EdgePart) Handlers() [][2]string {
 
 // EdgePartAt is the topmost component at cell (x, y) of the design.
 func EdgePartAt(x, y int) (EdgePart, bool) {
-	for p := EdgePart(12); p >= 0; p-- {
+	for p := EdgePart(13); p >= 0; p-- {
 		if a := p.Area(); x >= a.X && x < a.X+a.W && y >= a.Y && y < a.Y+a.H {
 			return p, true
 		}

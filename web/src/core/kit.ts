@@ -241,18 +241,22 @@ function rustFloat(n: number): string {
 export function wrap(text: string, columns: number): string[] {
   const out: string[] = [];
   for (const para of text.split('\n')) {
+    // `placed`: a word is on the line, even an empty one, so the spaces a
+    // paragraph starts with are kept (split(' ') makes them empty words).
     let line = '';
     let used = 0;
+    let placed = false;
     for (const word of para.split(' ')) {
       const ww = width(word);
-      const need = line === '' ? ww : used + 1 + ww;
+      const need = placed ? used + 1 + ww : ww;
       if (need <= columns) {
-        if (line !== '') line += ' ';
+        if (placed) line += ' ';
         line += word;
         used = need;
+        placed = true;
         continue;
       }
-      if (line !== '') {
+      if (placed) {
         out.push(line);
         line = '';
       }
@@ -267,6 +271,7 @@ export function wrap(text: string, columns: number): string[] {
       }
       used = width(rest);
       line = rest;
+      placed = rest !== '';
     }
     out.push(line);
   }

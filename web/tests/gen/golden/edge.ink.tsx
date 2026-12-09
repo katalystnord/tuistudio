@@ -124,6 +124,14 @@ export function Edge() {
 				<Text><Text {...yellowStyle}>{'════════════'}</Text></Text>
 			</Box>
 
+			{/* leading spaces: Text */}
+			<Box position="absolute" left={16} top={2}>
+				<Text>{'  ab'}</Text>
+			</Box>
+			<Box position="absolute" left={16} top={3}>
+				<Text>{'   c'}</Text>
+			</Box>
+
 			{/* filled: Box */}
 			<Box position="absolute" left={29} top={1}>
 				<Text><Text {...whiteOnBlueStyle}>{'              '}</Text></Text>

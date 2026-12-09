@@ -222,20 +222,24 @@ pub fn number(n: f64) -> String {
 pub fn wrap(text: &str, columns: usize) -> Vec<String> {
     let mut out = Vec::new();
     for para in text.split('\n') {
+        // `placed`: a word is on the line, even an empty one, so the spaces a
+        // paragraph starts with are kept (split(' ') makes them empty words).
         let mut line = String::new();
         let mut used = 0;
+        let mut placed = false;
         for word in para.split(' ') {
             let ww = width(word) as usize;
-            let need = if line.is_empty() { ww } else { used + 1 + ww };
+            let need = if placed { used + 1 + ww } else { ww };
             if need <= columns {
-                if !line.is_empty() {
+                if placed {
                     line.push(' ');
                 }
                 line.push_str(word);
                 used = need;
+                placed = true;
                 continue;
             }
-            if !line.is_empty() {
+            if placed {
                 out.push(std::mem::take(&mut line));
             }
             let mut rest = word.to_string();
@@ -245,6 +249,7 @@ pub fn wrap(text: &str, columns: usize) -> Vec<String> {
                 out.push(head);
             }
             used = width(&rest) as usize;
+            placed = !rest.is_empty();
             line = rest;
         }
         out.push(line);

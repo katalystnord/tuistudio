@@ -52,6 +52,8 @@ const DASHED: border::Set = border::Set {
 pub struct EdgeCasesN {
     /// wide on gradient: Text
     pub wide_on_gradient: String,
+    /// leading spaces: Text
+    pub leading_spaces: String,
     /// on fill: Text
     pub on_fill: String,
     /// cut text * / "" "" " " \\N exit(1) \\.: Text
@@ -67,6 +69,7 @@ impl Default for EdgeCasesN {
     fn default() -> Self {
         Self {
             wide_on_gradient: "世界 cafe\u{301}".into(),
+            leading_spaces: "  ab\n   c".into(),
             on_fill: "über 世界 wide".into(),
             cut_text_n_exit_1: "runs past the edge".into(),
             wide_cut_exit_2: kit::Button {
@@ -217,6 +220,13 @@ impl Widget for &EdgeCasesN {
         ))
         .render(at(area, 15, 4, 12, 1), buf);
 
+        // leading spaces: Text
+        kit::text(&self.leading_spaces, 10, kit::Align::Start, Style::new()).draw(
+            buf,
+            area,
+            kit::Area::new(16, 2, 10, 2),
+        );
+
         // filled: Box
         let filled = at(area, 29, 1, 14, 4);
         Clear.render(filled, buf);
@@ -352,6 +362,8 @@ pub enum Part {
     WideOnGradient,
     /// mixed sides: Box
     MixedSides,
+    /// leading spaces: Text
+    LeadingSpaces,
     /// filled: Box
     Filled,
     /// on fill: Text
@@ -374,11 +386,12 @@ pub enum Part {
 
 impl Part {
     /// Every component, in drawing order (later ones are on top).
-    pub const ALL: [Part; 13] = [
+    pub const ALL: [Part; 14] = [
         Part::EdgeCasesN,
         Part::Gradient,
         Part::WideOnGradient,
         Part::MixedSides,
+        Part::LeadingSpaces,
         Part::Filled,
         Part::OnFill,
         Part::NarrowModal,
@@ -397,6 +410,7 @@ impl Part {
             Part::Gradient => (1, 1, 12, 4),
             Part::WideOnGradient => (1, 2, 11, 1),
             Part::MixedSides => (15, 1, 12, 4),
+            Part::LeadingSpaces => (16, 2, 10, 2),
             Part::Filled => (29, 1, 14, 4),
             Part::OnFill => (30, 2, 12, 2),
             Part::NarrowModal => (45, 1, 12, 5),
@@ -418,6 +432,7 @@ impl Part {
             | Part::Gradient
             | Part::WideOnGradient
             | Part::MixedSides
+            | Part::LeadingSpaces
             | Part::Filled
             | Part::OnFill
             | Part::NarrowModal
@@ -686,20 +701,24 @@ pub mod kit {
     pub fn wrap(text: &str, columns: usize) -> Vec<String> {
         let mut out = Vec::new();
         for para in text.split('\n') {
+            // `placed`: a word is on the line, even an empty one, so the spaces a
+            // paragraph starts with are kept (split(' ') makes them empty words).
             let mut line = String::new();
             let mut used = 0;
+            let mut placed = false;
             for word in para.split(' ') {
                 let ww = width(word) as usize;
-                let need = if line.is_empty() { ww } else { used + 1 + ww };
+                let need = if placed { used + 1 + ww } else { ww };
                 if need <= columns {
-                    if !line.is_empty() {
+                    if placed {
                         line.push(' ');
                     }
                     line.push_str(word);
                     used = need;
+                    placed = true;
                     continue;
                 }
-                if !line.is_empty() {
+                if placed {
                     out.push(std::mem::take(&mut line));
                 }
                 let mut rest = word.to_string();
@@ -709,6 +728,7 @@ pub mod kit {
                     out.push(head);
                 }
                 used = width(&rest) as usize;
+                placed = !rest.is_empty();
                 line = rest;
             }
             out.push(line);

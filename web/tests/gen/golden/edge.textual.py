@@ -199,6 +199,10 @@ def draw() -> list[Strip]:
     put(26, 3, ("║", YELLOW_STYLE))
     put(15, 4, ("════════════", YELLOW_STYLE))
 
+    # leading spaces: Text
+    put(16, 2, ("  ab", PLAIN))
+    put(16, 3, ("   c", PLAIN))
+
     # filled: Box
     put(29, 1, ("              ", WHITE_ON_BLUE_STYLE))
     put(

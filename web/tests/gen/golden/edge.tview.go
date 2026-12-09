@@ -183,6 +183,10 @@ func (d *Edge) Draw(screen tcell.Screen) {
 	put(26, 3, "║", yellowStyle)
 	put(15, 4, "════════════", yellowStyle)
 
+	// leading spaces: Text
+	put(16, 2, "  ab", tcell.StyleDefault)
+	put(16, 3, "   c", tcell.StyleDefault)
+
 	// filled: Box
 	put(29, 1, "              ", whiteOnBlueStyle)
 	put(29, 2, " ", whiteOnBlueStyle)

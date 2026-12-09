@@ -4,19 +4,23 @@ import { useComponentStore } from '../stores/componentStore';
 import { useThemeStore } from '../stores/themeStore';
 import { useSelectionStore } from '../stores/selectionStore';
 import { isDesktop, saveTextAs, openText, showMessage, TUI_FILE } from './desktop';
+import { designForSave, serializeDesign } from '../model';
+
+/**
+ * The file last opened, as parsed. Saving keeps its keys the editor does not
+ * use (unknown top-level and meta keys) and their order; the tree comes from
+ * the store, which keeps the loaded nodes' unknown keys itself.
+ */
+let opened: Record<string, unknown> | null = null;
 
 /** Build the JSON payload + suggested filename from current store state. */
 export function buildTuiData(): { json: string; suggestedName: string } | null {
   const root = useComponentStore.getState().root;
   if (!root) return null;
   const theme = useThemeStore.getState().currentTheme;
-  const data = {
-    version: '1',
-    meta: { name: root.name, theme, savedAt: new Date().toISOString() },
-    tree: root,
-  };
+  const data = designForSave(opened, root, theme);
   return {
-    json: JSON.stringify(data, null, 2),
+    json: serializeDesign(data),
     suggestedName: `${root.name.toLowerCase().replace(/\s+/g, '-')}.tui`,
   };
 }
@@ -63,21 +67,25 @@ export async function saveTuiData(json: string, filename: string): Promise<void>
   URL.revokeObjectURL(url);
 }
 
-export async function openTuiFile(): Promise<void> {
-  const load = (text: string) => {
-    try {
-      const data = JSON.parse(text);
-      if (data.version === '1' && data.tree) {
-        useComponentStore.getState().setRoot(data.tree);
-        if (data.meta?.theme) useThemeStore.getState().setTheme(data.meta.theme);
-        useSelectionStore.getState().clearSelection();
-      } else {
-        void showMessage('Invalid .tui file');
-      }
-    } catch {
+/** Load the text of a .tui file into the editor. */
+export function loadTuiText(text: string): void {
+  try {
+    const data = JSON.parse(text);
+    if (data.version === '1' && data.tree) {
+      opened = data;
+      useComponentStore.getState().setRoot(data.tree);
+      if (data.meta?.theme) useThemeStore.getState().setTheme(data.meta.theme);
+      useSelectionStore.getState().clearSelection();
+    } else {
       void showMessage('Invalid .tui file');
     }
-  };
+  } catch {
+    void showMessage('Invalid .tui file');
+  }
+}
+
+export async function openTuiFile(): Promise<void> {
+  const load = loadTuiText;
 
   if (isDesktop()) {
     try {

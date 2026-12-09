@@ -35,8 +35,10 @@ purpose, document, commit, push):
 5. **Tools for agents:** a `tuistudio` command (render as text, check,
    inspect, edit, generate `--watch`) and an MCP server, in Node, sharing
    `web/src` code.
-6. **Smaller things:** the strict schema and lint with typo hints; saving that
-   keeps unknown keys; reloading when the file changes on disk; ANSI 16 and
+6. **Smaller things:** done 2026-12-09: the strict schema (byte-identical to
+   the Rust one) and lint with typo hints (the same messages as the Rust
+   `check` on every sample), and saving that keeps unknown keys (it dropped
+   unknown top-level and `meta` keys before). Still to do: reloading when the file changes on disk; ANSI 16 and
    256-colour export; drawings the canvas lacks (Toggle, Modal title in the
    border, a progress bar that fits narrow boxes).
 7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in

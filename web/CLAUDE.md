@@ -50,6 +50,21 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
   the sample designs in `tests/layout/designs/` against `fixed-golden.json`,
   computed by the Rust rewrite's engine, which proved the same rules.
 
+### Design model checks (`src/model/`)
+
+- `catalog.ts`: the component catalogue (types, props, value shapes, allowed
+  keys, container rule), derived from `COMPONENT_LIBRARY` where it can be.
+- `schema.ts`: the strict `.tui` v1 JSON Schema, committed as
+  `schema/tui-v1.schema.json` (rewrite with `UPDATE_SCHEMA=1 npx vitest run
+  tests/model`). Strict for writing; loading stays lenient.
+- `lint.ts`: problems named by component and field, with did-you-mean hints;
+  errors for what the schema rejects, warnings for unknown keys (they still
+  load and render).
+- `file.ts`: saving keeps the opened file's unknown keys and key order
+  (`fileOps.ts` remembers the opened file); `tests/model/file.test.ts` proves a
+  load then save is lossless.
+- The schema and lint messages were checked equal to the Rust rewrite's.
+
 ### Rendering System (`src/utils/rendering/`)
 
 Converts the component tree into a visual TUI representation using ANSI escape codes and Unicode box-drawing characters. Key files: `canvas.ts`, `components.ts`, `ansi.ts`, `borders.ts`.

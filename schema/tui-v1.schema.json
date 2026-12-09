@@ -1,0 +1,1900 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tuistudio:tui:v1",
+  "title": "TUIStudio design (.tui version 1)",
+  "description": "A terminal UI design: one tree of components with their props, layout, style and event handler names. Written by TUIStudio and by coding agents; read by the tuistudio command and the code adapters.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The design's name"
+        },
+        "theme": {
+          "enum": [
+            "default",
+            "solarized-dark",
+            "solarized-light",
+            "dracula",
+            "nord",
+            "monokai",
+            "gruvbox",
+            "tokyo-night",
+            "nightfox",
+            "sonokai"
+          ],
+          "description": "Theme for ANSI colour names"
+        },
+        "savedAt": {
+          "type": "string",
+          "description": "ISO 8601 time of the last save"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tree": {
+      "$ref": "#/$defs/node",
+      "description": "The root component, usually a Screen"
+    }
+  },
+  "required": [
+    "version",
+    "meta",
+    "tree"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique in the design; never shown"
+        },
+        "type": {
+          "enum": [
+            "Screen",
+            "Box",
+            "Grid",
+            "Spacer",
+            "TextInput",
+            "Button",
+            "Checkbox",
+            "Radio",
+            "Select",
+            "Toggle",
+            "Text",
+            "Spinner",
+            "ProgressBar",
+            "Table",
+            "List",
+            "Tree",
+            "Menu",
+            "Tabs",
+            "Breadcrumb",
+            "Modal",
+            "Slot"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "What code calls this component; make it unique and meaningful"
+        },
+        "props": {
+          "type": "object"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "events": {
+          "$ref": "#/$defs/events"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Editor only: cannot be selected on the canvas"
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Not drawn"
+        },
+        "collapsed": {
+          "type": "boolean",
+          "description": "Editor only: folded in the layers tree"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "props",
+        "layout",
+        "style",
+        "events",
+        "children"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Screen"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Screen"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Box"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Box"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Grid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Grid"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Spacer"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Spacer"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Spacer has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "TextInput"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.TextInput"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A TextInput has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Button"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Button"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Button has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Checkbox"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Checkbox"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Checkbox has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Radio"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Radio"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Radio has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Select"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Select"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Select has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Toggle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Toggle"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Toggle has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Text"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Text has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Spinner"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Spinner"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Spinner has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ProgressBar"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.ProgressBar"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A ProgressBar has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Table"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Table has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "List"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.List"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Tree"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Tree"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Menu"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Menu"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Tabs"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Tabs"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Breadcrumb"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Breadcrumb"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Breadcrumb has no children"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Modal"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Modal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Slot"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/props.Slot"
+              },
+              "children": {
+                "maxItems": 0,
+                "description": "A Slot has no children"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "layout": {
+      "type": "object",
+      "description": "How this component places its children",
+      "properties": {
+        "type": {
+          "enum": [
+            "flexbox",
+            "grid",
+            "absolute",
+            "none"
+          ],
+          "description": "How children are placed"
+        },
+        "direction": {
+          "enum": [
+            "row",
+            "column"
+          ],
+          "description": "Flexbox: main axis"
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "space-between",
+            "space-around"
+          ],
+          "description": "Flexbox: placement along the main axis"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "description": "Flexbox: placement across it"
+        },
+        "gap": {
+          "type": "number",
+          "description": "Flexbox: cells between children"
+        },
+        "wrap": {
+          "type": "boolean",
+          "description": "Flexbox: wrap children onto more lines"
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Grid: number of columns"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Grid: number of rows"
+        },
+        "columnGap": {
+          "type": "number",
+          "description": "Grid: cells between columns"
+        },
+        "rowGap": {
+          "type": "number",
+          "description": "Grid: cells between rows"
+        },
+        "x": {
+          "type": "number",
+          "description": "Absolute: column, relative to the parent"
+        },
+        "y": {
+          "type": "number",
+          "description": "Absolute: row, relative to the parent"
+        },
+        "padding": {
+          "$ref": "#/$defs/sides",
+          "description": "Cells inside the edge (v1 layout honours only a single number)"
+        },
+        "margin": {
+          "$ref": "#/$defs/sides",
+          "description": "Cells outside the edge"
+        }
+      },
+      "additionalProperties": false
+    },
+    "style": {
+      "type": "object",
+      "description": "Colours, borders and text attributes",
+      "properties": {
+        "border": {
+          "type": "boolean",
+          "description": "Draw a border"
+        },
+        "borderStyle": {
+          "enum": [
+            "single",
+            "double",
+            "rounded",
+            "bold",
+            "hidden"
+          ],
+          "description": "Line style of the border"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/color",
+          "description": "Border colour"
+        },
+        "borderTop": {
+          "type": "boolean",
+          "description": "Draw the top side (default true)"
+        },
+        "borderRight": {
+          "type": "boolean",
+          "description": "Draw the right side (default true)"
+        },
+        "borderBottom": {
+          "type": "boolean",
+          "description": "Draw the bottom side (default true)"
+        },
+        "borderLeft": {
+          "type": "boolean",
+          "description": "Draw the left side (default true)"
+        },
+        "borderTopStyle": {
+          "enum": [
+            "single",
+            "double",
+            "rounded",
+            "bold",
+            "hidden"
+          ],
+          "description": "Line style of the top side"
+        },
+        "borderRightStyle": {
+          "enum": [
+            "single",
+            "double",
+            "rounded",
+            "bold",
+            "hidden"
+          ],
+          "description": "Line style of the right side"
+        },
+        "borderBottomStyle": {
+          "enum": [
+            "single",
+            "double",
+            "rounded",
+            "bold",
+            "hidden"
+          ],
+          "description": "Line style of the bottom side"
+        },
+        "borderLeftStyle": {
+          "enum": [
+            "single",
+            "double",
+            "rounded",
+            "bold",
+            "hidden"
+          ],
+          "description": "Line style of the left side"
+        },
+        "borderCorners": {
+          "type": "boolean",
+          "description": "false draws straight lines where the corners would be"
+        },
+        "color": {
+          "$ref": "#/$defs/color",
+          "description": "Text colour"
+        },
+        "backgroundColor": {
+          "$ref": "#/$defs/color",
+          "description": "Background colour"
+        },
+        "backgroundGradient": {
+          "$ref": "#/$defs/gradient",
+          "description": "Background gradient, drawn instead of the colour"
+        },
+        "checkedColor": {
+          "$ref": "#/$defs/color",
+          "description": "Checkbox: colour of the checked mark"
+        },
+        "uncheckedColor": {
+          "$ref": "#/$defs/color",
+          "description": "Checkbox: colour of the unchecked mark"
+        },
+        "selectedColor": {
+          "$ref": "#/$defs/color",
+          "description": "Radio: colour of the selected mark"
+        },
+        "unselectedColor": {
+          "$ref": "#/$defs/color",
+          "description": "Radio: colour of the unselected mark"
+        },
+        "labelColor": {
+          "$ref": "#/$defs/color",
+          "description": "Checkbox, Radio: label colour"
+        },
+        "bold": {
+          "type": "boolean",
+          "description": "Bold text"
+        },
+        "italic": {
+          "type": "boolean",
+          "description": "Italic text"
+        },
+        "underline": {
+          "type": "boolean",
+          "description": "Underlined text"
+        },
+        "strikethrough": {
+          "type": "boolean",
+          "description": "Struck-through text"
+        },
+        "opacity": {
+          "type": "number",
+          "description": "0 to 1"
+        },
+        "shadow": {
+          "type": "boolean",
+          "description": "Drop shadow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "object",
+      "description": "Event name to the name of the handler function the program provides",
+      "properties": {
+        "onFocus": {
+          "$ref": "#/$defs/handler"
+        },
+        "onBlur": {
+          "$ref": "#/$defs/handler"
+        },
+        "onClick": {
+          "$ref": "#/$defs/handler"
+        },
+        "onSubmit": {
+          "$ref": "#/$defs/handler"
+        },
+        "onChange": {
+          "$ref": "#/$defs/handler"
+        },
+        "onKeyPress": {
+          "$ref": "#/$defs/handler"
+        },
+        "onSelect": {
+          "$ref": "#/$defs/handler"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/handler"
+      }
+    },
+    "props.Screen": {
+      "type": "object",
+      "description": "Main container/screen",
+      "properties": {
+        "theme": {
+          "enum": [
+            "default",
+            "solarized-dark",
+            "solarized-light",
+            "dracula",
+            "nord",
+            "monokai",
+            "gruvbox",
+            "tokyo-night",
+            "nightfox",
+            "sonokai"
+          ],
+          "description": "Colour theme"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Box": {
+      "type": "object",
+      "description": "Container with optional border",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Grid": {
+      "type": "object",
+      "description": "CSS Grid layout",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Spacer": {
+      "type": "object",
+      "description": "Empty space",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.TextInput": {
+      "type": "object",
+      "description": "Single-line text input",
+      "properties": {
+        "placeholder": {
+          "type": "string",
+          "description": "Shown while the value is empty"
+        },
+        "value": {
+          "type": "string",
+          "description": "Current text"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Button": {
+      "type": "object",
+      "description": "Clickable button",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Label text"
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Drawn dimmed, not clickable"
+        },
+        "iconLeft": {
+          "type": "string",
+          "description": "Icon or key shown left of the label, e.g. ^A"
+        },
+        "iconLeftEnabled": {
+          "type": "boolean",
+          "description": "Show iconLeft"
+        },
+        "iconRight": {
+          "type": "string",
+          "description": "Icon shown right of the label"
+        },
+        "iconRightEnabled": {
+          "type": "boolean",
+          "description": "Show iconRight"
+        },
+        "number": {
+          "type": "number",
+          "description": "Number shown with the left icon"
+        },
+        "separated": {
+          "type": "boolean",
+          "description": "Divider between icon and label"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Checkbox": {
+      "type": "object",
+      "description": "Checkbox input",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Label text"
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "Whether it is on"
+        },
+        "checkedIcon": {
+          "type": "string",
+          "description": "Mark when checked"
+        },
+        "uncheckedIcon": {
+          "type": "string",
+          "description": "Mark when unchecked"
+        },
+        "showBrackets": {
+          "type": "boolean",
+          "description": "Draw the mark in brackets (default true)"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Radio": {
+      "type": "object",
+      "description": "Radio button input",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Label text"
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "Whether it is on"
+        },
+        "selectedIcon": {
+          "type": "string",
+          "description": "Mark when selected"
+        },
+        "unselectedIcon": {
+          "type": "string",
+          "description": "Mark when not selected"
+        },
+        "showBrackets": {
+          "type": "boolean",
+          "description": "Draw the mark in brackets (default true)"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Select": {
+      "type": "object",
+      "description": "Dropdown select",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The choices"
+        },
+        "value": {
+          "type": "string",
+          "description": "The chosen option"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Toggle": {
+      "type": "object",
+      "description": "Toggle switch",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Label text"
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "Whether it is on"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Text": {
+      "type": "object",
+      "description": "Static text label",
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "The text; \\n starts a new line"
+        },
+        "wrap": {
+          "type": "boolean",
+          "description": "Wrap long lines"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "description": "Horizontal alignment"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Spinner": {
+      "type": "object",
+      "description": "Loading spinner",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.ProgressBar": {
+      "type": "object",
+      "description": "Progress indicator",
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "Current progress"
+        },
+        "max": {
+          "type": "number",
+          "description": "Value at 100%"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Table": {
+      "type": "object",
+      "description": "Data table",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Column headings"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "description": "Rows of cells"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.List": {
+      "type": "object",
+      "description": "Selectable list",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "description": "The entries"
+        },
+        "selectedIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index of the highlighted item"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Tree": {
+      "type": "object",
+      "description": "Hierarchical tree",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/treeItem"
+          },
+          "description": "The top-level entries"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Menu": {
+      "type": "object",
+      "description": "Navigation menu",
+      "properties": {
+        "menuStyle": {
+          "enum": [
+            "plain",
+            "line",
+            "filled"
+          ],
+          "description": "How the selected item is drawn"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "description": "The entries"
+        },
+        "selectedIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index of the highlighted item"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Tabs": {
+      "type": "object",
+      "description": "Tab navigation",
+      "properties": {
+        "tabs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tab"
+          },
+          "description": "The tabs"
+        },
+        "activeTab": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index of the open tab"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Breadcrumb": {
+      "type": "object",
+      "description": "Breadcrumb navigation",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crumb"
+          },
+          "description": "The path, outermost first"
+        },
+        "separator": {
+          "type": "string",
+          "description": "Between parts"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Modal": {
+      "type": "object",
+      "description": "Modal dialog",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Shown in the top border"
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props.Slot": {
+      "type": "object",
+      "description": "Area the program draws itself",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "Width in cells, \"fill\" or \"auto\""
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "Height in cells, \"fill\" or \"auto\""
+        },
+        "minWidth": {
+          "type": "number",
+          "description": "Minimum width in cells"
+        },
+        "maxWidth": {
+          "type": "number",
+          "description": "Maximum width in cells"
+        },
+        "minHeight": {
+          "type": "number",
+          "description": "Minimum height in cells"
+        },
+        "maxHeight": {
+          "type": "number",
+          "description": "Maximum height in cells"
+        }
+      },
+      "additionalProperties": false
+    },
+    "color": {
+      "description": "Hex (#rgb or #rrggbb), an ANSI colour name resolved through the theme, or empty for none",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        {
+          "enum": [
+            "black",
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "magenta",
+            "cyan",
+            "white",
+            "brightBlack",
+            "brightRed",
+            "brightGreen",
+            "brightYellow",
+            "brightBlue",
+            "brightMagenta",
+            "brightCyan",
+            "brightWhite"
+          ]
+        },
+        {
+          "const": ""
+        }
+      ]
+    },
+    "handler": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "description": "Name of the function the program provides; an identifier in every target language"
+    },
+    "size": {
+      "description": "Cells, \"fill\" (take the space left) or \"auto\" (fit the content)",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "enum": [
+            "fill",
+            "auto"
+          ]
+        }
+      ]
+    },
+    "sides": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "number"
+            },
+            "right": {
+              "type": "number"
+            },
+            "bottom": {
+              "type": "number"
+            },
+            "left": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "gradient": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "linear"
+        },
+        "angle": {
+          "type": "number",
+          "description": "Degrees: 0 top to bottom, 90 left to right"
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "position": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "color",
+              "position"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "type",
+        "angle",
+        "stops"
+      ],
+      "additionalProperties": false
+    },
+    "item": {
+      "description": "A List or Menu entry: its label, or an object. Menus also draw separator and the colours.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "hotkey": {
+              "type": "string"
+            },
+            "separator": {
+              "type": "boolean",
+              "description": "Menu: a rule after this item"
+            },
+            "textColor": {
+              "$ref": "#/$defs/color"
+            },
+            "selectedTextColor": {
+              "$ref": "#/$defs/color"
+            },
+            "fillColor": {
+              "$ref": "#/$defs/color",
+              "description": "Menu, filled style: background"
+            },
+            "fillTextColor": {
+              "$ref": "#/$defs/color"
+            },
+            "selectedFillColor": {
+              "$ref": "#/$defs/color"
+            },
+            "selectedFillTextColor": {
+              "$ref": "#/$defs/color"
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "tab": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "status": {
+          "type": "boolean",
+          "description": "Show a status dot after the label"
+        },
+        "hotkey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "crumb": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "treeItem": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "expanded": {
+              "type": "boolean"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/treeItem"
+              }
+            }
+          },
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

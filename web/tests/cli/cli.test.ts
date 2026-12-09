@@ -5,7 +5,11 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// Each test starts the bundle as a process; on CI's slower runners that
+// passed vitest's 5 s default (2026-12-09).
+vi.setConfig({ testTimeout: 30_000 });
 import { bundles, project, remove, runBin, web, type Ran } from './helpers';
 
 let bin: string;

@@ -4,7 +4,11 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+
+// Each test starts the bundle as a process; on CI's slower runners that
+// passed vitest's 5 s default (2026-12-09).
+vi.setConfig({ testTimeout: 30_000 });
 import { Client, bundles, project, remove } from './helpers';
 
 let bin: string;

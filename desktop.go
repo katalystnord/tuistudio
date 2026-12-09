@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strings"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -60,7 +61,7 @@ func (d *Desktop) SaveTextAs(suggestedName string, types []FileType, content str
 	if err != nil || path == "" {
 		return "", err
 	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+	if err := writeFileAtomic(path, []byte(content)); err != nil {
 		return "", err
 	}
 	return path, nil
@@ -94,7 +95,8 @@ func (d *Desktop) ChooseFolder(title string) (string, error) {
 // any existing file of that name. name must be a bare filename: the page can
 // only write into a folder the user picked, never elsewhere on disk.
 func (d *Desktop) WriteIntoFolder(folder, name, content string) error {
-	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\`) {
+	// A colon would name an alternate data stream on Windows.
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\:`) {
 		return fmt.Errorf("not a plain filename: %q", name)
 	}
 	if !filepath.IsAbs(folder) {
@@ -107,7 +109,7 @@ func (d *Desktop) WriteIntoFolder(folder, name, content string) error {
 	if !info.IsDir() {
 		return errors.New(folder + " is not a folder")
 	}
-	return os.WriteFile(filepath.Join(folder, name), []byte(content), 0o644)
+	return writeFileAtomic(filepath.Join(folder, name), []byte(content))
 }
 
 // ShowMessage shows a native message box, so the page's error messages look
@@ -116,7 +118,7 @@ func (d *Desktop) ShowMessage(title, message string) error {
 	_, err := runtime.MessageDialog(d.ctx, runtime.MessageDialogOptions{
 		Type:    runtime.InfoDialog,
 		Title:   title,
-		Message: message,
+		Message: dialogText(goruntime.GOOS, message),
 	})
 	return err
 }

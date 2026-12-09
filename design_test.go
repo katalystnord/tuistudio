@@ -31,13 +31,12 @@ func (e *events) list() []OpenedFile {
 
 func watched(t *testing.T) (*designFile, *events, string) {
 	t.Helper()
-	watchInterval = 20 * time.Millisecond
 	path := filepath.Join(t.TempDir(), "a.tui")
 	if err := os.WriteFile(path, []byte("one"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	ev := &events{}
-	f := &designFile{emit: ev.emit}
+	f := &designFile{emit: ev.emit, every: 20 * time.Millisecond}
 	f.track(path, []byte("one"))
 	t.Cleanup(f.close)
 	return f, ev, path
@@ -96,5 +95,109 @@ func TestSavingWithNoOpenDesignFails(t *testing.T) {
 	f := &designFile{}
 	if _, err := f.write("x"); err == nil {
 		t.Fatal("wrote with no open design")
+	}
+}
+
+// A save the app makes just after a watch round has read the file is not
+// sent back to the page as a change. The watcher used to read outside the
+// lock: it read the file, the app saved new content and noted it as its own,
+// then the watcher compared its now stale read with that and sent the old
+// design to the page.
+func TestASaveRightAfterAReadIsNotAChange(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.tui")
+	if err := os.WriteFile(path, []byte("one"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ev := &events{}
+	stop := make(chan struct{})
+	f := &designFile{emit: ev.emit, path: path, known: []byte("one"), stop: stop}
+	saved := make(chan struct{})
+	f.afterRead = func() {
+		f.afterRead = nil
+		go func() {
+			if _, err := f.write("two"); err != nil {
+				t.Error(err)
+			}
+			close(saved)
+		}()
+		time.Sleep(50 * time.Millisecond) // the save runs now, unless it must wait for the lock
+	}
+	f.poll(path, stop, []byte("one")) // the previous round read "one" too
+	<-saved
+	if got := ev.list(); len(got) != 0 {
+		t.Fatalf("a stale read was sent as a change: %q", got[0].Content)
+	}
+}
+
+// A file another program is still writing is sent only once it stops
+// changing: two watch rounds in a row must read the same bytes.
+func TestAHalfWrittenFileIsNotSent(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.tui")
+	ev := &events{}
+	stop := make(chan struct{})
+	f := &designFile{emit: ev.emit, path: path, known: []byte("one"), stop: stop}
+	poll := func(seen []byte, content string) []byte {
+		if content != "" {
+			if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		next, ok := f.poll(path, stop, seen)
+		if !ok {
+			t.Fatal("the watch ended")
+		}
+		return next
+	}
+	seen := poll(nil, `{"version": "1", "tr`)
+	seen = poll(seen, `{"version": "1", "tree": {}}`)
+	if got := ev.list(); len(got) != 0 {
+		t.Fatalf("sent before the file settled: %q", got[0].Content)
+	}
+	poll(seen, "")
+	got := ev.list()
+	if len(got) != 1 || got[0].Content != `{"version": "1", "tree": {}}` {
+		t.Fatalf("after it settled: %+v", got)
+	}
+}
+
+// A save replaces the file in one step: no temporary file is left behind and
+// the file keeps its permissions.
+func TestWriteFileAtomic(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "a.tui")
+	if err := os.WriteFile(path, []byte("old"), 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeFileAtomic(path, []byte("new")); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(path); string(got) != "new" {
+		t.Fatalf("content %q", got)
+	}
+	if info, _ := os.Stat(path); info.Mode().Perm() != 0o640 {
+		t.Fatalf("mode %v", info.Mode().Perm())
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+		t.Fatalf("left behind: %v", entries)
+	}
+}
+
+// Native dialogs: on Linux a % is not read as a printf directive, and the
+// reload question never makes "load and drop my changes" the default.
+func TestDialogs(t *testing.T) {
+	if got := dialogText("linux", "50% done.tui"); got != "50%% done.tui" {
+		t.Errorf("linux: %q", got)
+	}
+	if got := dialogText("windows", "50% done.tui"); got != "50% done.tui" {
+		t.Errorf("windows: %q", got)
+	}
+	for _, goos := range []string{"windows", "linux"} {
+		q := reloadQuestion(goos, "a.tui")
+		if q.DefaultButton != "No" || len(q.Buttons) != 0 {
+			t.Errorf("%s: default %q, buttons %v", goos, q.DefaultButton, q.Buttons)
+		}
+	}
+	if q := reloadQuestion("darwin", "a.tui"); q.DefaultButton != "Keep mine" {
+		t.Errorf("darwin: default %q", q.DefaultButton)
 	}
 }

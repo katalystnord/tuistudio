@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	goruntime "runtime"
 	"strings"
 	"sync"
 	"time"
@@ -21,7 +22,7 @@ import (
 const DesignChanged = "design:changed"
 
 // How often the open design file is checked for changes.
-var watchInterval = 500 * time.Millisecond
+const watchInterval = 500 * time.Millisecond
 
 type designFile struct {
 	mu   sync.Mutex
@@ -30,6 +31,10 @@ type designFile struct {
 	// else is someone else's.
 	known []byte
 	stop  chan struct{}
+	// How often to check the file; watchInterval when zero (tests set it).
+	every time.Duration
+	// Called by poll just after it reads the file; only tests set it.
+	afterRead func()
 	// Sends an event to the page (runtime.EventsEmit; replaced in tests).
 	emit func(name string, data ...interface{})
 }
@@ -43,33 +48,60 @@ func (f *designFile) track(path string, content []byte) {
 		close(f.stop)
 	}
 	f.path, f.known, f.stop = path, content, make(chan struct{})
-	go f.watch(path, f.stop)
+	every := f.every
+	if every == 0 {
+		every = watchInterval
+	}
+	go f.watch(path, f.stop, every)
 }
 
-func (f *designFile) watch(path string, stop chan struct{}) {
-	t := time.NewTicker(watchInterval)
+func (f *designFile) watch(path string, stop chan struct{}, every time.Duration) {
+	t := time.NewTicker(every)
 	defer t.Stop()
+	var seen []byte
 	for {
 		select {
 		case <-stop:
 			return
 		case <-t.C:
 		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			// Missing for a moment while an editor replaces it, or gone.
-			continue
-		}
-		f.mu.Lock()
-		changed := f.path == path && !bytes.Equal(data, f.known)
-		if changed {
-			f.known = data
-		}
-		f.mu.Unlock()
-		if changed && f.emit != nil {
-			f.emit(DesignChanged, OpenedFile{Path: path, Content: string(data)})
+		var ok bool
+		if seen, ok = f.poll(path, stop, seen); !ok {
+			return
 		}
 	}
+}
+
+// poll is one watch round. It reads the file under the lock, so a save by
+// the app (which holds it while writing and noting what it wrote) is never
+// half seen, nor seen as old content afterwards. A change by someone else is
+// sent only once two rounds in a row read the same bytes, so a file another
+// program is still writing is not sent half written. seen is the previous
+// round's read; poll returns this round's, and false once the watch is over.
+func (f *designFile) poll(path string, stop chan struct{}, seen []byte) ([]byte, bool) {
+	f.mu.Lock()
+	if f.stop != stop {
+		f.mu.Unlock()
+		return nil, false
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		// Missing for a moment while an editor replaces it, or gone.
+		f.mu.Unlock()
+		return nil, true
+	}
+	if f.afterRead != nil {
+		f.afterRead()
+	}
+	changed := !bytes.Equal(data, f.known) && bytes.Equal(data, seen)
+	if changed {
+		f.known = data
+	}
+	f.mu.Unlock()
+	if changed && f.emit != nil {
+		f.emit(DesignChanged, OpenedFile{Path: path, Content: string(data)})
+	}
+	return data, true
 }
 
 // write saves content to the open design.
@@ -79,7 +111,7 @@ func (f *designFile) write(content string) (string, error) {
 	if f.path == "" {
 		return "", errors.New("no design file is open")
 	}
-	if err := os.WriteFile(f.path, []byte(content), 0o644); err != nil {
+	if err := writeFileAtomic(f.path, []byte(content)); err != nil {
 		return "", err
 	}
 	f.known = []byte(content)
@@ -158,13 +190,29 @@ func (d *Desktop) CloseDesign() {
 // AskReload asks whether to load the design again from disk, dropping the
 // editor's unsaved changes.
 func (d *Desktop) AskReload(path string) (bool, error) {
-	answer, err := runtime.MessageDialog(d.ctx, runtime.MessageDialogOptions{
+	answer, err := runtime.MessageDialog(d.ctx, reloadQuestion(goruntime.GOOS, filepath.Base(path)))
+	return answer == "Load" || answer == "Yes", err
+}
+
+// reloadQuestion is AskReload's dialog. Only macOS shows custom button
+// labels; Windows and Linux show Yes and No, and Windows makes Yes the
+// default unless told "No", so there Yes means Load and No is the default:
+// pressing Enter never drops unsaved work.
+func reloadQuestion(goos, name string) runtime.MessageDialogOptions {
+	if goos == "darwin" {
+		return runtime.MessageDialogOptions{
+			Type:          runtime.QuestionDialog,
+			Title:         "TUIStudio",
+			Message:       name + " changed on disk. Load it and lose your unsaved changes?",
+			Buttons:       []string{"Load", "Keep mine"},
+			DefaultButton: "Keep mine",
+			CancelButton:  "Keep mine",
+		}
+	}
+	return runtime.MessageDialogOptions{
 		Type:          runtime.QuestionDialog,
 		Title:         "TUIStudio",
-		Message:       filepath.Base(path) + " changed on disk. Load it and lose your unsaved changes?",
-		Buttons:       []string{"Load", "Keep mine"},
-		DefaultButton: "Keep mine",
-		CancelButton:  "Keep mine",
-	})
-	return answer == "Load" || answer == "Yes", err
+		Message:       dialogText(goos, name+" changed on disk. Load it from disk and lose your unsaved changes?"),
+		DefaultButton: "No",
+	}
 }

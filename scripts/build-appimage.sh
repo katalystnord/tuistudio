@@ -67,7 +67,7 @@ Type=Application
 Name=TUIStudio
 GenericName=Terminal UI Designer
 Comment=Design terminal user interfaces visually and export framework code
-Exec=tuistudio
+Exec=tuistudio %f
 Icon=tuistudio
 Terminal=false
 Categories=Development;IDE;
@@ -94,8 +94,9 @@ lib="$(find "$APPDIR/usr/lib" -maxdepth 1 -name 'libwebkit2gtk-4.1.so*' -type f 
 sed -i -e 's#/usr#././#g' "$lib"
 
 # AppRun: GTK's settings from the plugin's hook, the library path for
-# WebKit's helpers, then into usr/ for the patched paths. The app takes no file arguments, so the directory change
-# is safe.
+# WebKit's helpers, then into usr/ for the patched paths. A design named on
+# the command line by a relative path is made absolute first, since the app
+# then runs in usr/.
 rm -f "$APPDIR/AppRun"
 cat > "$APPDIR/AppRun" <<'APPRUN'
 #!/bin/sh
@@ -107,6 +108,14 @@ done
 # WebKit's helper processes inherit this; their own library path does not
 # reach usr/lib.
 export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+for arg do
+  shift
+  case "$arg" in
+    /* | -*) ;;
+    *) if [ -e "$arg" ] || [ "${arg%.tui}" != "$arg" ]; then arg="$PWD/$arg"; fi ;;
+  esac
+  set -- "$@" "$arg"
+done
 cd "$APPDIR/usr" || exit 1
 exec "$APPDIR/usr/bin/tuistudio" "$@"
 APPRUN

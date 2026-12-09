@@ -26,7 +26,7 @@ func TestWriteIntoFolder(t *testing.T) {
 		t.Fatalf("overwrite read back %q", got)
 	}
 
-	for _, name := range []string{"", ".", "..", "../escape.txt", "sub/file.txt", `sub\file.txt`, "/etc/passwd"} {
+	for _, name := range []string{"", ".", "..", "../escape.txt", "sub/file.txt", `sub\file.txt`, "/etc/passwd", "a.txt:stream"} {
 		if err := d.WriteIntoFolder(dir, name, "x"); err == nil {
 			t.Errorf("name %q was accepted", name)
 		}

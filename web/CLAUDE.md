@@ -14,6 +14,7 @@ npm run build     # TypeScript compile + Vite production build (tsc -b && vite b
 npm run lint      # ESLint
 npm run preview   # Preview production build locally
 npm test          # Vitest: tests/ (the layout engine's rules and golden boxes)
+npm run test:gen  # the generators' pty proof (needs cargo, Go); npm test skips *.pty.test.ts
 node scripts/screenshot-designs.mjs <dir> <design.tui>...   # PNGs, needs npm run dev
 ```
 
@@ -94,7 +95,32 @@ Converts the component tree into a visual TUI representation using ANSI escape c
 
 Defines `COMPONENT_LIBRARY`: 20 TUI component types (Screen, Box, Grid, Spacer, TextInput, Button, Checkbox, Radio, Select, Toggle, Text, Spinner, ProgressBar, Table, List, Tree, Menu, Tabs, Breadcrumb, Modal), each with default props, layout config, style, and event handlers.
 
+### Code generators (`src/gen/`, headless)
+
+A port of tuistudio-rs `crates/gen` for Ratatui, Bubble Tea and tview:
+`generate(target, design, opts, name, pkg, source, format?)`, `TARGETS`,
+`gaps`, `supportFiles` (the Go kit for Bubble Tea). Generators write the core's
+`drawList` steps as framework calls and never decide what a component looks
+like. `kits/` holds the Rust core's `kit.rs` and the Go kit, copied as they are
+(imported `?raw`; the Go kit has its own `go.mod` to stay out of the root Go
+module). Refresh them from tuistudio-rs when the Rust kit changes.
+
+- `tests/gen/golden.test.ts`: output equal byte for byte to the Rust CLI's
+  (`golden/`, refreshed with `TUISTUDIO_RS=<path> npx vitest run
+  tests/gen/golden.test.ts`). The Rust generators run rustfmt and gofmt; so
+  do the tests (`tests/gen/format.ts`); the browser cannot, so its code is as
+  written (it compiles and draws the same).
+- `tests/gen/*.pty.test.ts`: every sample design and `edge.tui` compiled into
+  one program per target (cache in `node_modules/.cache/tuistudio-gen`), run
+  in a pseudo-terminal (node-pty), the screen read by `@xterm/headless` and
+  compared cell by cell with `render`; plus the state `CASES` (fields changed
+  in Rust and Go against the design edited the same way). Break a new drawing
+  path on purpose and watch the screen comparison catch it.
+
 ### Export / Code Generation (`src/utils/export/`)
+
+- `generatedCode.ts`: the export panel's use of `src/gen` (Ratatui, Bubble
+  Tea, tview), with the gaps and the kit file saved beside the code.
 
 - `codeExporter.ts`: multi-framework code generation (OpenTUI, Ink, BubbleTea, Blessed, Textual and Ratatui). Note that
   `tview-go` appears in the `ExportFormatId` union but has no case in the dispatch,

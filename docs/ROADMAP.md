@@ -22,7 +22,8 @@ purpose, document, commit, push):
    design as exact terminal cells, with the themes. The canvas paints it, so
    what the editor shows is what the exported code draws; DOM stays only for
    selection and dragging. Proven against the Rust renderer's cells.
-3. **Code export** for every target: Ratatui, Bubble Tea, tview, Textual, Ink,
+3. Ratatui, Bubble Tea and tview done 2026-12-09 (equal to the Rust output, proven
+   in a pseudo-terminal); the other five still to do. **Code export** for every target: Ratatui, Bubble Tea, tview, Textual, Ink,
    OpenTUI, Blessed, notcurses (new). Generated code is for people and agents
    to work with (David, 2026-12-09): the design becomes a struct of its data
    (`New<Name>`, fields a program changes, `View`/`render`), with Part, PartAt

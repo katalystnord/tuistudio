@@ -5,7 +5,19 @@ import { Download, Copy, Eye } from 'lucide-react';
 import { useComponentStore, useCanvasStore } from '../../stores';
 import { exportToText, exportToCode, exportToHtmlFile, ansiToHtml } from '../../utils/export';
 import { saveToDownloadFolder } from '../../utils/downloadManager';
-import { isDesktop, saveTextAs, copyText, showMessage } from '../../utils/desktop';
+import {
+  isDesktop,
+  saveTextAs,
+  copyText,
+  showMessage,
+  chooseFolder,
+  writeIntoFolder,
+} from '../../utils/desktop';
+import {
+  GENERATED_FORMATS,
+  generatedCode,
+  type GeneratedCode,
+} from '../../utils/export/generatedCode';
 // ExportFormat is typed as an interface but used as a string in the codebase
 type CodeFormat = any;
 
@@ -18,10 +30,19 @@ export function ExportPanel() {
   const [mode, setMode] = useState<ExportMode>('preview');
   const [textFormat, setTextFormat] = useState<'text' | 'ansi' | 'ansi256' | 'trueColor'>('ansi');
   const [codeFormat, setCodeFormat] = useState('opentui');
+  const [goPackage, setGoPackage] = useState('ui');
   const [copied, setCopied] = useState(false);
+
+  // Ratatui, Bubble Tea and tview come from the generators (src/gen), which
+  // draw exactly what the editor shows; the other formats from the old exporter.
+  const generated =
+    mode === 'code' && GENERATED_FORMATS.has(codeFormat)
+      ? generatedCode(codeFormat, canvasStore.width, canvasStore.height, goPackage)
+      : null;
 
   const getOutput = () => {
     if (mode === 'code') {
+      if (generated) return generated.code;
       if (codeFormat === 'html') {
         return exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height);
       }
@@ -41,6 +62,10 @@ export function ExportPanel() {
   };
 
   const handleDownload = async () => {
+    if (generated) {
+      await saveGenerated(generated);
+      return;
+    }
     const output =
       mode === 'code'
         ? codeFormat === 'html'
@@ -156,7 +181,18 @@ export function ExportPanel() {
               <option value="textual">Textual (Python)</option>
               <option value="html">HTML + CSS</option>
               <option value="ratatui">Ratatui (Rust)</option>
+              <option value="tview">tview (Go)</option>
             </select>
+            {generated && generated.target.language === 'Go' && (
+              <div className="mt-3">
+                <label className="text-sm font-medium mb-2 block">Go package</label>
+                <input
+                  value={goPackage}
+                  onChange={(e) => setGoPackage(e.target.value)}
+                  className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm font-mono"
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -167,7 +203,8 @@ export function ExportPanel() {
         {mode === 'text' && (
           <TextOutput format={textFormat} width={canvasStore.width} height={canvasStore.height} />
         )}
-        {mode === 'code' && <CodeOutput format={codeFormat} />}
+        {mode === 'code' && generated && <GeneratedOutput generated={generated} />}
+        {mode === 'code' && !generated && <CodeOutput format={codeFormat} />}
       </div>
 
       {/* Actions */}
@@ -241,6 +278,92 @@ function TextOutput({ format, width, height }: { format: string; width: number; 
   );
 }
 
+/**
+ * Save the generated file and the files it needs beside it: into the chosen
+ * download folder when there is one; on desktop into a folder asked for (a
+ * save dialog when there is nothing to put beside it); in the browser as
+ * downloads.
+ */
+async function saveGenerated(g: GeneratedCode): Promise<void> {
+  const files: [string, string][] = [[g.fileName, g.code], ...g.support];
+  try {
+    let inFolder = true;
+    for (const [name, text] of files) {
+      if (!(await saveToDownloadFolder(text, name))) {
+        inFolder = false;
+        break;
+      }
+    }
+    if (inFolder) return;
+    if (isDesktop()) {
+      if (g.support.length === 0) {
+        await saveTextAs(g.fileName, g.code, [
+          { label: g.target.label, pattern: `*${g.target.extension}` },
+        ]);
+        return;
+      }
+      const folder = await chooseFolder(
+        `Folder for ${g.fileName} and ${g.support.map(([n]) => n).join(', ')}`
+      );
+      if (!folder) return;
+      for (const [name, text] of files) await writeIntoFolder(folder, name, text);
+      return;
+    }
+    for (const [name, text] of files) download(name, text);
+  } catch (err) {
+    await showMessage(`Failed to save file: ${err}`);
+  }
+}
+
+function download(name: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function GeneratedOutput({ generated: g }: { generated: GeneratedCode }) {
+  return (
+    <div className="space-y-3">
+      <div className="text-xs text-muted-foreground space-y-1">
+        <p>
+          {g.target.label} ({g.target.language}): <span className="font-mono">{g.fileName}</span>,
+          laid out at the canvas size, drawing exactly what the canvas shows.
+        </p>
+        {g.gaps.length === 0 ? (
+          <p>Every component is drawn as in the editor.</p>
+        ) : (
+          <div>
+            <p>Drawn differently from the editor:</p>
+            <ul className="list-disc ml-5">
+              {g.gaps.map((gap) => (
+                <li key={gap.component}>
+                  {gap.component}: {gap.lost.join(', ')}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {g.support.map(([name, text]) => (
+          <p key={name}>
+            It draws with <span className="font-mono">{name}</span>, which belongs in the same
+            folder (and Go package) as the generated file. Download File saves both;{' '}
+            <button className="underline" onClick={() => download(name, text)}>
+              download {name}
+            </button>{' '}
+            on its own.
+          </p>
+        ))}
+      </div>
+      <pre className="text-xs font-mono bg-secondary p-4 rounded overflow-auto border border-border">
+        {g.code}
+      </pre>
+    </div>
+  );
+}
+
 function CodeOutput({ format }: { format: string }) {
   const componentStore = useComponentStore();
   const canvasStore = useCanvasStore();
@@ -263,6 +386,7 @@ function getCodeExtension(format: string): string {
     case 'ink':
       return '.tsx';
     case 'bubbletea':
+    case 'tview':
       return '.go';
     case 'blessed':
       return '.js';

@@ -8,7 +8,16 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Terminal } from '@xterm/headless';
 import * as pty from 'node-pty';
-import { Modifier, contains, render, type Design, type RenderOptions } from '../../src/core';
+import {
+  Modifier,
+  Theme,
+  contains,
+  render,
+  themeName,
+  toAnsiWith,
+  type Design,
+  type RenderOptions,
+} from '../../src/core';
 import { load, type Sample } from './designs';
 
 export const MARKER = '\x1b]9999;drawn\x07';
@@ -23,18 +32,34 @@ function feed(term: Terminal, data: string): Promise<void> {
   return new Promise((done) => term.write(data, done));
 }
 
+/** The colours `run` reports as the terminal's own when asked (`colors`). */
+export const TERMINAL_FG = '#d0d0d0';
+export const TERMINAL_BG = '#101820';
+
+/** The colour queries `run` answers when asked to (OSC 10 and 11), with the answer. */
+const COLOR_QUERIES: [string, string][] = [
+  ['\x1b]10;?\x1b\\', TERMINAL_FG],
+  ['\x1b]11;?\x1b\\', TERMINAL_BG],
+].map(([q, c], i) => {
+  const [r, g, b] = [c.slice(1, 3), c.slice(3, 5), c.slice(5, 7)];
+  return [q, `\x1b]${10 + i};rgb:${r}${r}/${g}${g}/${b}${b}\x1b\\`];
+});
+
 /**
  * Run the program for one design in a pseudo-terminal of its size and return
  * the screen as the terminal shows it once the program says its first frame
  * is out. The emulator answers the queries a terminal answers (the cursor
- * position, the device attributes) as it reads the output.
+ * position, the device attributes) as it reads the output; with `colors` set,
+ * the queries for the terminal's own foreground and background are answered
+ * too, with TERMINAL_FG and TERMINAL_BG, in order with the others.
  */
 export async function run(
   bin: string,
   args: string[],
   name: string,
   w: number,
-  h: number
+  h: number,
+  colors = false
 ): Promise<Screen> {
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) env[k] = v;
@@ -49,6 +74,33 @@ export async function run(
   const live = new Terminal({ cols: w, rows: h, allowProposedApi: true });
   live.onData((answer) => child.write(answer));
   let got = '';
+  // The output is fed to the live emulator in order, a colour query's answer
+  // sent once everything before it has been read (and answered).
+  let fed = 0;
+  let scanned = 0;
+  let feeding = Promise.resolve();
+  const feedLive = () => {
+    for (;;) {
+      let next: [number, string, string] | undefined;
+      if (colors) {
+        for (const [q, a] of COLOR_QUERIES) {
+          const at = got.indexOf(q, scanned);
+          if (at >= 0 && (!next || at < next[0])) next = [at, q, a];
+        }
+      }
+      if (!next) break;
+      const [at, q, a] = next;
+      const piece = got.slice(fed, at + q.length);
+      fed = at + q.length;
+      scanned = fed;
+      feeding = feeding.then(() => feed(live, piece)).then(() => void child.write(a));
+    }
+    // A query split over two reads is found on the next.
+    scanned = Math.max(scanned, got.length - 8);
+    const rest = got.slice(fed);
+    fed = got.length;
+    feeding = feeding.then(() => feed(live, rest));
+  };
   let exited: { exitCode: number; signal?: number } | undefined;
   child.onExit((e) => {
     exited = e;
@@ -57,7 +109,7 @@ export async function run(
     const timer = setTimeout(() => reject(new Error(`${name}: no frame within 30 s`)), 30_000);
     child.onData((d) => {
       got += d;
-      void feed(live, d);
+      feedLive();
       const i = got.indexOf(MARKER);
       if (i >= 0) {
         clearTimeout(timer);
@@ -105,6 +157,15 @@ function hexColor(c: string | undefined): string {
   return c ?? 'default';
 }
 
+/** A cell's colour as the emulator holds it, in the comparison's terms. */
+function cellColor(rgb: boolean, palette: boolean, value: number): string {
+  return rgb ? `#${value.toString(16).padStart(6, '0')}` : palette ? `palette ${value}` : 'default';
+}
+
+type Cell = NonNullable<
+  ReturnType<NonNullable<ReturnType<Screen['buffer']['active']['getLine']>>['getCell']>
+>;
+
 /** The cells that differ, described. */
 export function differences(file: Design, opts: RenderOptions, screen: Screen): string[] {
   const want = render(file, opts).buffer;
@@ -128,12 +189,10 @@ export function differences(file: Design, opts: RenderOptions, screen: Screen): 
         contains(m, Modifier.UNDERLINED),
         contains(m, Modifier.REVERSED),
       ];
-      const color = (rgb: boolean, palette: boolean, value: number) =>
-        rgb ? `#${value.toString(16).padStart(6, '0')}` : palette ? `palette ${value}` : 'default';
       const got: Look = [
         cell.getChars() === '' ? ' ' : cell.getChars(),
-        color(cell.isFgRGB(), cell.isFgPalette(), cell.getFgColor()),
-        color(cell.isBgRGB(), cell.isBgPalette(), cell.getBgColor()),
+        cellColor(cell.isFgRGB(), cell.isFgPalette(), cell.getFgColor()),
+        cellColor(cell.isBgRGB(), cell.isBgPalette(), cell.getBgColor()),
         cell.isBold() !== 0,
         cell.isDim() !== 0,
         cell.isItalic() !== 0,
@@ -154,6 +213,113 @@ export function differences(file: Design, opts: RenderOptions, screen: Screen): 
   return out;
 }
 
+/**
+ * The cells that differ from the core's 256-colour export (`toAnsiWith`
+ * with `palette256`, as `tuistudio render --format ansi256`), read by the
+ * same terminal emulator: for targets that draw in 256 colours. Italic and
+ * dim are not compared, since such a target (Blessed) has no attribute for
+ * them.
+ */
+export async function differences256(
+  file: Design,
+  opts: RenderOptions,
+  screen: Screen
+): Promise<string[]> {
+  const buf = render(file, opts).buffer;
+  const ansi = toAnsiWith(buf, Theme.named(themeName(file)), 'palette256');
+  const want = new Terminal({ cols: opts.width, rows: opts.height, allowProposedApi: true });
+  // No newline after the last row, which would scroll the screen.
+  await feed(want, ansi.replace(/\n$/, '').split('\n').join('\r\n'));
+  type L = [string, string, string, boolean, boolean, boolean];
+  const look = (c: Cell): L => [
+    c.getChars() === '' ? ' ' : c.getChars(),
+    cellColor(c.isFgRGB(), c.isFgPalette(), c.getFgColor()),
+    cellColor(c.isBgRGB(), c.isBgPalette(), c.getBgColor()),
+    c.isBold() !== 0,
+    c.isUnderline() !== 0,
+    c.isInverse() !== 0,
+  ];
+  const out: string[] = [];
+  for (let y = 0; y < opts.height; y++) {
+    const wl = want.buffer.active.getLine(y);
+    const gl = screen.buffer.active.getLine(y);
+    for (let x = 0; x < opts.width; x++) {
+      const w = wl?.getCell(x);
+      const g = gl?.getCell(x);
+      if (!w || !g) continue;
+      if (g.getWidth() === 0) continue;
+      const [expected, got] = [look(w), look(g)];
+      const pick = (l: L) => [l[2], l[4], l[5]];
+      const same =
+        expected[0] === ' ' && got[0] === ' '
+          ? JSON.stringify(pick(expected)) === JSON.stringify(pick(got))
+          : JSON.stringify(expected) === JSON.stringify(got);
+      if (!same)
+        out.push(`(${x},${y}) want ${JSON.stringify(expected)} got ${JSON.stringify(got)}`);
+    }
+  }
+  want.dispose();
+  return out;
+}
+
+/**
+ * The cells that differ, for a target that draws neither dim nor reverse
+ * (notcurses), run with `run(.., true)` answering colour queries: dim is not
+ * compared, and a reversed cell must show its colours swapped, the
+ * terminal's own taken as TERMINAL_FG and TERMINAL_BG.
+ */
+export function differencesWithoutDimAndReverse(
+  file: Design,
+  opts: RenderOptions,
+  screen: Screen
+): string[] {
+  const want = render(file, opts).buffer;
+  const buf = screen.buffer.active;
+  type L = [string, string, string, boolean, boolean, boolean, boolean];
+  const out: string[] = [];
+  for (let y = 0; y < opts.height; y++) {
+    const line = buf.getLine(y);
+    for (let x = 0; x < opts.width; x++) {
+      const cell = line?.getCell(x);
+      if (!cell) continue;
+      if (cell.getWidth() === 0) continue;
+      const w = want.get(x, y);
+      const m = w.modifier;
+      let [fg, bg] = [hexColor(w.fg), hexColor(w.bg)];
+      if (contains(m, Modifier.REVERSED)) {
+        const known = (c: string, terminal: string) => (c === 'default' ? terminal : c);
+        [fg, bg] = [known(bg, TERMINAL_BG), known(fg, TERMINAL_FG)];
+      }
+      const expected: L = [
+        w.symbol,
+        fg,
+        bg,
+        contains(m, Modifier.BOLD),
+        contains(m, Modifier.ITALIC),
+        contains(m, Modifier.UNDERLINED),
+        false,
+      ];
+      const got: L = [
+        cell.getChars() === '' ? ' ' : cell.getChars(),
+        cellColor(cell.isFgRGB(), cell.isFgPalette(), cell.getFgColor()),
+        cellColor(cell.isBgRGB(), cell.isBgPalette(), cell.getBgColor()),
+        cell.isBold() !== 0,
+        cell.isItalic() !== 0,
+        cell.isUnderline() !== 0,
+        cell.isInverse() !== 0,
+      ];
+      const pick = (l: L) => [l[2], l[5], l[6]];
+      const same =
+        expected[0] === ' ' && got[0] === ' '
+          ? JSON.stringify(pick(expected)) === JSON.stringify(pick(got))
+          : JSON.stringify(expected) === JSON.stringify(got);
+      if (!same)
+        out.push(`(${x},${y}) want ${JSON.stringify(expected)} got ${JSON.stringify(got)}`);
+    }
+  }
+  return out;
+}
+
 /** The screen's text, row by row. */
 export function contents(screen: Screen): string {
   const buf = screen.buffer.active;
@@ -162,15 +328,31 @@ export function contents(screen: Screen): string {
   return rows.join('\n');
 }
 
+/** How a design's screen is compared with the core's. */
+export type Compare = (
+  file: Design,
+  opts: RenderOptions,
+  screen: Screen
+) => string[] | Promise<string[]>;
+
 /** Run every design and collect what differs, one message per design. */
-export async function checkAll(
+export function checkAll(
   samples: Sample[],
   runOne: (name: string, w: number, h: number) => Promise<Screen>
+): Promise<string[]> {
+  return checkAllBy(samples, runOne, differences);
+}
+
+/** `checkAll` with another comparison, such as `differences256`. */
+export async function checkAllBy(
+  samples: Sample[],
+  runOne: (name: string, w: number, h: number) => Promise<Screen>,
+  compare: Compare
 ): Promise<string[]> {
   const failures: string[] = [];
   for (const s of samples) {
     const screen = await runOne(s.name, s.opts.width, s.opts.height);
-    const diff = differences(load(s.path), s.opts, screen);
+    const diff = await compare(load(s.path), s.opts, screen);
     if (diff.length > 0) {
       failures.push(
         `${s.name}: ${diff.length} cells differ\n  ${diff.slice(0, 12).join('\n  ')}\nscreen:\n${contents(screen)}`
@@ -375,4 +557,30 @@ export function changedDesigns(samples: Sample[]): Sample[] {
     out.push({ name: c.name, path, opts: s.opts });
   }
   return out;
+}
+
+/**
+ * A private package `name` in `dir` with `packages` installed, by npm or
+ * (`bun`) by Bun; installed again only when the list changes.
+ */
+export function npmInstall(dir: string, name: string, packages: string[], bun = false): void {
+  write(
+    join(dir, 'package.json'),
+    `{\n  "name": "${name}",\n  "private": true,\n  "type": "module"\n}\n`
+  );
+  const marker = join(dir, 'node_modules', '.installed');
+  const wanted = packages.join(' ');
+  let installed = '';
+  try {
+    installed = readFileSync(marker, 'utf8');
+  } catch {
+    installed = '';
+  }
+  if (installed === wanted) return;
+  if (bun) must('bun', ['add', '--silent', ...packages], 'bun add', { cwd: dir });
+  else
+    must('npm', ['install', '--silent', '--no-audit', '--no-fund', ...packages], 'npm install', {
+      cwd: dir,
+    });
+  writeFileSync(marker, wanted);
 }

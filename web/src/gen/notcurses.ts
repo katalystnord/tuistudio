@@ -1,0 +1,261 @@
+// notcurses (C): the design as a header with one function that draws it onto
+// a plane with `ncplane_putstr_yx` (notcurses.rs in tuistudio-rs crates/gen).
+//
+// notcurses styles are bold, italic, underline, undercurl and struck: there
+// is no dim and no reverse. Reverse is drawn by swapping the colours, exact
+// when both are set; where one is the terminal's own colour the swap uses the
+// colours notcurses learned from the terminal, and when it learned none the
+// cells stay unreversed. Dim is not drawn. The generated file lists the
+// components affected.
+
+import type { ComponentNode } from '../types';
+import {
+  ANSI_NAMES,
+  Theme,
+  drawList,
+  kit,
+  themeName,
+  type Design,
+  type RenderOptions,
+} from '../core';
+import { index } from './bubbletea';
+import { runs, type Look } from './cells';
+import { gapText, gaps } from './gaps';
+import { handlers } from './ink';
+import { hex2, isAlphanumeric, isAsciiDigit, isLowercase, isUppercase, rgbOf } from './text';
+
+/** A look as notcurses draws it. */
+interface Nc {
+  fg?: string;
+  bg?: string;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  struck: boolean;
+  /** Reversed with a terminal colour: swapped when the program runs. */
+  runtime: boolean;
+}
+
+const NC_FLAGS = ['bold', 'italic', 'underline', 'struck', 'runtime'] as const;
+
+const key = (n: Nc) => `${n.fg ?? '-'}/${n.bg ?? '-'}/${NC_FLAGS.map((f) => +n[f]).join('')}`;
+
+/** Rust's derived `Ord` on `Nc`. */
+function compare(a: Nc, b: Nc): number {
+  const color = (x: string | undefined, y: string | undefined) =>
+    x === y ? 0 : x === undefined ? -1 : y === undefined ? 1 : x < y ? -1 : 1;
+  const c = color(a.fg, b.fg) || color(a.bg, b.bg);
+  if (c !== 0) return c;
+  for (const f of NC_FLAGS) if (a[f] !== b[f]) return a[f] ? 1 : -1;
+  return 0;
+}
+
+function of(l: Look): Nc {
+  let [fg, bg, runtime] = [l.fg, l.bg, false];
+  if (l.reverse) {
+    if (fg !== undefined && bg !== undefined) [fg, bg] = [bg, fg];
+    else runtime = true;
+  }
+  return {
+    fg,
+    bg,
+    bold: l.bold,
+    italic: l.italic,
+    underline: l.underline,
+    struck: l.strikethrough,
+    runtime,
+  };
+}
+
+function ncStyles(n: Nc): string {
+  const s = (
+    [
+      [n.bold, 'NCSTYLE_BOLD'],
+      [n.italic, 'NCSTYLE_ITALIC'],
+      [n.underline, 'NCSTYLE_UNDERLINE'],
+      [n.struck, 'NCSTYLE_STRUCK'],
+    ] as const
+  )
+    .filter(([on]) => on)
+    .map(([, x]) => x);
+  return s.length === 0 ? 'NCSTYLE_NONE' : s.join(' | ');
+}
+
+function expr(n: Nc, p: string, colors: Map<string, string>): string {
+  const c = (x: string | undefined) => (x === undefined ? '-1' : colors.get(x)!);
+  return n.runtime
+    ? `${p}_reversed(n, ${c(n.fg)}, ${c(n.bg)}, ${ncStyles(n)})`
+    : `{${c(n.fg)}, ${c(n.bg)}, ${ncStyles(n)}}`;
+}
+
+/**
+ * The C header for a design. `name` gives the prefix of its names
+ * ("dashboard" gives `dashboard_draw` and `DASHBOARD_WIDTH`), `source` the
+ * design file named in the header.
+ */
+export function header(design: Design, opts: RenderOptions, name: string, source: string): string {
+  const [, drawn] = drawList(design, opts);
+  const all = runs(drawn, opts.width, opts.height);
+  const theme = Theme.named(themeName(design));
+  const p = snake(name);
+  const upper = p.toUpperCase();
+
+  const nodes = new Map<string, ComponentNode>();
+  index(design.tree, nodes);
+
+  const colors = new Map<string, string>();
+  const styles = new Map<string, [Nc, string]>();
+  const colorName = (c: string) => {
+    const known = colors.get(c);
+    if (known !== undefined) return known;
+    const i = theme.ansiIndex(c);
+    const [r, g, b] = rgbOf(c);
+    const n = i !== undefined ? snake(ANSI_NAMES[i]) : `rgb${hex2(r)}${hex2(g)}${hex2(b)}`;
+    colors.set(c, n);
+    return n;
+  };
+  const styleName = (nc: Nc) => {
+    if (nc.fg === undefined && nc.bg === undefined && NC_FLAGS.every((f) => !nc[f])) return 'plain';
+    const known = styles.get(key(nc));
+    if (known) return known[1];
+    const parts: string[] = [];
+    if (nc.fg !== undefined) parts.push(colorName(nc.fg));
+    if (nc.bg !== undefined) parts.push(`on_${colorName(nc.bg)}`);
+    for (const [on, n] of [
+      [nc.bold, 'bold'],
+      [nc.italic, 'italic'],
+      [nc.underline, 'underline'],
+      [nc.struck, 'struck'],
+      [nc.runtime, 'reversed'],
+    ] as const) {
+      if (on) parts.push(n);
+    }
+    const n = `${parts.join('_')}_style`;
+    styles.set(key(nc), [nc, n]);
+    return n;
+  };
+
+  let body = '';
+  drawn.forEach((d, i) => {
+    const rs = all[i];
+    if (rs.length === 0) return;
+    body += `\n\t// ${d.name}: ${d.type}${handlers(nodes.get(d.id))}\n`;
+    for (const r of rs) {
+      let x = r.x;
+      for (const [text, look] of r.segs) {
+        const style = styleName(of(look));
+        body += `\t${p}_put(n, y + ${r.y}, x + ${x}, ${cString(text)}, ${style});\n`;
+        x += kit.width(text);
+      }
+    }
+  });
+
+  let out = '';
+  const w = (s = '') => {
+    out += s + '\n';
+  };
+  w(`// Code generated by TUIStudio from ${source}; DO NOT EDIT.`);
+  w(`// Change the design and run \`tuistudio generate notcurses ${source}\` again.`);
+  const lost = gaps('notcurses', design, opts);
+  if (lost.length > 0) {
+    w('//');
+    w('// notcurses has no dim and no reverse (drawn as swapped colours). What it');
+    w('// cannot draw as designed:');
+    for (const g of lost) w(`//   ${gapText(g)}`);
+  }
+  w(`#ifndef TUISTUDIO_${upper}_H`);
+  w(`#define TUISTUDIO_${upper}_H`);
+  w();
+  w('#include <notcurses/notcurses.h>');
+  w();
+  w('// The canvas size the design was laid out at.');
+  w(`#define ${upper}_WIDTH ${opts.width}`);
+  w(`#define ${upper}_HEIGHT ${opts.height}`);
+  w();
+  w("// A run's colours (0xRRGGBB, or -1 for the terminal's own) and styles.");
+  w(`struct ${p}_look {`);
+  w('\tlong fg, bg;');
+  w('\tunsigned styles;');
+  w('};');
+  w();
+  w(`static inline void ${p}_put(struct ncplane* n, int y, int x, const char* text,`);
+  w(`\t\tstruct ${p}_look look) {`);
+  w('\tuint64_t channels = 0;');
+  w('\tif (look.fg >= 0) ncchannels_set_fg_rgb(&channels, (unsigned)look.fg);');
+  w('\tif (look.bg >= 0) ncchannels_set_bg_rgb(&channels, (unsigned)look.bg);');
+  w('\tncplane_set_channels(n, channels);');
+  w('\tncplane_set_styles(n, look.styles);');
+  w('\tncplane_putstr_yx(n, y, x, text);');
+  w('}');
+  w();
+  w("// A reversed look, its colours swapped; the terminal's own colours are");
+  w('// those notcurses learned, and unknown ones leave the look unreversed.');
+  w(`static inline struct ${p}_look ${p}_reversed(struct ncplane* n, long fg, long bg,`);
+  w('\t\tunsigned styles) {');
+  w(`\tstruct ${p}_look plain = {fg, bg, styles};`);
+  w('\tuint32_t rgb;');
+  w('\tif (fg < 0) {');
+  w('\t\tif (notcurses_default_foreground(ncplane_notcurses(n), &rgb)) return plain;');
+  w('\t\tfg = (long)rgb;');
+  w('\t}');
+  w('\tif (bg < 0) {');
+  w('\t\tif (notcurses_default_background(ncplane_notcurses(n), &rgb)) return plain;');
+  w('\t\tbg = (long)rgb;');
+  w('\t}');
+  w(`\tstruct ${p}_look swapped = {bg, fg, styles};`);
+  w('\treturn swapped;');
+  w('}');
+  w();
+  w(`// Draws ${design.tree.name} onto plane n with its top left corner at (y, x).`);
+  w(`static inline void ${p}_draw(struct ncplane* n, int y, int x) {`);
+  if (colors.size > 0) {
+    w(`\t// The colours of the design's theme (${themeName(design)}) that it uses.`);
+    for (const c of [...colors.keys()].sort()) {
+      const [r, g, b] = rgbOf(c);
+      w(`\tconst long ${colors.get(c)} = 0x${hex2(r)}${hex2(g)}${hex2(b)};`);
+    }
+    w();
+  }
+  w(`\tconst struct ${p}_look plain = {-1, -1, NCSTYLE_NONE};`);
+  for (const [nc, n] of [...styles.values()].sort((a, b) => compare(a[0], b[0])))
+    w(`\tconst struct ${p}_look ${n} = ${expr(nc, p, colors)};`);
+  w('\t(void)plain;');
+  out += body;
+  w('}');
+  w();
+  w('#endif');
+  return out;
+}
+
+/** "my screen" or "MyScreen" as `my_screen`; a leading digit gets `d_`. */
+export function snake(s: string): string {
+  let out = '';
+  let prevLower = false;
+  for (const ch of s) {
+    if (isAlphanumeric(ch)) {
+      if (isUppercase(ch) && prevLower) out += '_';
+      out += ch.toLowerCase();
+      prevLower = isLowercase(ch) || isAsciiDigit(ch);
+    } else {
+      if (!out.endsWith('_') && out !== '') out += '_';
+      prevLower = false;
+    }
+  }
+  out = out.replace(/_+$/, '');
+  return out === '' || isAsciiDigit(out[0]) ? `d_${out}` : out;
+}
+
+/** A C string literal; non-ASCII stays as UTF-8, which C11 source allows. */
+function cString(s: string): string {
+  let out = '"';
+  for (const ch of s) {
+    const c = ch.codePointAt(0)!;
+    if (ch === '"') out += '\\"';
+    else if (ch === '\\') out += '\\\\';
+    else if (ch === '?')
+      out += '\\?'; // no trigraphs
+    else if (c < 0x20 || c === 0x7f) out += `\\${c.toString(8).padStart(3, '0')}`;
+    else out += ch;
+  }
+  return out + '"';
+}

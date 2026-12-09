@@ -22,15 +22,15 @@ purpose, document, commit, push):
    design as exact terminal cells, with the themes. The canvas paints it, so
    what the editor shows is what the exported code draws; DOM stays only for
    selection and dragging. Proven against the Rust renderer's cells.
-3. Ratatui, Bubble Tea and tview done 2026-12-09 (equal to the Rust output, proven
-   in a pseudo-terminal); the other five still to do. **Code export** for every target: Ratatui, Bubble Tea, tview, Textual, Ink,
+3. Done 2026-12-09, all eight (equal to the Rust output, each proven in a
+   pseudo-terminal). **Code export** for every target: Ratatui, Bubble Tea, tview, Textual, Ink,
    OpenTUI, Blessed, notcurses (new). Generated code is for people and agents
    to work with (David, 2026-12-09): the design becomes a struct of its data
    (`New<Name>`, fields a program changes, `View`/`render`), with Part, PartAt
    and EntryAt for mouse input, drawing through a kit file in the target's
    language written beside it (`tuistudio_kit.go` and `kit.rs` exist already
    in tuistudio-rs). Each target says what it cannot draw (`gaps`).
-4. **Proof for exports:** compile and run each export in a pseudo-terminal
+4. Done 2026-12-09 (`npm run test:gen`). **Proof for exports:** compile and run each export in a pseudo-terminal
    and compare it with the renderer, cell by cell (tuistudio-rs
    `crates/gen/tests/common`), with each language's own checks.
 5. **Tools for agents:** a `tuistudio` command (render as text, check,

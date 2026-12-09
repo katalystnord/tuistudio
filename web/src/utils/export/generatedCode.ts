@@ -6,7 +6,7 @@ import type { Design } from '../../core';
 import { TARGETS, gaps, generate, supportFiles, type Gap, type Target } from '../../gen';
 import { buildTuiData } from '../fileOps';
 
-/** The export formats the generators handle (the old exporter does the rest). */
+/** The export formats the generators handle: every framework (HTML is the text exporter's). */
 export const GENERATED_FORMATS = new Set<string>(TARGETS.map((t) => t.id));
 
 export interface GeneratedCode {

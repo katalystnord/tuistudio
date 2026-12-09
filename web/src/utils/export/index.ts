@@ -2,4 +2,3 @@
 
 export * from './renderer';
 export * from './textExporter';
-export * from './codeExporter';

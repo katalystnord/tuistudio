@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Download, Copy, Eye } from 'lucide-react';
 import { useComponentStore, useCanvasStore } from '../../stores';
-import { exportToText, exportToCode, exportToHtmlFile, ansiToHtml } from '../../utils/export';
+import { exportToText, exportToHtmlFile, ansiToHtml } from '../../utils/export';
 import { saveToDownloadFolder } from '../../utils/downloadManager';
 import {
   isDesktop,
@@ -13,13 +13,12 @@ import {
   chooseFolder,
   writeIntoFolder,
 } from '../../utils/desktop';
+import { TARGETS } from '../../gen';
 import {
   GENERATED_FORMATS,
   generatedCode,
   type GeneratedCode,
 } from '../../utils/export/generatedCode';
-// ExportFormat is typed as an interface but used as a string in the codebase
-type CodeFormat = any;
 
 type ExportMode = 'preview' | 'text' | 'code';
 
@@ -33,8 +32,9 @@ export function ExportPanel() {
   const [goPackage, setGoPackage] = useState('ui');
   const [copied, setCopied] = useState(false);
 
-  // Ratatui, Bubble Tea and tview come from the generators (src/gen), which
-  // draw exactly what the editor shows; the other formats from the old exporter.
+  // Every framework comes from the generators (src/gen), which draw exactly
+  // what the editor shows (Blessed and notcurses list what they cannot);
+  // HTML is the text exporter's ANSI page.
   const generated =
     mode === 'code' && GENERATED_FORMATS.has(codeFormat)
       ? generatedCode(codeFormat, canvasStore.width, canvasStore.height, goPackage)
@@ -43,10 +43,7 @@ export function ExportPanel() {
   const getOutput = () => {
     if (mode === 'code') {
       if (generated) return generated.code;
-      if (codeFormat === 'html') {
-        return exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height);
-      }
-      return exportToCode(componentStore.root, codeFormat as CodeFormat);
+      return exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height);
     }
     return exportToText(componentStore.root, {
       format: textFormat,
@@ -68,9 +65,7 @@ export function ExportPanel() {
     }
     const output =
       mode === 'code'
-        ? codeFormat === 'html'
-          ? exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height)
-          : exportToCode(componentStore.root, codeFormat as CodeFormat)
+        ? exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height)
         : exportToText(componentStore.root, {
             format: textFormat,
             width: canvasStore.width,
@@ -78,9 +73,9 @@ export function ExportPanel() {
             includeMetadata: true,
           });
 
-    const extension = mode === 'code' ? getCodeExtension(codeFormat) : '.txt';
+    const extension = mode === 'code' ? '.html' : '.txt';
     const filename = `tui-design${extension}`;
-    const mimeType = codeFormat === 'html' && mode === 'code' ? 'text/html' : 'text/plain';
+    const mimeType = mode === 'code' ? 'text/html' : 'text/plain';
 
     // Try saving to the user's selected download folder first
     const savedToFolder = await saveToDownloadFolder(output, filename);
@@ -174,14 +169,12 @@ export function ExportPanel() {
               onChange={(e) => setCodeFormat(e.target.value)}
               className="w-full px-3 py-2 bg-secondary border border-border rounded text-sm"
             >
-              <option value="opentui">OpenTUI (React)</option>
-              <option value="ink">Ink (React)</option>
-              <option value="bubbletea">Bubble Tea (Go)</option>
-              <option value="blessed">Blessed (Node.js)</option>
-              <option value="textual">Textual (Python)</option>
+              {TARGETS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label} ({t.language})
+                </option>
+              ))}
               <option value="html">HTML + CSS</option>
-              <option value="ratatui">Ratatui (Rust)</option>
-              <option value="tview">tview (Go)</option>
             </select>
             {generated && generated.target.language === 'Go' && (
               <div className="mt-3">
@@ -204,7 +197,7 @@ export function ExportPanel() {
           <TextOutput format={textFormat} width={canvasStore.width} height={canvasStore.height} />
         )}
         {mode === 'code' && generated && <GeneratedOutput generated={generated} />}
-        {mode === 'code' && !generated && <CodeOutput format={codeFormat} />}
+        {mode === 'code' && !generated && <HtmlOutput />}
       </div>
 
       {/* Actions */}
@@ -364,39 +357,13 @@ function GeneratedOutput({ generated: g }: { generated: GeneratedCode }) {
   );
 }
 
-function CodeOutput({ format }: { format: string }) {
+function HtmlOutput() {
   const componentStore = useComponentStore();
   const canvasStore = useCanvasStore();
-
-  const output =
-    format === 'html'
-      ? exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height)
-      : exportToCode(componentStore.root, format as CodeFormat);
-
+  const output = exportToHtmlFile(componentStore.root, canvasStore.width, canvasStore.height);
   return (
     <pre className="text-xs font-mono bg-secondary p-4 rounded overflow-auto border border-border">
       {output}
     </pre>
   );
-}
-
-function getCodeExtension(format: string): string {
-  switch (format) {
-    case 'opentui':
-    case 'ink':
-      return '.tsx';
-    case 'bubbletea':
-    case 'tview':
-      return '.go';
-    case 'blessed':
-      return '.js';
-    case 'textual':
-      return '.py';
-    case 'html':
-      return '.html';
-    case 'ratatui':
-      return '.rs';
-    default:
-      return '.txt';
-  }
 }

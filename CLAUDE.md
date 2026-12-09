@@ -130,8 +130,10 @@ lower without downgrading Wails.
   `Canvas.tsx` renders via the ANSI system in `src/utils/rendering/` ->
   `PropertyPanel.tsx` reads and writes the selection.
 - **Component library**: `src/constants/components.ts` defines 20 TUI types.
-- **Export**: `src/utils/export/codeExporter.ts` generates code for the six target
-  frameworks. `textExporter.ts` does plain ASCII.
+- **Export**: `src/gen/` generates code for eight frameworks (Ratatui, Bubble
+  Tea, Textual, Ink, OpenTUI, Blessed, tview, notcurses), equal to the Rust
+  rewrite's; `src/utils/export/generatedCode.ts` feeds the export panel.
+  `textExporter.ts` does plain ASCII and HTML.
 - `Canvas.tsx` is large (~44 kB). Read it fully before editing it.
 
 Stack: React 19, TypeScript 5.8, Vite 7, Zustand 5, Tailwind 3, lucide-react,

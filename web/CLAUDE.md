@@ -99,8 +99,8 @@ Defines `COMPONENT_LIBRARY`: 20 TUI component types (Screen, Box, Grid, Spacer, 
 
 ### Code generators (`src/gen/`, headless)
 
-A port of tuistudio-rs `crates/gen` for Ratatui, Bubble Tea and tview:
-`generate(target, design, opts, name, pkg, source, format?)`, `TARGETS`,
+A port of tuistudio-rs `crates/gen`, all eight targets (Ratatui, Bubble Tea,
+Textual, Ink, OpenTUI, Blessed, tview, notcurses): `generate(target, design, opts, name, pkg, source, format?)`, `TARGETS`,
 `gaps`, `supportFiles` (the Go kit for Bubble Tea). Generators write the core's
 `drawList` steps as framework calls and never decide what a component looks
 like. `kits/` holds the Rust core's `kit.rs` and the Go kit, copied as they are
@@ -111,23 +111,26 @@ module). Refresh them from tuistudio-rs when the Rust kit changes.
   (`golden/`, refreshed with `TUISTUDIO_RS=<path> npx vitest run
   tests/gen/golden.test.ts`). The Rust generators run rustfmt and gofmt; so
   do the tests (`tests/gen/format.ts`); the browser cannot, so its code is as
-  written (it compiles and draws the same).
+  written (it compiles and draws the same). The other six take no formatter
+  and are also compared unformatted. `.prettierignore` leaves `golden/` alone.
 - `tests/gen/*.pty.test.ts`: every sample design and `edge.tui` compiled into
   one program per target (cache in `node_modules/.cache/tuistudio-gen`), run
   in a pseudo-terminal (node-pty), the screen read by `@xterm/headless` and
   compared cell by cell with `render`; plus the state `CASES` (fields changed
-  in Rust and Go against the design edited the same way). Break a new drawing
+  in Rust and Go against the design edited the same way). Each runs the
+  target's own checks first, as in Rust: ruff check and ruff format --check
+  (Textual, a uv venv), strict tsc (Ink, OpenTUI under Bun, Blessed with
+  checkJs), `cc -Wall -Wextra -Wpedantic -Werror` (notcurses). Blessed is
+  compared with the core's 256-colour export (`differences256`), notcurses
+  without dim and with reverse as swapped colours, the pty answering OSC 10/11
+  (`differencesWithoutDimAndReverse`, `run(.., true)`). Break a new drawing
   path on purpose and watch the screen comparison catch it.
 
 ### Export / Code Generation (`src/utils/export/`)
 
-- `generatedCode.ts`: the export panel's use of `src/gen` (Ratatui, Bubble
-  Tea, tview), with the gaps and the kit file saved beside the code.
-
-- `codeExporter.ts`: multi-framework code generation (OpenTUI, Ink, BubbleTea, Blessed, Textual and Ratatui). Note that
-  `tview-go` appears in the `ExportFormatId` union but has no case in the dispatch,
-  so it falls through to "Unsupported export format".
-- `textExporter.ts`: Plain text/ASCII export.
+- `generatedCode.ts`: the export panel's use of `src/gen` (every framework
+  in `TARGETS`), with the gaps and the kit file saved beside the code.
+- `textExporter.ts`: Plain text/ASCII export, and the HTML page.
 
 ### Key Types (`src/types/`)
 

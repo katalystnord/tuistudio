@@ -1,0 +1,677 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Drawscii",
+    "theme": "tokyo-night"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Drawscii",
+    "props": {
+      "width": 110,
+      "height": 32,
+      "theme": "tokyo-night"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "n44",
+        "type": "Box",
+        "name": "menu bar",
+        "props": {
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n41",
+            "type": "Text",
+            "name": "mode",
+            "props": {
+              "content": "[PAINT│BROWSE]"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "yellow",
+              "bold": true
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n42",
+            "type": "Text",
+            "name": "menus",
+            "props": {
+              "content": "   File  Edit  Insert  Image  Layer  Palette  View  Panels  Help"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "blue"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n43",
+            "type": "Text",
+            "name": "info",
+            "props": {
+              "content": "untitled  80x25  F1 help",
+              "align": "right",
+              "width": "fill"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n68",
+        "type": "Box",
+        "name": "body",
+        "props": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n55",
+            "type": "Box",
+            "name": "left",
+            "props": {
+              "width": 22,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n47",
+                "type": "Box",
+                "name": "font",
+                "props": {
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 1
+                },
+                "style": {
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "brightBlack"
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n46",
+                    "type": "Text",
+                    "name": "font title",
+                    "props": {
+                      "content": "Font CP437"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightWhite",
+                      "bold": true
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n45",
+                    "type": "Text",
+                    "name": "glyphs",
+                    "props": {
+                      "content": " ☺☻♥♦♣♠•◘○◙♂♀♪♫☼\n►◄↕‼¶§▬↨↑↓→←∟↔▲▼\n !\"#$%&'()*+,-./\n0123456789:;<=>?\n@ABCDEFGHIJKLMNO\nPQRSTUVWXYZ[\\]^_\n░▒▓│┤╡╢╖╕╣║╗╝╜╛┐\n└┴┬├─┼╞╟╚╔╩╦╠═╬╧\nαßΓπΣσµτΦΘΩδ∞φε∩"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "yellow"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n54",
+                "type": "Box",
+                "name": "lower",
+                "props": {
+                  "width": "fill",
+                  "height": "fill"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "row",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n50",
+                    "type": "Box",
+                    "name": "tools",
+                    "props": {
+                      "width": 13,
+                      "height": "fill"
+                    },
+                    "layout": {
+                      "type": "flexbox",
+                      "direction": "column",
+                      "gap": 0,
+                      "padding": 0
+                    },
+                    "style": {
+                      "border": true,
+                      "borderStyle": "single",
+                      "borderColor": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [
+                      {
+                        "id": "n49",
+                        "type": "Text",
+                        "name": "tools title",
+                        "props": {
+                          "content": "Tools"
+                        },
+                        "layout": {
+                          "type": "none"
+                        },
+                        "style": {
+                          "color": "brightWhite",
+                          "bold": true
+                        },
+                        "events": {},
+                        "children": [],
+                        "locked": false,
+                        "hidden": false,
+                        "collapsed": false
+                      },
+                      {
+                        "id": "n48",
+                        "type": "Text",
+                        "name": "tool items",
+                        "props": {
+                          "content": "Undo\nRedo\nStyle g\nGrid\nZoom"
+                        },
+                        "layout": {
+                          "type": "none"
+                        },
+                        "style": {
+                          "color": "brightBlack"
+                        },
+                        "events": {},
+                        "children": [],
+                        "locked": false,
+                        "hidden": false,
+                        "collapsed": false
+                      }
+                    ],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n53",
+                    "type": "Box",
+                    "name": "draw",
+                    "props": {
+                      "width": "fill",
+                      "height": "fill"
+                    },
+                    "layout": {
+                      "type": "flexbox",
+                      "direction": "column",
+                      "gap": 0,
+                      "padding": 0
+                    },
+                    "style": {
+                      "border": true,
+                      "borderStyle": "single",
+                      "borderColor": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [
+                      {
+                        "id": "n52",
+                        "type": "Text",
+                        "name": "draw title",
+                        "props": {
+                          "content": "Draw"
+                        },
+                        "layout": {
+                          "type": "none"
+                        },
+                        "style": {
+                          "color": "brightWhite",
+                          "bold": true
+                        },
+                        "events": {},
+                        "children": [],
+                        "locked": false,
+                        "hidden": false,
+                        "collapsed": false
+                      },
+                      {
+                        "id": "n51",
+                        "type": "Menu",
+                        "name": "draw list",
+                        "props": {
+                          "menuStyle": "filled",
+                          "items": [
+                            {
+                              "label": "Cell",
+                              "icon": "",
+                              "hotkey": ""
+                            },
+                            {
+                              "label": "Line",
+                              "icon": "",
+                              "hotkey": ""
+                            },
+                            {
+                              "label": "Rect",
+                              "icon": "",
+                              "hotkey": ""
+                            },
+                            {
+                              "label": "Oval",
+                              "icon": "",
+                              "hotkey": ""
+                            },
+                            {
+                              "label": "Fill",
+                              "icon": "",
+                              "hotkey": ""
+                            },
+                            {
+                              "label": "Text",
+                              "icon": "",
+                              "hotkey": ""
+                            }
+                          ],
+                          "selectedIndex": 0,
+                          "width": "fill"
+                        },
+                        "layout": {
+                          "type": "flexbox",
+                          "direction": "column"
+                        },
+                        "style": {
+                          "color": "brightBlack",
+                          "selectedColor": "black",
+                          "border": false
+                        },
+                        "events": {},
+                        "children": [],
+                        "locked": false,
+                        "hidden": false,
+                        "collapsed": false
+                      }
+                    ],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n58",
+            "type": "Box",
+            "name": "palette",
+            "props": {
+              "height": 14
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 0
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "brightBlack"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n57",
+                "type": "Text",
+                "name": "palette title",
+                "props": {
+                  "content": "Palette def"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightWhite",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n56",
+                "type": "Slot",
+                "name": "swatches",
+                "props": {
+                  "width": 16,
+                  "height": 10
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {},
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n60",
+            "type": "Box",
+            "name": "image",
+            "props": {
+              "width": "fill",
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 1
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n59",
+                "type": "Slot",
+                "name": "drawing",
+                "props": {
+                  "width": "fill",
+                  "height": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {},
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n67",
+            "type": "Box",
+            "name": "right",
+            "props": {
+              "width": 22,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n63",
+                "type": "Box",
+                "name": "layers",
+                "props": {
+                  "height": 6,
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "brightBlack"
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n62",
+                    "type": "Text",
+                    "name": "layers title",
+                    "props": {
+                      "content": "Layers"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightWhite",
+                      "bold": true
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n61",
+                    "type": "Text",
+                    "name": "layer 1",
+                    "props": {
+                      "content": " 1  Hide  Lck"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n66",
+                "type": "Box",
+                "name": "lines",
+                "props": {
+                  "height": "fill",
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "brightBlack"
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n65",
+                    "type": "Text",
+                    "name": "lines title",
+                    "props": {
+                      "content": "Lines"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightWhite",
+                      "bold": true
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n64",
+                    "type": "Text",
+                    "name": "styles",
+                    "props": {
+                      "content": "┌──┐ single\n╔══╗ double\n┏━━┓ heavy\n╭──╮ rounded\n┌╌╌┐ dashed 2\n┌┄┄┐ dashed 3\n▛▀▀▜ halfblock\n.--. ascii"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "yellow"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

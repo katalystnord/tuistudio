@@ -1,0 +1,910 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "asciigram",
+    "theme": "tokyo-night"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "asciigram",
+    "props": {
+      "width": 110,
+      "height": 32,
+      "theme": "tokyo-night"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "n12",
+        "type": "Box",
+        "name": "menu bar",
+        "props": {
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n10",
+            "type": "Text",
+            "name": "menu bar l",
+            "props": {
+              "content": " File  Edit  View  Insert  Shapes  Style  Arrange  Help",
+              "width": "fill"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "black",
+              "backgroundColor": "brightBlue"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n11",
+            "type": "Text",
+            "name": "menu bar r",
+            "props": {
+              "content": "asciigram ",
+              "align": "right"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "black",
+              "backgroundColor": "brightBlue",
+              "bold": true
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n36",
+        "type": "Box",
+        "name": "body",
+        "props": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n20",
+            "type": "Box",
+            "name": "tools",
+            "props": {
+              "width": 24,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 1,
+              "padding": 1
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "brightBlack"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n13",
+                "type": "Text",
+                "name": "tools head",
+                "props": {
+                  "content": "Tools"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightBlack"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n14",
+                "type": "Menu",
+                "name": "tool list",
+                "props": {
+                  "menuStyle": "filled",
+                  "items": [
+                    {
+                      "label": "Select",
+                      "icon": "",
+                      "hotkey": "v"
+                    },
+                    {
+                      "label": "Box",
+                      "icon": "",
+                      "hotkey": "b"
+                    },
+                    {
+                      "label": "Rounded box",
+                      "icon": "",
+                      "hotkey": "r"
+                    },
+                    {
+                      "label": "Diamond",
+                      "icon": "",
+                      "hotkey": "d"
+                    },
+                    {
+                      "label": "Ellipse",
+                      "icon": "",
+                      "hotkey": "o"
+                    },
+                    {
+                      "label": "Line",
+                      "icon": "",
+                      "hotkey": "l"
+                    },
+                    {
+                      "label": "Arrow",
+                      "icon": "",
+                      "hotkey": "a"
+                    },
+                    {
+                      "label": "Freehand",
+                      "icon": "",
+                      "hotkey": "p"
+                    },
+                    {
+                      "label": "Text",
+                      "icon": "",
+                      "hotkey": "t"
+                    }
+                  ],
+                  "selectedIndex": 0,
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column"
+                },
+                "style": {
+                  "color": "white",
+                  "selectedColor": "black",
+                  "border": false
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n15",
+                "type": "Text",
+                "name": "snap",
+                "props": {
+                  "content": "# Snap: cell"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n16",
+                "type": "Text",
+                "name": "set",
+                "props": {
+                  "content": "‹ Flowchart ›"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "blue",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n17",
+                "type": "Text",
+                "name": "set items",
+                "props": {
+                  "content": "  Start / end\n  Process\n  Decision\n  Data (in/out)\n  Database"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n18",
+                "type": "Spacer",
+                "name": "push",
+                "props": {
+                  "height": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {},
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n19",
+                "type": "Text",
+                "name": "hint",
+                "props": {
+                  "content": "? help   ^K cmds"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightBlack"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n21",
+            "type": "Box",
+            "name": "canvas",
+            "props": {
+              "width": "fill",
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n9",
+                "type": "Box",
+                "name": "diagram",
+                "props": {
+                  "width": "fill",
+                  "height": "fill"
+                },
+                "layout": {
+                  "type": "absolute"
+                },
+                "style": {
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "blue"
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n2",
+                    "type": "Box",
+                    "name": "request",
+                    "props": {
+                      "width": 14,
+                      "height": 5
+                    },
+                    "layout": {
+                      "type": "flexbox",
+                      "direction": "column",
+                      "justify": "center",
+                      "align": "center",
+                      "x": 3,
+                      "y": 2
+                    },
+                    "style": {
+                      "border": true,
+                      "borderStyle": "rounded",
+                      "borderColor": "blue"
+                    },
+                    "events": {},
+                    "children": [
+                      {
+                        "id": "n1",
+                        "type": "Text",
+                        "name": "request label",
+                        "props": {
+                          "content": "Request",
+                          "align": "center",
+                          "width": "fill"
+                        },
+                        "layout": {
+                          "type": "none"
+                        },
+                        "style": {
+                          "color": "white"
+                        },
+                        "events": {},
+                        "children": [],
+                        "locked": false,
+                        "hidden": false,
+                        "collapsed": false
+                      }
+                    ],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n3",
+                    "type": "Text",
+                    "name": "arrow",
+                    "props": {
+                      "content": "─────────▶"
+                    },
+                    "layout": {
+                      "type": "none",
+                      "x": 17,
+                      "y": 4
+                    },
+                    "style": {
+                      "color": "green"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n4",
+                    "type": "Text",
+                    "name": "decision",
+                    "props": {
+                      "content": "   ,─'─.\n ,─'   `─.\n<   ok?   >\n `─.   ,─'\n   `─.─'"
+                    },
+                    "layout": {
+                      "type": "none",
+                      "x": 27,
+                      "y": 2
+                    },
+                    "style": {
+                      "color": "yellow"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n5",
+                    "type": "Text",
+                    "name": "done",
+                    "props": {
+                      "content": "⢀⡠⠤⠤⠤⠤⠤⢄⡀\n⡇  done  ⢸\n⠈⠑⠒⠒⠒⠒⠒⠊⠁"
+                    },
+                    "layout": {
+                      "type": "none",
+                      "x": 41,
+                      "y": 3
+                    },
+                    "style": {
+                      "color": "red"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n6",
+                    "type": "Text",
+                    "name": "arrow 2",
+                    "props": {
+                      "content": "│\n│\n▼"
+                    },
+                    "layout": {
+                      "type": "none",
+                      "x": 32,
+                      "y": 7
+                    },
+                    "style": {
+                      "color": "green"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n8",
+                    "type": "Box",
+                    "name": "retry",
+                    "props": {
+                      "width": 14,
+                      "height": 3
+                    },
+                    "layout": {
+                      "type": "flexbox",
+                      "direction": "column",
+                      "align": "center",
+                      "x": 25,
+                      "y": 10
+                    },
+                    "style": {
+                      "border": true,
+                      "borderStyle": "double",
+                      "borderColor": "magenta"
+                    },
+                    "events": {},
+                    "children": [
+                      {
+                        "id": "n7",
+                        "type": "Text",
+                        "name": "retry label",
+                        "props": {
+                          "content": "Retry",
+                          "align": "center",
+                          "width": "fill"
+                        },
+                        "layout": {
+                          "type": "none"
+                        },
+                        "style": {
+                          "color": "white"
+                        },
+                        "events": {},
+                        "children": [],
+                        "locked": false,
+                        "hidden": false,
+                        "collapsed": false
+                      }
+                    ],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n35",
+            "type": "Box",
+            "name": "new shapes",
+            "props": {
+              "width": 28,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 1,
+              "padding": 1
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "brightBlack"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n22",
+                "type": "Text",
+                "name": "shapes head",
+                "props": {
+                  "content": "New shapes"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightBlack"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n23",
+                "type": "Text",
+                "name": "pages",
+                "props": {
+                  "content": "Style   Lines   Symbols"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "blue",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n32",
+                "type": "Box",
+                "name": "settings",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n24",
+                    "type": "Text",
+                    "name": "s1",
+                    "props": {
+                      "content": "Line       ‹   light   ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n25",
+                    "type": "Text",
+                    "name": "s2",
+                    "props": {
+                      "content": "Corners    ‹  rounded  ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n26",
+                    "type": "Text",
+                    "name": "s3",
+                    "props": {
+                      "content": "Colour     ‹   blue    ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n27",
+                    "type": "Text",
+                    "name": "s4",
+                    "props": {
+                      "content": "Fill       ‹   none    ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n28",
+                    "type": "Text",
+                    "name": "s5",
+                    "props": {
+                      "content": "Text col.  ‹  default  ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n29",
+                    "type": "Text",
+                    "name": "s6",
+                    "props": {
+                      "content": "Align      ‹  center   ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n30",
+                    "type": "Text",
+                    "name": "s7",
+                    "props": {
+                      "content": "End        ‹   arrow   ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n31",
+                    "type": "Text",
+                    "name": "s8",
+                    "props": {
+                      "content": "Route      ‹   elbow   ›"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n34",
+                "type": "Box",
+                "name": "preview",
+                "props": {
+                  "width": 16,
+                  "height": 3
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "align": "center"
+                },
+                "style": {
+                  "border": true,
+                  "borderStyle": "rounded",
+                  "borderColor": "blue"
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n33",
+                    "type": "Text",
+                    "name": "aa",
+                    "props": {
+                      "content": "Aa",
+                      "align": "center",
+                      "width": "fill"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n39",
+        "type": "Box",
+        "name": "status",
+        "props": {
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n37",
+            "type": "Text",
+            "name": "status l",
+            "props": {
+              "content": " Select: click or Tab to select · drag to move · Enter edits the text",
+              "width": "fill"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "black",
+              "backgroundColor": "brightBlue"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n38",
+            "type": "Text",
+            "name": "status r",
+            "props": {
+              "content": "0,0 · snap cell ",
+              "align": "right"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "black",
+              "backgroundColor": "brightBlue",
+              "bold": true
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

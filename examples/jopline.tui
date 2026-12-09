@@ -1,0 +1,752 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Jopline",
+    "theme": "tokyo-night"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Jopline",
+    "props": {
+      "width": 110,
+      "height": 36,
+      "theme": "tokyo-night"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "n3",
+        "type": "Box",
+        "name": "menu bar",
+        "props": {
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n1",
+            "type": "Text",
+            "name": "menus",
+            "props": {
+              "content": " File  Edit  View  Go  Notebook  Note  Tools  Help"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "white"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n2",
+            "type": "Text",
+            "name": "mode",
+            "props": {
+              "content": "read only ",
+              "align": "right",
+              "width": "fill"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "brightBlack"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n30",
+        "type": "Box",
+        "name": "body",
+        "props": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n15",
+            "type": "Box",
+            "name": "sidebar",
+            "props": {
+              "width": 30,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 1,
+              "padding": 1
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "brightBlack"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n6",
+                "type": "Box",
+                "name": "new",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "row",
+                  "gap": 1,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n4",
+                    "type": "Button",
+                    "name": "new note",
+                    "props": {
+                      "label": "New note"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "black",
+                      "border": false,
+                      "backgroundColor": "blue"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n5",
+                    "type": "Button",
+                    "name": "new todo",
+                    "props": {
+                      "label": "New to-do"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "black",
+                      "border": false,
+                      "backgroundColor": "blue"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n7",
+                "type": "TextInput",
+                "name": "search",
+                "props": {
+                  "placeholder": "Search...  F6",
+                  "value": "",
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightBlack",
+                  "border": false
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n12",
+                "type": "Box",
+                "name": "tree",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n8",
+                    "type": "Text",
+                    "name": "nb head",
+                    "props": {
+                      "content": "▾ NOTEBOOKS             4"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightWhite",
+                      "bold": true
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n9",
+                    "type": "Tree",
+                    "name": "notebooks",
+                    "props": {
+                      "items": [
+                        {
+                          "label": "Home",
+                          "children": []
+                        },
+                        {
+                          "label": "Lab notebook",
+                          "children": []
+                        },
+                        {
+                          "label": "Work",
+                          "expanded": true,
+                          "children": [
+                            {
+                              "label": "Release plan, 1.0",
+                              "children": []
+                            },
+                            {
+                              "label": "Meeting notes, 3 Dec",
+                              "children": []
+                            },
+                            {
+                              "label": "Ideas",
+                              "children": []
+                            }
+                          ]
+                        }
+                      ],
+                      "width": "fill",
+                      "height": 7
+                    },
+                    "layout": {
+                      "type": "flexbox",
+                      "direction": "column"
+                    },
+                    "style": {
+                      "color": "white"
+                    },
+                    "events": {
+                      "onSelect": "openNote"
+                    },
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n10",
+                    "type": "Text",
+                    "name": "tag head",
+                    "props": {
+                      "content": "▾ TAGS                  2"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightWhite",
+                      "bold": true
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n11",
+                    "type": "Text",
+                    "name": "tags",
+                    "props": {
+                      "content": "  planning               0\n  release                1"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "magenta"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n13",
+                "type": "Spacer",
+                "name": "push",
+                "props": {
+                  "height": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {},
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n14",
+                "type": "Text",
+                "name": "sync",
+                "props": {
+                  "content": "⟳ Synchronize"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "blue"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n29",
+            "type": "Box",
+            "name": "note",
+            "props": {
+              "width": "fill",
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 1,
+              "padding": 1
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "single",
+              "borderColor": "blue"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n16",
+                "type": "Tabs",
+                "name": "tabs",
+                "props": {
+                  "tabs": [
+                    {
+                      "label": "Release plan, 1.0 ×",
+                      "icon": "",
+                      "status": false,
+                      "hotkey": ""
+                    },
+                    {
+                      "label": "Ideas",
+                      "icon": "",
+                      "status": false,
+                      "hotkey": ""
+                    }
+                  ],
+                  "activeTab": 0
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "blue"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n17",
+                "type": "Text",
+                "name": "title",
+                "props": {
+                  "content": "Release plan, 1.0"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "yellow",
+                  "bold": true,
+                  "underline": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n18",
+                "type": "Text",
+                "name": "intro",
+                "props": {
+                  "content": "Ship the desktop app and the website together."
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n19",
+                "type": "Text",
+                "name": "h before",
+                "props": {
+                  "content": "Before the tag"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "yellow",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n24",
+                "type": "Box",
+                "name": "tasks",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n20",
+                    "type": "Checkbox",
+                    "name": "c1",
+                    "props": {
+                      "label": "Tests green on all three platforms",
+                      "checked": true,
+                      "width": 38
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "checkedColor": "blue",
+                      "uncheckedColor": "blue"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n21",
+                    "type": "Checkbox",
+                    "name": "c2",
+                    "props": {
+                      "label": "Screenshots for the website",
+                      "checked": true,
+                      "width": 31
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "checkedColor": "blue",
+                      "uncheckedColor": "blue"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n22",
+                    "type": "Checkbox",
+                    "name": "c3",
+                    "props": {
+                      "label": "Changelog written",
+                      "checked": false,
+                      "width": 21
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "checkedColor": "blue",
+                      "uncheckedColor": "blue"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n23",
+                    "type": "Checkbox",
+                    "name": "c4",
+                    "props": {
+                      "label": "Release notes reviewed",
+                      "checked": false,
+                      "width": 26
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "checkedColor": "blue",
+                      "uncheckedColor": "blue"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n25",
+                "type": "Text",
+                "name": "h after",
+                "props": {
+                  "content": "After"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "yellow",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n26",
+                "type": "Text",
+                "name": "steps",
+                "props": {
+                  "content": "1. Announce on the forum\n2. Watch the issue tracker for a week\n3. Plan 1.1: multiple selection"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n27",
+                "type": "Text",
+                "name": "quote",
+                "props": {
+                  "content": "▎ The best release is a boring one."
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "magenta",
+                  "italic": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n28",
+                "type": "Table",
+                "name": "sizes",
+                "props": {
+                  "columns": [
+                    "Platform",
+                    "Package",
+                    "Size"
+                  ],
+                  "rows": [
+                    [
+                      "Linux",
+                      "AppImage",
+                      "38 MB"
+                    ],
+                    [
+                      "Windows",
+                      "installer",
+                      "12 MB"
+                    ],
+                    [
+                      "macOS",
+                      "universal",
+                      "21 MB"
+                    ]
+                  ],
+                  "width": 36,
+                  "height": 7
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "single",
+                  "borderColor": "brightBlack"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n31",
+        "type": "Text",
+        "name": "status",
+        "props": {
+          "content": " Work › Release plan, 1.0"
+        },
+        "layout": {
+          "type": "none"
+        },
+        "style": {
+          "color": "white"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

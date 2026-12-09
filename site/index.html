@@ -152,14 +152,68 @@
             <figcaption><b>Settings dialog</b> modal, select, toggle; Nightfox</figcaption>
           </figure>
         </div>
-        <p class="fine">
-          The designs in these pictures are in
-          <a href="https://github.com/katalystnord/tuistudio/tree/main/examples">examples/</a>: open
-          them in the editor and change them.
-        </p>
       </section>
 
-      <section id="code" class="band">
+      <section id="real" class="band">
+        <div class="wrap">
+          <p class="eyebrow">Real programs, rebuilt</p>
+          <h2>Big enough for the programs people actually use.</h2>
+          <p class="lead small">
+            Four real terminal programs, each rebuilt as a TUIStudio design: menus,
+            sidebars, trees, tabs, tables, panels. Where a program draws something of its own, such
+            as album art or a painting, the design holds a <code>Slot</code> for it.
+          </p>
+          <div class="tabs" role="tablist">
+            <button role="tab" aria-selected="true" data-show="jopline">Jopline <span>notes</span></button>
+            <button role="tab" aria-selected="false" data-show="plectrum">Plectrum <span>music</span></button>
+            <button role="tab" aria-selected="false" data-show="asciigram">asciigram <span>diagrams</span></button>
+            <button role="tab" aria-selected="false" data-show="drawscii">Drawscii <span>paint</span></button>
+          </div>
+          <div class="pair real" data-for="jopline">
+            <figure>
+              <img src="img/real-jopline.webp" width="1600" height="978" alt="Jopline, a Joplin client for the terminal, showing a note with headings, checkboxes and a table" loading="lazy" />
+              <figcaption><b>The program</b> Jopline, a Joplin client for the terminal</figcaption>
+            </figure>
+            <figure>
+              <img src="img/design-jopline.webp" width="1760" height="1154" alt="The same Jopline screen as a TUIStudio design" loading="lazy" />
+              <figcaption><b>The design</b> jopline.tui in TUIStudio</figcaption>
+            </figure>
+          </div>
+          <div class="pair real" data-for="plectrum" hidden>
+            <figure class="wide">
+              <img src="img/design-plectrum.webp" width="1760" height="1026" alt="Plectrum's home screen as a TUIStudio design, with slots where the album art goes" loading="lazy" />
+              <figcaption><b>The design</b> plectrum.tui: a music client for Plex, Jellyfin and Subsonic; the program draws the album art into the slots</figcaption>
+            </figure>
+          </div>
+          <div class="pair real" data-for="asciigram" hidden>
+            <figure>
+              <img src="img/real-asciigram.webp" width="1600" height="1006" alt="asciigram, a diagram editor for the terminal, with its tools, a flowchart and the style panel" loading="lazy" />
+              <figcaption><b>The program</b> asciigram, a diagram editor</figcaption>
+            </figure>
+            <figure>
+              <img src="img/design-asciigram.webp" width="1760" height="1026" alt="The asciigram screen as a TUIStudio design" loading="lazy" />
+              <figcaption><b>The design</b> asciigram.tui in TUIStudio</figcaption>
+            </figure>
+          </div>
+          <div class="pair real" data-for="drawscii" hidden>
+            <figure>
+              <img src="img/real-drawscii.webp" width="1600" height="1006" alt="Drawscii, a character-cell paint program, with its font, palette, tools and line styles" loading="lazy" />
+              <figcaption><b>The program</b> Drawscii, a character-cell paint program</figcaption>
+            </figure>
+            <figure>
+              <img src="img/design-drawscii.webp" width="1760" height="1026" alt="The Drawscii screen as a TUIStudio design, with slots for the palette and the picture" loading="lazy" />
+              <figcaption><b>The design</b> drawscii.tui in TUIStudio</figcaption>
+            </figure>
+          </div>
+          <p class="fine">
+            Every design on this page is in
+            <a href="https://github.com/katalystnord/tuistudio/tree/main/examples">examples/</a>: open
+            them in the editor and change them.
+          </p>
+        </div>
+      </section>
+
+      <section id="code" class="section">
         <div class="wrap split">
           <div>
             <p class="eyebrow">Eight frameworks</p>
@@ -254,6 +308,16 @@
     </footer>
 
     <script>
+      document.querySelectorAll('.tabs button').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.tabs button').forEach(function (t) {
+            t.setAttribute('aria-selected', String(t === tab));
+          });
+          document.querySelectorAll('.real').forEach(function (p) {
+            p.hidden = p.getAttribute('data-for') !== tab.getAttribute('data-show');
+          });
+        });
+      });
       document.getElementById('theme').addEventListener('click', function () {
         var root = document.documentElement;
         var dark =

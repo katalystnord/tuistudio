@@ -480,3 +480,52 @@ footer p {
     display: none;
   }
 }
+
+/* Real programs: one tab per program */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.tabs button {
+  font: 600 0.95rem var(--sans);
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+}
+
+.tabs button span {
+  font: 0.78rem var(--mono);
+  color: var(--faint);
+  margin-left: 0.3rem;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tabs button[aria-selected='true'] span {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.pair.real {
+  margin-top: 1.5rem;
+}
+
+.pair.real[hidden] {
+  display: none;
+}
+
+.pair figure.wide {
+  grid-column: 1 / -1;
+  max-width: 860px;
+}

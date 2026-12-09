@@ -49,6 +49,22 @@ purpose, document, commit, push):
 7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in
    a browser), then make the repo public.
 
+Found while making the website's example designs (2026-12-09), not fixed yet:
+
+- A Checkbox, Radio or Toggle with no width is 20 cells wide whatever its
+  label, so a longer label is cut ("Check for update"). Same in the Rust
+  rewrite; a fix changes the golden boxes, so it waits for a decision.
+- A Text drops leading spaces on each line (`"  Start / end"` draws as
+  `Start / end`).
+- `align: center` in a column Box does not centre a Text that has no width;
+  `width: fill` with `align: "center"` on the Text does.
+- A Tree with `height: fill` is drawn centred vertically in its box.
+- Opening a design does not set the canvas to its Screen's width and height;
+  the canvas stays 80x25. The CLI `check` and `render` also use 80x25 unless
+  given `--size`, even when the Screen says otherwise.
+- `tuistudio render file.tui | head` ends with an EPIPE stack trace instead
+  of exiting quietly.
+
 Packaging, done 2026-12-09: `make packages` builds the Linux binary, `.deb`
 and AppImage in Debian 12 with only Docker; the release workflow adds the
 AppImage beside the Linux binary, `.deb`, Windows `.exe` and installer and the

@@ -1,0 +1,1131 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Plectrum",
+    "theme": "tokyo-night"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Plectrum",
+    "props": {
+      "width": 110,
+      "height": 32,
+      "theme": "tokyo-night"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "n35",
+        "type": "Box",
+        "name": "top bar",
+        "props": {
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 0,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n33",
+            "type": "Text",
+            "name": "app",
+            "props": {
+              "content": " plectrum",
+              "width": "fill"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "black",
+              "backgroundColor": "cyan"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n34",
+            "type": "Text",
+            "name": "help",
+            "props": {
+              "content": "[,] settings   [?] help ",
+              "align": "right"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "black",
+              "backgroundColor": "cyan"
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n64",
+        "type": "Box",
+        "name": "home",
+        "props": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "column",
+          "gap": 1,
+          "padding": 1
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n36",
+            "type": "Text",
+            "name": "recent",
+            "props": {
+              "content": "Recently Added  ›  1/10"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "yellow",
+              "bold": true
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n61",
+            "type": "Box",
+            "name": "albums",
+            "props": {},
+            "layout": {
+              "type": "flexbox",
+              "direction": "row",
+              "gap": 2,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n40",
+                "type": "Box",
+                "name": "album 1",
+                "props": {
+                  "width": 14
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n37",
+                    "type": "Slot",
+                    "name": "art 1",
+                    "props": {
+                      "width": 14,
+                      "height": 6
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {},
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n38",
+                    "type": "Text",
+                    "name": "title 1",
+                    "props": {
+                      "content": "Blue Hours"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "cyan",
+                      "bold": true
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n39",
+                    "type": "Text",
+                    "name": "artist 1",
+                    "props": {
+                      "content": "Maja Lind"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n44",
+                "type": "Box",
+                "name": "album 2",
+                "props": {
+                  "width": 14
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n41",
+                    "type": "Slot",
+                    "name": "art 2",
+                    "props": {
+                      "width": 14,
+                      "height": 6
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {},
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n42",
+                    "type": "Text",
+                    "name": "title 2",
+                    "props": {
+                      "content": "Night Ferry"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "bold": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n43",
+                    "type": "Text",
+                    "name": "artist 2",
+                    "props": {
+                      "content": "The Coastline"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n48",
+                "type": "Box",
+                "name": "album 3",
+                "props": {
+                  "width": 14
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n45",
+                    "type": "Slot",
+                    "name": "art 3",
+                    "props": {
+                      "width": 14,
+                      "height": 6
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {},
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n46",
+                    "type": "Text",
+                    "name": "title 3",
+                    "props": {
+                      "content": "Paper Moons"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "bold": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n47",
+                    "type": "Text",
+                    "name": "artist 3",
+                    "props": {
+                      "content": "Erik Sand"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n52",
+                "type": "Box",
+                "name": "album 4",
+                "props": {
+                  "width": 14
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n49",
+                    "type": "Slot",
+                    "name": "art 4",
+                    "props": {
+                      "width": 14,
+                      "height": 6
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {},
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n50",
+                    "type": "Text",
+                    "name": "title 4",
+                    "props": {
+                      "content": "Low Tide"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "bold": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n51",
+                    "type": "Text",
+                    "name": "artist 4",
+                    "props": {
+                      "content": "Saltwater"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n56",
+                "type": "Box",
+                "name": "album 5",
+                "props": {
+                  "width": 14
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n53",
+                    "type": "Slot",
+                    "name": "art 5",
+                    "props": {
+                      "width": 14,
+                      "height": 6
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {},
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n54",
+                    "type": "Text",
+                    "name": "title 5",
+                    "props": {
+                      "content": "Northbound"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "bold": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n55",
+                    "type": "Text",
+                    "name": "artist 5",
+                    "props": {
+                      "content": "Ana Ruiz"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n60",
+                "type": "Box",
+                "name": "album 6",
+                "props": {
+                  "width": 14
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n57",
+                    "type": "Slot",
+                    "name": "art 6",
+                    "props": {
+                      "width": 14,
+                      "height": 6
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {},
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n58",
+                    "type": "Text",
+                    "name": "title 6",
+                    "props": {
+                      "content": "Field Notes"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "bold": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n59",
+                    "type": "Text",
+                    "name": "artist 6",
+                    "props": {
+                      "content": "Kestrel"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n62",
+            "type": "Text",
+            "name": "for you",
+            "props": {
+              "content": "Made for you  ›"
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "yellow",
+              "bold": true
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n63",
+            "type": "Table",
+            "name": "mix",
+            "props": {
+              "columns": [
+                "#",
+                "Track",
+                "Artist",
+                "Album",
+                "Time"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Harbour Lights",
+                  "Maja Lind",
+                  "Blue Hours",
+                  "3:41"
+                ],
+                [
+                  "2",
+                  "Glass Rain",
+                  "Kestrel",
+                  "Field Notes",
+                  "4:02"
+                ],
+                [
+                  "3",
+                  "Slow Train North",
+                  "Ana Ruiz",
+                  "Northbound",
+                  "5:17"
+                ],
+                [
+                  "4",
+                  "Paper Moons",
+                  "Erik Sand",
+                  "Paper Moons",
+                  "3:58"
+                ],
+                [
+                  "5",
+                  "Ebb",
+                  "Saltwater",
+                  "Low Tide",
+                  "6:20"
+                ]
+              ],
+              "width": 96,
+              "height": 7
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "white",
+              "border": false
+            },
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n65",
+        "type": "Menu",
+        "name": "views",
+        "props": {
+          "menuStyle": "plain",
+          "items": [
+            {
+              "label": "Home",
+              "icon": "*",
+              "hotkey": ""
+            },
+            {
+              "label": "Library",
+              "icon": "=",
+              "hotkey": ""
+            },
+            {
+              "label": "Search",
+              "icon": "/",
+              "hotkey": ""
+            }
+          ],
+          "selectedIndex": 0,
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "justify": "center",
+          "gap": 3
+        },
+        "style": {
+          "color": "brightBlack",
+          "selectedColor": "cyan",
+          "border": false
+        },
+        "events": {
+          "onSelect": "switchView"
+        },
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n82",
+        "type": "Box",
+        "name": "player",
+        "props": {
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 2,
+          "padding": 0
+        },
+        "style": {
+          "border": true,
+          "borderStyle": "single",
+          "borderColor": "brightBlack",
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n66",
+            "type": "Slot",
+            "name": "now art",
+            "props": {
+              "width": 6,
+              "height": 3
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {},
+            "events": {},
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n72",
+            "type": "Box",
+            "name": "now",
+            "props": {
+              "width": 40
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n67",
+                "type": "Text",
+                "name": "track",
+                "props": {
+                  "content": "Harbour Lights"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightWhite",
+                  "bold": true
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n68",
+                "type": "Text",
+                "name": "artist",
+                "props": {
+                  "content": "Maja Lind · Blue Hours"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "cyan"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n71",
+                "type": "Box",
+                "name": "time",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "row",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n69",
+                    "type": "Text",
+                    "name": "elapsed",
+                    "props": {
+                      "content": "1:05 "
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n70",
+                    "type": "ProgressBar",
+                    "name": "position",
+                    "props": {
+                      "value": 29,
+                      "max": 100,
+                      "width": "fill"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "green",
+                      "border": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n76",
+            "type": "Box",
+            "name": "transport",
+            "props": {},
+            "layout": {
+              "type": "flexbox",
+              "direction": "row",
+              "gap": 2,
+              "padding": 1
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n73",
+                "type": "Button",
+                "name": "prev",
+                "props": {
+                  "label": " ⏮ "
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": false
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n74",
+                "type": "Button",
+                "name": "pause",
+                "props": {
+                  "label": " ⏸ "
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "black",
+                  "backgroundColor": "cyan",
+                  "border": false,
+                  "bold": true
+                },
+                "events": {
+                  "onClick": "togglePause"
+                },
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n75",
+                "type": "Button",
+                "name": "next",
+                "props": {
+                  "label": " ⏭ "
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": false
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n81",
+            "type": "Box",
+            "name": "modes",
+            "props": {
+              "width": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 0,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n77",
+                "type": "Text",
+                "name": "toggles",
+                "props": {
+                  "content": "[r]epeat [s]huffle [R]adio [D]j"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "brightBlack"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n80",
+                "type": "Box",
+                "name": "volume",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "row",
+                  "gap": 0,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n78",
+                    "type": "Text",
+                    "name": "vol",
+                    "props": {
+                      "content": "vol "
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "brightBlack"
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n79",
+                    "type": "ProgressBar",
+                    "name": "volume bar",
+                    "props": {
+                      "value": 70,
+                      "max": 100,
+                      "width": "fill"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "white",
+                      "border": false
+                    },
+                    "events": {},
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

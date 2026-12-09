@@ -16,6 +16,7 @@ npm run preview   # Preview production build locally
 npm test          # Vitest: tests/ (the layout engine's rules and golden boxes)
 npm run test:gen  # the generators' pty proof (needs cargo, Go); npm test skips *.pty.test.ts
 node scripts/screenshot-designs.mjs <dir> <design.tui>...   # PNGs, needs npm run dev
+node scripts/check-canvas.mjs [<dir>]   # the real canvas paints render()'s cells; click, hover, drag; needs npm run dev
 ```
 
 Tests live in `tests/`, outside `src/`, so the app's `tsc -b` does not compile
@@ -34,7 +35,8 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
 
 1. User actions mutate `componentStore` (the source of truth).
 2. `LayoutEngine` (`src/utils/layout/engine.ts`) computes positions/sizes from the component tree + canvas dimensions.
-3. `Canvas.tsx` renders the computed layout using the ANSI rendering system.
+3. `Canvas.tsx` paints the core renderer's cells (`render()` in `src/core/`) on
+   an HTML canvas, with transparent hit boxes on top for the interaction.
 4. `PropertyPanel.tsx` reads/writes the selected component's props via `componentStore`.
 
 ### Layout Engine (`src/utils/layout/`)
@@ -147,7 +149,25 @@ module). Refresh them from tuistudio-rs when the Rust kit changes.
 └─────────────┴──────────────────────┴────────────────┘
 ```
 
-- `Canvas.tsx` (`src/components/editor/`): Large file (~44KB). Handles rendering, selection, and drag-and-drop.
+- `Canvas.tsx` (`src/components/editor/`): renders the design with the core's
+  `render()` (the theme from themeStore, the canvas size and responsive flag)
+  and paints the Buffer through `canvas/CellCanvas.tsx` and
+  `canvas/paintCells.ts`: one cell per grid square, in device pixels with cell
+  edges rounded once so neighbours meet at any zoom; box drawing and block
+  characters as shapes (`canvas/boxdraw.ts`, a port of the Rust editor's); a
+  wide character centred over its cells in the first cell's colours (a
+  terminal never writes the cells it covers). The DOM keeps only transparent
+  hit boxes per component, placed from the renderer's regions: selection,
+  hover, drag (moves by the pointer's movement in cells), resize handles, drop
+  line, and the red layout warning outline. Never draw a component in the DOM:
+  a change in how something looks goes in the core.
+- `tests/canvas/`: `check.ts` rasterises recorded 2D calls and compares every
+  cell with the Buffer, font-independently (backgrounds, text and its colour,
+  bold, italic, underline, crossed-out, wide characters, box drawing arms from
+  the Unicode names in `box-names.json`, joints between cells, blocks);
+  `paint.test.ts` runs it on paintCells for every sample design, three themes
+  and three cell sizes, and on a buffer with every box character and modifier.
+  `scripts/check-canvas.mjs` runs the same check on the editor's real canvas.
 - `CommandPalette.tsx`: Cmd/Ctrl+P to open; supports component quick-add and commands.
 - `App.tsx`: Wires global keyboard shortcuts (component hotkeys, delete, undo/redo, command palette).
 

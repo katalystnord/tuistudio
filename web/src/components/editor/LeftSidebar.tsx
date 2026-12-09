@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Package, Layers, AlertTriangle } from 'lucide-react';
 import { ComponentPalette } from '../palette/ComponentPalette';
 import { ComponentTree } from './ComponentTree';
-import { useComponentStore, useSelectionStore } from '../../stores';
+import { useCanvasStore, useComponentStore, useSelectionStore } from '../../stores';
 import { layoutEngine } from '../../utils/layout';
 
 type Tab = 'components' | 'layers';
@@ -14,6 +14,11 @@ export function LeftSidebar() {
   const componentStore = useComponentStore();
   const selectionStore = useSelectionStore();
 
+  const { width, height, sizeMode } = useCanvasStore();
+
+  // The canvas lays out the same design too, but it renders after this
+  // sidebar: lay it out here, so the warnings are this design's, not the last.
+  layoutEngine.calculateLayout(componentStore.root, width, height, sizeMode === 'responsive');
   const nodesWithWarnings = layoutEngine.getNodesWithWarnings();
 
   return (

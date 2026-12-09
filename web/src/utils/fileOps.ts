@@ -1,9 +1,24 @@
-// Save and open .tui files
+// Save and open .tui files, and follow the open file on disk.
+//
+// The editor remembers the file it opened or last saved: on desktop its path
+// (desktop.go), in Chrome and Edge a File System Access handle. Ctrl/Cmd+S
+// writes back to it, and when someone else changes it (a coding agent, a text
+// editor, git) the canvas loads the new version. If the editor has unsaved
+// changes of its own, it asks first.
 
 import { useComponentStore } from '../stores/componentStore';
 import { useThemeStore } from '../stores/themeStore';
 import { useSelectionStore } from '../stores/selectionStore';
-import { isDesktop, saveTextAs, openText, showMessage, TUI_FILE } from './desktop';
+import {
+  askReload,
+  isDesktop,
+  onDesignChanged,
+  openDesign,
+  saveDesign,
+  saveDesignAs,
+  showMessage,
+  startupDesign,
+} from './desktop';
 import { designForSave, serializeDesign } from '../model';
 
 /**
@@ -13,6 +28,32 @@ import { designForSave, serializeDesign } from '../model';
  */
 let opened: Record<string, unknown> | null = null;
 
+/** A File System Access handle, as far as this file uses it. */
+interface FileHandle {
+  name: string;
+  getFile(): Promise<File>;
+  createWritable(): Promise<{ write(data: string): Promise<void>; close(): Promise<void> }>;
+}
+
+/** The open file: a desktop path or a browser handle. */
+let current: { path?: string; handle?: FileHandle } = {};
+
+/** The tree as last loaded or saved, to tell whether there are unsaved changes. */
+let savedTree: string | null = null;
+
+const treeText = () => JSON.stringify(useComponentStore.getState().root);
+
+/** Whether the design has changes that are not in the open file. */
+export function hasUnsavedChanges(): boolean {
+  return savedTree !== null && treeText() !== savedTree;
+}
+
+/** The open file's name, if there is one. */
+export function currentFileName(): string | null {
+  if (current.path) return current.path.split(/[\\/]/).pop() ?? current.path;
+  return current.handle?.name ?? null;
+}
+
 /** Build the JSON payload + suggested filename from current store state. */
 export function buildTuiData(): { json: string; suggestedName: string } | null {
   const root = useComponentStore.getState().root;
@@ -21,19 +62,55 @@ export function buildTuiData(): { json: string; suggestedName: string } | null {
   const data = designForSave(opened, root, theme);
   return {
     json: serializeDesign(data),
-    suggestedName: `${root.name.toLowerCase().replace(/\s+/g, '-')}.tui`,
+    suggestedName: currentFileName() ?? `${root.name.toLowerCase().replace(/\s+/g, '-')}.tui`,
   };
 }
 
+/** Remembers that `json` is what the open file now holds. */
+function saved(json: string): void {
+  opened = JSON.parse(json);
+  savedTree = treeText();
+  lastSeen = json;
+}
+
 /**
- * Save a JSON payload to disk.
+ * Save to the open file, without a dialog. Returns false when no file is
+ * open (the caller then asks where to save).
+ */
+export async function saveToCurrentFile(): Promise<boolean> {
+  const data = buildTuiData();
+  if (!data) return false;
+  try {
+    if (isDesktop() && current.path) {
+      await saveDesign(data.json);
+    } else if (current.handle) {
+      const w = await current.handle.createWritable();
+      await w.write(data.json);
+      await w.close();
+    } else {
+      return false;
+    }
+  } catch (err) {
+    await showMessage(`Failed to save file: ${err}`);
+    return true;
+  }
+  saved(data.json);
+  return true;
+}
+
+/**
+ * Save a JSON payload to disk, asking where.
  * Must be called directly from a button click so showSaveFilePicker can get
  * the browser's user-activation token. Falls back to a plain download.
  */
 export async function saveTuiData(json: string, filename: string): Promise<void> {
   if (isDesktop()) {
     try {
-      await saveTextAs(filename, json, [TUI_FILE]);
+      const path = await saveDesignAs(filename, json);
+      if (path) {
+        current = { path };
+        saved(json);
+      }
     } catch (err) {
       await showMessage(`Failed to save file: ${err}`);
     }
@@ -49,6 +126,9 @@ export async function saveTuiData(json: string, filename: string): Promise<void>
       const writable = await fileHandle.createWritable();
       await writable.write(json);
       await writable.close();
+      current = { handle: fileHandle };
+      saved(json);
+      await followHandle();
       return;
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
@@ -67,8 +147,8 @@ export async function saveTuiData(json: string, filename: string): Promise<void>
   URL.revokeObjectURL(url);
 }
 
-/** Load the text of a .tui file into the editor. */
-export function loadTuiText(text: string): void {
+/** Load the text of a .tui file into the editor. Returns whether it loaded. */
+export function loadTuiText(text: string): boolean {
   try {
     const data = JSON.parse(text);
     if (data.version === '1' && data.tree) {
@@ -76,21 +156,22 @@ export function loadTuiText(text: string): void {
       useComponentStore.getState().setRoot(data.tree);
       if (data.meta?.theme) useThemeStore.getState().setTheme(data.meta.theme);
       useSelectionStore.getState().clearSelection();
-    } else {
-      void showMessage('Invalid .tui file');
+      savedTree = treeText();
+      lastSeen = text;
+      return true;
     }
+    void showMessage('Invalid .tui file');
   } catch {
     void showMessage('Invalid .tui file');
   }
+  return false;
 }
 
 export async function openTuiFile(): Promise<void> {
-  const load = loadTuiText;
-
   if (isDesktop()) {
     try {
-      const text = await openText([TUI_FILE]);
-      if (text !== null) load(text);
+      const file = await openDesign();
+      if (file && loadTuiText(file.content)) current = { path: file.path };
     } catch (err) {
       await showMessage(`Failed to open file: ${err}`);
     }
@@ -100,7 +181,10 @@ export async function openTuiFile(): Promise<void> {
         types: [{ description: 'TUI Studio File', accept: { 'application/json': ['.tui'] } }],
         multiple: false,
       });
-      load(await (await fileHandle.getFile()).text());
+      if (loadTuiText(await (await fileHandle.getFile()).text())) {
+        current = { handle: fileHandle };
+        await followHandle();
+      }
     } catch (err) {
       if ((err as Error).name !== 'AbortError') void showMessage('Failed to open file');
     }
@@ -110,8 +194,81 @@ export async function openTuiFile(): Promise<void> {
     input.accept = '.tui,application/json';
     input.onchange = async () => {
       const file = input.files?.[0];
-      if (file) load(await file.text());
+      if (file && loadTuiText(await file.text())) current = {};
     };
     input.click();
+  }
+}
+
+// ---------------------------------------------------------------- following
+
+/** The open file's text as last read or written by the editor. */
+let lastSeen: string | null = null;
+let asking = false;
+
+/**
+ * The open file changed on disk to `text`: load it, or, if the editor has
+ * unsaved changes, ask first. Exported for tests.
+ */
+export async function fileChanged(text: string, name: string): Promise<void> {
+  if (text === lastSeen || asking) return;
+  lastSeen = text;
+  if (hasUnsavedChanges()) {
+    asking = true;
+    try {
+      const load = isDesktop()
+        ? await askReload(name)
+        : window.confirm(`${name} changed on disk. Load it and lose your unsaved changes?`);
+      if (!load) return;
+    } finally {
+      asking = false;
+    }
+  }
+  const selected = [...useSelectionStore.getState().selectedIds];
+  if (loadTuiText(text)) {
+    // Keep the selection where the same components are still there.
+    const keep = selected.filter((id) => useComponentStore.getState().getComponent(id));
+    if (keep.length > 0) useSelectionStore.getState().selectMultiple(keep);
+  }
+}
+
+let polling: ReturnType<typeof setInterval> | null = null;
+
+/** In the browser, check the open file handle for changes once a second. */
+async function followHandle(): Promise<void> {
+  if (polling) clearInterval(polling);
+  const handle = current.handle;
+  if (!handle) return;
+  let stamp = (await handle.getFile()).lastModified;
+  polling = setInterval(async () => {
+    if (current.handle !== handle) return;
+    try {
+      const file = await handle.getFile();
+      if (file.lastModified === stamp) return;
+      stamp = file.lastModified;
+      await fileChanged(await file.text(), handle.name);
+    } catch {
+      // Gone for a moment while another program replaces it.
+    }
+  }, 1000);
+}
+
+let started = false;
+
+/**
+ * Desktop start-up: open the .tui file named on the command line, and follow
+ * changes to the open design. Call once.
+ */
+export async function startFileFollowing(): Promise<void> {
+  if (started || !isDesktop()) return;
+  started = true;
+  onDesignChanged((file) => {
+    if (file.path === current.path) void fileChanged(file.content, currentFileName() ?? file.path);
+  });
+  try {
+    const file = await startupDesign();
+    if (file && loadTuiText(file.content)) current = { path: file.path };
+  } catch (err) {
+    await showMessage(`Failed to open ${err}`);
   }
 }

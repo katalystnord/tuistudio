@@ -8,7 +8,7 @@ import { Canvas } from './components/editor/Canvas';
 import { PropertyPanel } from './components/properties/PropertyPanel';
 import { CommandPalette } from './components/editor/CommandPalette';
 import { useComponentStore, useSelectionStore } from './stores';
-import { openTuiFile } from './utils/fileOps';
+import { openTuiFile, saveToCurrentFile, startFileFollowing } from './utils/fileOps';
 import { COMPONENT_LIBRARY } from './constants/components';
 import type { ComponentType } from './types';
 
@@ -51,6 +51,12 @@ function App() {
   // Enable dark mode
   useEffect(() => {
     document.documentElement.classList.add('dark');
+  }, []);
+
+  // Desktop: open a .tui file named on the command line, and follow the open
+  // file when another program changes it.
+  useEffect(() => {
+    void startFileFollowing();
   }, []);
 
   // Initialize default Screen root on first load
@@ -207,10 +213,18 @@ function App() {
         return;
       }
 
-      // Save (Ctrl/Cmd+S) — open the save dialog (dialog's button preserves user gesture for showSaveFilePicker)
-      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+      // Save (Ctrl/Cmd+S): straight to the open file if there is one; otherwise
+      // the save dialog (its button keeps the user gesture showSaveFilePicker needs).
+      // Ctrl/Cmd+Shift+S always asks where.
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        window.dispatchEvent(new Event('open-save-dialog'));
+        if (e.shiftKey) {
+          window.dispatchEvent(new Event('open-save-dialog'));
+          return;
+        }
+        void saveToCurrentFile().then((done) => {
+          if (!done) window.dispatchEvent(new Event('open-save-dialog'));
+        });
         return;
       }
 

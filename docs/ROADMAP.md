@@ -38,7 +38,8 @@ purpose, document, commit, push):
 6. **Smaller things:** done 2026-12-09: the strict schema (byte-identical to
    the Rust one) and lint with typo hints (the same messages as the Rust
    `check` on every sample), and saving that keeps unknown keys (it dropped
-   unknown top-level and `meta` keys before). Still to do: reloading when the file changes on disk; ANSI 16 and
+   unknown top-level and `meta` keys before). Reloading when the file changes on disk, done 2026-12-09 (desktop and
+   Chrome/Edge). Still to do: ANSI 16 and
    256-colour export; drawings the canvas lacks (Toggle, Modal title in the
    border, a progress bar that fits narrow boxes).
 7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in

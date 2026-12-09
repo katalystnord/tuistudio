@@ -156,6 +156,16 @@ functions and an `isDesktop()` check. The callers branch on it:
 In a browser `isDesktop()` is false and every path keeps its original web
 behaviour, including the File System Access API in Chrome and Edge.
 
+The open design (`design.go`): `OpenDesign`, `SaveDesign`, `SaveDesignAs` and
+`StartupDesign` (a `.tui` named on the command line) remember the file, and a
+watcher polls it every 500 ms; a change that is not the app's own write goes to
+the page as the `design:changed` event. `fileOps.ts` then loads it (keeping the
+selection), or asks first through `AskReload` when the editor has unsaved
+changes. Ctrl/Cmd+S writes straight to the open file, Ctrl/Cmd+Shift+S asks
+where. In Chrome and Edge the same works through the File System Access handle,
+polled once a second. This is how a coding agent edits the `.tui` while the
+canvas follows.
+
 Conventions in `desktop.go`: a cancelled dialog returns an empty path, not an
 error. `WriteIntoFolder` accepts only a bare filename and an existing absolute
 folder, so the page cannot write elsewhere. Keep it that way.
@@ -164,7 +174,7 @@ Project files use a `.tui` JSON format (version, theme, component tree).
 
 ### Testing
 
-- `go test` covers `WriteIntoFolder`.
+- `go test` covers `WriteIntoFolder` and the design watcher (`design_test.go`).
 - The bindings can be driven from a normal browser: `wails dev` serves the page with
   live Go bindings at `http://localhost:34115`. Playwright is in `web/node_modules`
   and system Chrome works with `channel: 'chrome'`. That is how folder export and

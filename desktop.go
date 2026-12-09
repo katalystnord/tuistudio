@@ -18,10 +18,13 @@ import (
 // Cancelling a dialog is not an error: methods return an empty path instead.
 type Desktop struct {
 	ctx context.Context
+	// The open design file (design.go).
+	design designFile
 }
 
 func (d *Desktop) startup(ctx context.Context) {
 	d.ctx = ctx
+	d.design.emit = func(name string, data ...interface{}) { runtime.EventsEmit(ctx, name, data...) }
 }
 
 // FileType describes one entry in a dialog's file-type list.

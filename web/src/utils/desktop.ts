@@ -18,11 +18,24 @@ interface DesktopBinding {
   ChooseFolder(title: string): Promise<string>;
   WriteIntoFolder(folder: string, name: string, content: string): Promise<void>;
   ShowMessage(title: string, message: string): Promise<void>;
+  OpenDesign(): Promise<OpenedFile>;
+  StartupDesign(): Promise<OpenedFile>;
+  SaveDesign(content: string): Promise<string>;
+  SaveDesignAs(suggestedName: string, content: string): Promise<string>;
+  CloseDesign(): Promise<void>;
+  AskReload(path: string): Promise<boolean>;
+}
+
+/** A file and its text; an empty path means none (a cancelled dialog). */
+export interface OpenedFile {
+  path: string;
+  content: string;
 }
 
 interface WailsRuntime {
   BrowserOpenURL(url: string): void;
   ClipboardSetText(text: string): Promise<boolean>;
+  EventsOn(name: string, callback: (...data: unknown[]) => void): () => void;
 }
 
 type DesktopWindow = Window & {
@@ -89,4 +102,41 @@ export function openExternal(url: string): void {
   const rt = (window as DesktopWindow).runtime;
   if (isDesktop() && rt) rt.BrowserOpenURL(url);
   else window.open(url, '_blank', 'noopener');
+}
+
+// The open design file (desktop.go's design.go): Save writes back to it, and
+// a change on disk by someone else arrives as the "design:changed" event.
+
+/** Open dialog for a .tui file, which becomes the open design. Null if cancelled. */
+export async function openDesign(): Promise<OpenedFile | null> {
+  const f = await desktop().OpenDesign();
+  return f.path ? f : null;
+}
+
+/** The .tui file named on the command line, opened; null if none. */
+export async function startupDesign(): Promise<OpenedFile | null> {
+  const f = await desktop().StartupDesign();
+  return f.path ? f : null;
+}
+
+/** Write the open design. Returns its path. */
+export function saveDesign(content: string): Promise<string> {
+  return desktop().SaveDesign(content);
+}
+
+/** Save dialog, then write; the file becomes the open design. Null if cancelled. */
+export async function saveDesignAs(suggestedName: string, content: string): Promise<string | null> {
+  return (await desktop().SaveDesignAs(suggestedName, content)) || null;
+}
+
+/** Asks whether to load the changed file and drop unsaved changes. */
+export function askReload(path: string): Promise<boolean> {
+  return desktop().AskReload(path);
+}
+
+/** Calls `onChange` whenever the open design changes on disk. Returns an unsubscribe function. */
+export function onDesignChanged(onChange: (file: OpenedFile) => void): () => void {
+  const rt = (window as DesktopWindow).runtime;
+  if (!isDesktop() || !rt) return () => {};
+  return rt.EventsOn('design:changed', (data) => onChange(data as OpenedFile));
 }

@@ -82,6 +82,9 @@ DOM or zustand imports here.
   (`fileOps.ts` remembers the opened file); `tests/model/file.test.ts` proves a
   load then save is lossless.
 - The schema and lint messages were checked equal to the Rust rewrite's.
+- Following the open file (`utils/fileOps.ts`): a change on disk loads into the
+  editor, asking first if there are unsaved changes; `tests/model/follow.test.ts`
+  (jsdom) covers it.
 
 ### Rendering System (`src/utils/rendering/`)
 

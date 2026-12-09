@@ -14,13 +14,20 @@ import {
   COMPONENTS,
   EVENTS,
   LAYOUT_FIELDS,
+  META_KEYS,
+  NODE_KEYS,
   STYLE_FIELDS,
   THEME_LIST,
+  TOP_KEYS,
   type Field,
   type Kind,
 } from './catalog';
 
 type Json = Record<string, unknown>;
+
+/** `schemas` in the order of `keys`; the Record type makes them one set. */
+const inOrder = <K extends string>(keys: readonly K[], schemas: Record<K, Json>): Json =>
+  Object.fromEntries(keys.map((k) => [k, schemas[k]]));
 
 /** Identifies the schema; not a URL to fetch. */
 export const SCHEMA_ID = 'urn:tuistudio:tui:v1';
@@ -165,19 +172,19 @@ export function schema(): Json {
     description:
       'A terminal UI design: one tree of components with their props, layout, style and event handler names. Written by TUIStudio and by coding agents; read by the tuistudio command and the code adapters.',
     type: 'object',
-    properties: {
+    properties: inOrder(TOP_KEYS, {
       version: { const: '1' },
       meta: {
         type: 'object',
-        properties: {
+        properties: inOrder(META_KEYS, {
           name: { type: 'string', description: "The design's name" },
           theme: { enum: [...THEME_LIST], description: 'Theme for ANSI colour names' },
           savedAt: { type: 'string', description: 'ISO 8601 time of the last save' },
-        },
+        }),
         additionalProperties: false,
       },
       tree: { ...ref('node'), description: 'The root component, usually a Screen' },
-    },
+    }),
     required: ['version', 'meta', 'tree'],
     additionalProperties: false,
     $defs: defs,
@@ -194,7 +201,7 @@ function nodeDef(): Json {
   });
   return {
     type: 'object',
-    properties: {
+    properties: inOrder(NODE_KEYS, {
       id: { type: 'string', minLength: 1, description: 'Unique in the design; never shown' },
       type: { enum: COMPONENTS.map((c) => c.type) },
       name: {
@@ -209,7 +216,7 @@ function nodeDef(): Json {
       locked: { type: 'boolean', description: 'Editor only: cannot be selected on the canvas' },
       hidden: { type: 'boolean', description: 'Not drawn' },
       collapsed: { type: 'boolean', description: 'Editor only: folded in the layers tree' },
-    },
+    }),
     required: ['id', 'type', 'name', 'props', 'layout', 'style', 'events', 'children'],
     additionalProperties: false,
     allOf: perType,

@@ -224,6 +224,20 @@ export const THEMES: Record<ThemeName, AnsiColors> = {
 };
 
 /** The names of the built-in themes. */
+/** Each theme's name as the editor shows it. */
+export const THEME_LABELS: Record<ThemeName, string> = {
+  default: 'Default',
+  'solarized-dark': 'Solarized Dark',
+  'solarized-light': 'Solarized Light',
+  dracula: 'Dracula',
+  nord: 'Nord',
+  monokai: 'Monokai',
+  gruvbox: 'Gruvbox',
+  'tokyo-night': 'Tokyo Night',
+  nightfox: 'Nightfox',
+  sonokai: 'Sonokai',
+};
+
 export function themeNames(): ThemeName[] {
   return Object.keys(THEMES) as ThemeName[];
 }

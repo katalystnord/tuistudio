@@ -1,7 +1,7 @@
 // Theme state management
 
 import { create } from 'zustand';
-import { THEMES, type AnsiColors, type ThemeName } from '../core/theme';
+import { THEMES, THEME_LABELS, themeNames, type AnsiColors, type ThemeName } from '../core/theme';
 
 type ColorMode = 'ansi16' | 'ansi256' | 'trueColor';
 
@@ -25,18 +25,10 @@ interface ThemeState {
 // Terminal color themes: the table lives in core/theme.ts, free of React.
 export { THEMES };
 
-export const THEME_NAMES: { value: ThemeName; label: string }[] = [
-  { value: 'default', label: 'Default' },
-  { value: 'solarized-dark', label: 'Solarized Dark' },
-  { value: 'solarized-light', label: 'Solarized Light' },
-  { value: 'dracula', label: 'Dracula' },
-  { value: 'nord', label: 'Nord' },
-  { value: 'monokai', label: 'Monokai' },
-  { value: 'gruvbox', label: 'Gruvbox' },
-  { value: 'tokyo-night', label: 'Tokyo Night' },
-  { value: 'nightfox', label: 'Nightfox' },
-  { value: 'sonokai', label: 'Sonokai' },
-];
+export const THEME_NAMES: { value: ThemeName; label: string }[] = themeNames().map((value) => ({
+  value,
+  label: THEME_LABELS[value],
+}));
 
 const savedDarkMode =
   typeof window !== 'undefined' ? localStorage.getItem('settings-dark-mode') !== 'false' : true;

@@ -9,7 +9,7 @@
 // `lint` both read this one table.
 
 import { COMPONENT_LIBRARY, canHaveChildren } from '../constants/components';
-import { THEMES, THEME_NAMES } from '../stores/themeStore';
+import { ANSI_NAMES as CORE_ANSI_NAMES, themeNames } from '../core/theme';
 import type { ComponentType } from '../types';
 
 type Json = Record<string, unknown>;
@@ -83,11 +83,28 @@ export interface Component {
   defaults: Defaults;
 }
 
+/** The keys of a `.tui` file, of its `meta` and of a component, in the order they are written. */
+export const TOP_KEYS = ['version', 'meta', 'tree'] as const;
+export const META_KEYS = ['name', 'theme', 'savedAt'] as const;
+export const NODE_KEYS = [
+  'id',
+  'type',
+  'name',
+  'props',
+  'layout',
+  'style',
+  'events',
+  'children',
+  'locked',
+  'hidden',
+  'collapsed',
+] as const;
+
 /** The 16 ANSI colour names a design may use instead of hex. */
-export const ANSI_NAMES: readonly string[] = Object.keys(THEMES.default);
+export const ANSI_NAMES: readonly string[] = CORE_ANSI_NAMES;
 
 /** The built-in theme names. */
-export const THEME_LIST: readonly string[] = THEME_NAMES.map((t) => t.value);
+export const THEME_LIST: readonly string[] = themeNames();
 
 /** Props every component may have. */
 export const COMMON_PROPS: readonly Field[] = [

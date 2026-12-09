@@ -19,11 +19,16 @@ import {
   COMPONENTS,
   ITEM_KEYS,
   LAYOUT_FIELDS,
+  META_KEYS,
+  NODE_KEYS,
   STYLE_FIELDS,
   THEME_LIST,
+  TOP_KEYS,
   component,
 } from './catalog';
 import type { Field, Kind } from './catalog';
+
+const isOneOf = (keys: readonly string[], k: string) => keys.includes(k);
 
 export type Severity = 'error' | 'warning';
 
@@ -62,22 +67,6 @@ export function summary(problems: readonly { severity: Severity }[]): string {
   return `${errors} error${plural(errors)}, ${warnings} warning${plural(warnings)}`;
 }
 
-const TOP_KEYS = ['version', 'meta', 'tree'];
-const META_KEYS = ['name', 'theme', 'savedAt'];
-const NODE_KEYS = [
-  'id',
-  'type',
-  'name',
-  'props',
-  'layout',
-  'style',
-  'events',
-  'children',
-  'locked',
-  'hidden',
-  'collapsed',
-];
-
 /** Check a whole design (parsed JSON). Problems come in tree order, file-level ones first. */
 export function lint(design: unknown): Problem[] {
   const out: Problem[] = [];
@@ -96,7 +85,7 @@ export function lint(design: unknown): Problem[] {
     );
   }
   for (const key of Object.keys(design)) {
-    if (!TOP_KEYS.includes(key))
+    if (!isOneOf(TOP_KEYS, key))
       fileProblem('warning', key, `unknown key${suggest(key, TOP_KEYS)}`);
   }
   if (design.meta !== undefined && !isObject(design.meta)) {
@@ -104,7 +93,7 @@ export function lint(design: unknown): Problem[] {
   }
   const meta = isObject(design.meta) ? design.meta : {};
   for (const key of Object.keys(meta)) {
-    if (!META_KEYS.includes(key)) {
+    if (!isOneOf(META_KEYS, key)) {
       fileProblem('warning', `meta.${key}`, `unknown key${suggest(key, META_KEYS)}`);
     }
   }
@@ -200,7 +189,7 @@ export function lint(design: unknown): Problem[] {
       push('error', 'children', `expected a list, found ${shape(node.children)}`);
     }
     for (const key of Object.keys(node)) {
-      if (!NODE_KEYS.includes(key)) push('warning', key, `unknown key${suggest(key, NODE_KEYS)}`);
+      if (!isOneOf(NODE_KEYS, key)) push('warning', key, `unknown key${suggest(key, NODE_KEYS)}`);
     }
     for (const key of ['locked', 'hidden', 'collapsed']) {
       if (node[key] !== undefined && typeof node[key] !== 'boolean') {

@@ -42,6 +42,7 @@ describe('schema', () => {
     expect(errors(edgeDesign()).sort()).toEqual([
       "/tree/children/0/style/backgroundGradient: must have required property 'type'",
       '/tree/children/0/style/borderStyle: must be equal to one of the allowed values',
+      '/tree/children/6/events/onFocus: must match pattern "^[A-Za-z_][A-Za-z0-9_]*$"',
       "/tree/children/8/style/backgroundGradient: must have required property 'type'",
     ]);
   });

@@ -26,7 +26,15 @@ const designDir = path.join(import.meta.dirname, '..', 'tests', 'layout', 'desig
 const designs = readdirSync(designDir)
   .filter((f) => f.endsWith('.tui'))
   .map((f) => [f, JSON.parse(readFileSync(path.join(designDir, f), 'utf8'))]);
-const THEMES = ['dracula', 'solarized-light', 'nord', 'gruvbox', 'default', 'monokai', 'tokyo-night'];
+const THEMES = [
+  'dracula',
+  'solarized-light',
+  'nord',
+  'gruvbox',
+  'default',
+  'monokai',
+  'tokyo-night',
+];
 
 let failures = 0;
 const fail = (msg) => {
@@ -86,7 +94,13 @@ function recordCanvas() {
     clip = saved.pop();
   });
   wrap('stroke', function () {
-    log.push({ op: 'stroke', paths: paths.map((p) => p.slice()), width: this.lineWidth, stroke: this.strokeStyle, clip });
+    log.push({
+      op: 'stroke',
+      paths: paths.map((p) => p.slice()),
+      width: this.lineWidth,
+      stroke: this.strokeStyle,
+      clip,
+    });
   });
 }
 
@@ -142,7 +156,10 @@ for (const [zoom, dpr] of [
   [1, 1],
   [1.5, 2],
 ]) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: dpr });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: dpr,
+  });
   await page.addInitScript(recordCanvas);
   await page.goto(url, { waitUntil: 'networkidle' });
   for (const [i, [file, design]] of designs.entries()) {
@@ -153,14 +170,16 @@ for (const [zoom, dpr] of [
     if (r.calls === 0) fail(`${what}: nothing recorded`);
     else if (r.problems.length) fail(`${what}\n  ${r.problems.join('\n  ')}`);
     else pass(what);
-    if (shots && dpr === 1) await page.screenshot({ path: path.join(shots, file.replace('.tui', '.png')) });
+    if (shots && dpr === 1)
+      await page.screenshot({ path: path.join(shots, file.replace('.tui', '.png')) });
   }
 
   // Repaint time: a design of about 200 components, measured in the page.
   if (dpr === 1 || process.env.PERF_ALL) {
     const t = await page.evaluate(async () => {
       const core = await import('/src/core/index.ts');
-      const { paintCells, CELL_FONT_FAMILY } = await import('/src/components/editor/canvas/paintCells.ts');
+      const { paintCells, CELL_FONT_FAMILY } =
+        await import('/src/components/editor/canvas/paintCells.ts');
       const kinds = ['Text', 'Button', 'Checkbox', 'ProgressBar', 'Box'];
       const children = [];
       for (let i = 0; i < 200; i++) {
@@ -169,14 +188,29 @@ for (const [zoom, dpr] of [
           id: `c${i}`,
           type,
           name: `c${i}`,
-          props: type === 'Text' ? { content: `item ${i}`, width: 9, height: 1 } : { label: `b${i}`, value: i % 100, width: 9, height: 3 },
+          props:
+            type === 'Text'
+              ? { content: `item ${i}`, width: 9, height: 1 }
+              : { label: `b${i}`, value: i % 100, width: 9, height: 3 },
           layout: { type: 'absolute', x: (i % 20) * 10, y: Math.floor(i / 20) * 4 },
-          style: type === 'Box' ? { border: true, borderStyle: 'rounded', backgroundColor: 'blue' } : { color: 'cyan', bold: i % 2 === 0 },
+          style:
+            type === 'Box'
+              ? { border: true, borderStyle: 'rounded', backgroundColor: 'blue' }
+              : { color: 'cyan', bold: i % 2 === 0 },
           events: {},
           children: [],
         });
       }
-      const tree = { id: 'root', type: 'Screen', name: 'perf', props: {}, layout: { type: 'absolute' }, style: {}, events: {}, children };
+      const tree = {
+        id: 'root',
+        type: 'Screen',
+        name: 'perf',
+        props: {},
+        layout: { type: 'absolute' },
+        style: {},
+        events: {},
+        children,
+      };
       const opts = { width: 200, height: 40, responsive: true };
       const theme = core.Theme.named('dracula');
       const canvas = document.createElement('canvas');
@@ -191,7 +225,11 @@ for (const [zoom, dpr] of [
         const t0 = performance.now();
         buffer = core.render({ meta: { theme: 'dracula' }, tree }, opts).buffer;
         const t1 = performance.now();
-        paintCells(ctx, buffer, theme, { cellWidth: 8, cellHeight: 16, fontFamily: CELL_FONT_FAMILY });
+        paintCells(ctx, buffer, theme, {
+          cellWidth: 8,
+          cellHeight: 16,
+          fontFamily: CELL_FONT_FAMILY,
+        });
         ctx.getImageData(0, 0, 1, 1); // wait for the drawing to finish
         const t2 = performance.now();
         if (i >= 5) {
@@ -228,7 +266,10 @@ for (const [zoom, dpr] of [
       const stores = await import('/src/stores/index.ts');
       const cv = stores.useCanvasStore.getState();
       const root = stores.useComponentStore.getState().root;
-      const { regions } = core.render({ tree: root }, { width: cv.width, height: cv.height, responsive: false });
+      const { regions } = core.render(
+        { tree: root },
+        { width: cv.width, height: cv.height, responsive: false }
+      );
       return regions.find((r) => r.id === id);
     }, id);
   const selected = () =>
@@ -243,10 +284,17 @@ for (const [zoom, dpr] of [
   await page.mouse.click(...(await cellAt(tr.x + 1, tr.y)));
   await page.waitForTimeout(150);
   const sel = await selected();
-  const panel = await page.locator('.text-\\[11px\\].font-semibold.truncate').first().textContent().catch(() => null);
+  const panel = await page
+    .locator('.text-\\[11px\\].font-semibold.truncate')
+    .first()
+    .textContent()
+    .catch(() => null);
   if (sel.length === 1 && sel[0] === title.id && panel === title.name)
     pass(`click selects "${title.name}" and the property panel shows it`);
-  else fail(`click: selected ${JSON.stringify(sel)}, panel shows ${JSON.stringify(panel)}, want ${title.id} / ${title.name}`);
+  else
+    fail(
+      `click: selected ${JSON.stringify(sel)}, panel shows ${JSON.stringify(panel)}, want ${title.id} / ${title.name}`
+    );
   if (shots) await page.screenshot({ path: path.join(shots, 'interaction-selected.png') });
 
   // Hover: another component gets the hover outline.
@@ -296,13 +344,22 @@ for (const [zoom, dpr] of [
     const stores = await import('/src/stores/index.ts');
     return stores.useComponentStore.getState().root.children[0].layout;
   });
-  const after = await checkPaint(page, await page.evaluate(async () => (await import('/src/stores/index.ts')).useComponentStore.getState().root));
+  const after = await checkPaint(
+    page,
+    await page.evaluate(
+      async () => (await import('/src/stores/index.ts')).useComponentStore.getState().root
+    )
+  );
   const painted = after.text.split('\n')[moved.y].slice(moved.x, moved.x + moved.width);
   // Taken by its cell (1, 1) and dropped on (30, 12): its corner lands on (29, 11).
   if (moved.x === 29 && moved.y === 11 && after.problems.length === 0 && painted.startsWith('╭'))
-    pass(`drag moves "go" from (${br.x}, ${br.y}) to (29, 11) and the canvas paints it there ("${painted}")`);
+    pass(
+      `drag moves "go" from (${br.x}, ${br.y}) to (29, 11) and the canvas paints it there ("${painted}")`
+    );
   else
-    fail(`drag: layout ${JSON.stringify(layout)}, region (${moved.x}, ${moved.y}), row there "${painted}", paint problems ${after.problems.length}`);
+    fail(
+      `drag: layout ${JSON.stringify(layout)}, region (${moved.x}, ${moved.y}), row there "${painted}", paint problems ${after.problems.length}`
+    );
   await page.mouse.move(...(await cellAt(31, 13)));
   await page.mouse.click(...(await cellAt(31, 13)));
   await page.waitForTimeout(150);

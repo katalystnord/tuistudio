@@ -32,7 +32,12 @@ export function item(v: unknown): Item {
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
     const s = (k: string) => (typeof o[k] === 'string' ? (o[k] as string) : '');
-    return { label: s('label'), icon: s('icon'), hotkey: s('hotkey'), separator: Boolean(o.separator) };
+    return {
+      label: s('label'),
+      icon: s('icon'),
+      hotkey: s('hotkey'),
+      separator: Boolean(o.separator),
+    };
   }
   return { label: '', icon: '', hotkey: '', separator: false };
 }
@@ -54,7 +59,8 @@ export function tabText(tab: unknown): string {
 
 /** The pieces of a Button's label. */
 export function buttonParts(n: ComponentNode) {
-  const icon = (enabled: string, key: string) => (propTruthy(n, enabled) ? (propStr(n, key) ?? '') : '');
+  const icon = (enabled: string, key: string) =>
+    propTruthy(n, enabled) ? (propStr(n, key) ?? '') : '';
   const number = propNum(n, 'number');
   return {
     label: propStr(n, 'label') || 'Button',

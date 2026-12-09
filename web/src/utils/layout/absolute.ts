@@ -18,7 +18,11 @@ export function calculateAbsoluteLayout(
     const y = layoutNumOr(child, 'y', 0) + ins.top;
     const w = sizeProp(child, 'width');
     const width =
-      typeof w === 'object' ? w.cells : w === 'fill' ? availableWidth - x - ins.right : autoWidth(child);
+      typeof w === 'object'
+        ? w.cells
+        : w === 'fill'
+          ? availableWidth - x - ins.right
+          : autoWidth(child);
     const h = sizeProp(child, 'height');
     const height =
       typeof h === 'object'

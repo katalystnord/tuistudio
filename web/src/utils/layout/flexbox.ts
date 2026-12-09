@@ -6,7 +6,16 @@
 
 import type { ComponentNode } from '../../types';
 import { autoWidth, naturalHeight } from './autosize';
-import { cellsProp, horizontal, inset, layoutNumOr, layoutStr, layoutTruthy, sizeProp, vertical } from './node';
+import {
+  cellsProp,
+  horizontal,
+  inset,
+  layoutNumOr,
+  layoutStr,
+  layoutTruthy,
+  sizeProp,
+  vertical,
+} from './node';
 import type { LayoutBox } from './types';
 
 export function calculateFlexboxLayout(
@@ -81,7 +90,8 @@ export function calculateFlexboxLayout(
     const remaining = mainSize - totalGap - fixed.reduce<number>((s, v) => s + (v ?? 0), 0);
     // Items without a size share what is left, or get one cell.
     const fillCount = fixed.filter((s) => s === undefined).length;
-    const share = fillCount > 0 && remaining > 0 ? Math.max(Math.floor(remaining / fillCount), 1) : 1;
+    const share =
+      fillCount > 0 && remaining > 0 ? Math.max(Math.floor(remaining / fillCount), 1) : 1;
     const sizes = fixed.map((s) => s ?? share);
     const lineCross = line.reduce((m, i) => Math.max(m, items[i][0]), 0);
 

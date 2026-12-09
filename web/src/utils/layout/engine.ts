@@ -23,7 +23,17 @@ import { calculateFlexboxLayout } from './flexbox';
 import { calculateGridLayout } from './grid';
 import { calculateAbsoluteLayout } from './absolute';
 import { autoHeight, autoWidth, naturalHeight } from './autosize';
-import { borderSides, cellsProp, horizontal, inset, layoutNum, layoutStr, layoutType, sizeProp, vertical } from './node';
+import {
+  borderSides,
+  cellsProp,
+  horizontal,
+  inset,
+  layoutNum,
+  layoutStr,
+  layoutType,
+  sizeProp,
+  vertical,
+} from './node';
 
 function computed(box: LayoutBox): ComputedLayout {
   return { ...box, contentBox: { ...box }, paddingBox: { ...box }, marginBox: { ...box } };
@@ -153,7 +163,10 @@ export class LayoutEngine {
   }
 
   /** Layout `none`: children one below the other, a blank row between them. */
-  private calculateStackLayout(container: ComponentNode, containerWidth: number): Map<string, LayoutBox> {
+  private calculateStackLayout(
+    container: ComponentNode,
+    containerWidth: number
+  ): Map<string, LayoutBox> {
     const ins = inset(container);
     const out = new Map<string, LayoutBox>();
     let y = ins.top;
@@ -202,4 +215,3 @@ const LEAF_TYPES = new Set([
   'Text',
   'Breadcrumb',
 ]);
-

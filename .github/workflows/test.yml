@@ -1,8 +1,9 @@
 name: Test
 
-# Every push and pull request: the editor's tests, lint and build, the Go
-# tests, and the generators' proof (each generated program compiled, run in
-# a pseudo-terminal and compared cell by cell with the renderer).
+# Every push and pull request: the editor's tests, lint, formatting and
+# build, the Go tests, and the generators' proof (each generated program
+# compiled, run in a pseudo-terminal and compared cell by cell with the
+# renderer).
 
 on:
   push:
@@ -36,6 +37,9 @@ jobs:
       - name: Lint
         working-directory: web
         run: npm run lint
+      - name: Formatting
+        working-directory: web
+        run: npm run format:check
       - name: Tests
         working-directory: web
         run: npm test

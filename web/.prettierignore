@@ -5,3 +5,6 @@ package-lock.json
 # Byte-equal to the Rust generators; formatting would break the comparison.
 tests/gen/golden
 dist-cli
+# Written by the tests (UPDATE_GOLDEN=1) in their own format.
+tests/layout/fixed-golden.json
+tests/render/cells-golden.json

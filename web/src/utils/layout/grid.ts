@@ -30,7 +30,11 @@ export function calculateGridLayout(
     if (row >= rows) return;
     const w = sizeProp(child, 'width');
     const width =
-      typeof w === 'object' ? Math.min(w.cells, colW) : w === 'auto' ? Math.min(autoWidth(child), colW) : colW;
+      typeof w === 'object'
+        ? Math.min(w.cells, colW)
+        : w === 'auto'
+          ? Math.min(autoWidth(child), colW)
+          : colW;
     const h = sizeProp(child, 'height');
     const height =
       typeof h === 'object'

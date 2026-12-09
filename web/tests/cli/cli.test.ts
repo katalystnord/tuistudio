@@ -118,7 +118,9 @@ describe('tuistudio', () => {
     o = run(['render', D, 'extra']);
     expect(o.stderr).toBe('tuistudio: unexpected argument "extra"\n');
     o = run(['render', D, '--layout', 'fixed']);
-    expect(o.stderr, 'the Rust layout option is gone').toBe('tuistudio: unknown option "--layout"\n');
+    expect(o.stderr, 'the Rust layout option is gone').toBe(
+      'tuistudio: unknown option "--layout"\n'
+    );
     o = run([]);
     expect([o.code, o.stdout.split('\n')[0]]).toEqual([
       0,
@@ -170,7 +172,10 @@ describe('tuistudio', () => {
   });
 
   it('edit says when the saved design has problems', () => {
-    const o = run(['edit', 'ui/edge.tui', '-'], '[{"op":"set","target":"t","props":{"content":"x"}}]');
+    const o = run(
+      ['edit', 'ui/edge.tui', '-'],
+      '[{"op":"set","target":"t","props":{"content":"x"}}]'
+    );
     expect(o.code, o.stderr).toBe(0);
     expect(o.stdout).toMatch(/\nsaved ui\/edge.tui; 4 errors, 0 warnings, see check\n$/);
   });

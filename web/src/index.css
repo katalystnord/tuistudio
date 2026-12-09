@@ -85,7 +85,9 @@
   background-position:
     right 10px center,
     right 6px center;
-  background-size: 5px 5px, 5px 5px;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
 }
 

@@ -31,9 +31,7 @@ describe('cell export', () => {
   test('each ANSI format is the renderer output in the design theme', () => {
     const nord = Theme.named('nord');
     expect(exportCells(dashboard, 'ansi')).toBe(toAnsiWith(rendered.buffer, nord, 'palette16'));
-    expect(exportCells(dashboard, 'ansi256')).toBe(
-      toAnsiWith(rendered.buffer, nord, 'palette256')
-    );
+    expect(exportCells(dashboard, 'ansi256')).toBe(toAnsiWith(rendered.buffer, nord, 'palette256'));
     expect(exportCells(dashboard, 'trueColor')).toBe(
       toAnsiWith(rendered.buffer, nord, 'trueColor')
     );

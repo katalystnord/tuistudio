@@ -134,7 +134,7 @@ describe('fixes', () => {
     ]);
   });
 
-  test("a Text's height is the lines drawn: an empty one shows \"Text\"", () => {
+  test('a Text\'s height is the lines drawn: an empty one shows "Text"', () => {
     // Two columns: the placeholder "Text" is drawn as "Te" and "xt".
     expect(rect(lay(column({}, [text('t', '', { width: 2 })])), 't')).toEqual([0, 0, 2, 2]);
     const drawn = render(design(column({}, [text('t', '', { width: 2 })])), {

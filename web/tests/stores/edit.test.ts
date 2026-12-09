@@ -13,7 +13,9 @@ const s = () => useComponentStore.getState();
 const widths = () => ['a', 'b', 'c'].map((id) => s().getComponent(id)!.props.width);
 
 beforeEach(() => {
-  s().loadRoot(node('root', 'Screen', [node('a', 'Button'), node('b', 'Button'), node('c', 'Text')]));
+  s().loadRoot(
+    node('root', 'Screen', [node('a', 'Button'), node('b', 'Button'), node('c', 'Text')])
+  );
 });
 
 describe('editing a multi-selection', () => {

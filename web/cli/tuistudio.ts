@@ -311,7 +311,11 @@ function cmdCheck(argv: string[], io: Io): void {
   }
   if (a.file === undefined) throw new Fail('check needs a .tui file');
   const path = a.file;
-  const report = checkDesign(path, opts, code === undefined ? undefined : { path: code, shown: code });
+  const report = checkDesign(
+    path,
+    opts,
+    code === undefined ? undefined : { path: code, shown: code }
+  );
   const { issues, errors, warnings } = report;
   if (format === 'text') {
     for (const i of issues) io.out(formatIssue(i) + '\n');

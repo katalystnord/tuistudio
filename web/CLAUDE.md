@@ -84,8 +84,9 @@ DOM or zustand imports here.
 - `catalog.ts`: the component catalogue (types, props, value shapes, allowed
   keys, container rule), derived from `COMPONENT_LIBRARY` where it can be.
 - `schema.ts`: the strict `.tui` v1 JSON Schema, committed as
-  `schema/tui-v1.schema.json` (rewrite with `UPDATE_SCHEMA=1 npx vitest run
-  tests/model`). Strict for writing; loading stays lenient.
+  `schema/tui-v1.schema.json` (rewrite with
+  `UPDATE_SCHEMA=1 npx vitest run tests/model`). Strict for writing; loading
+  stays lenient.
 - `lint.ts`: problems named by component and field, with did-you-mean hints;
   errors for what the schema rejects, warnings for unknown keys (they still
   load and render).

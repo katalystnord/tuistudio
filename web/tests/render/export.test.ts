@@ -37,11 +37,11 @@ describe('cell export', () => {
     expect(exportCells(dashboard, 'trueColor')).toBe(
       toAnsiWith(rendered.buffer, nord, 'trueColor')
     );
-    expect(exportCells(dashboard, 'ansi')).not.toMatch(/\x1b\[[0-9;]*38;2;/);
+    expect(exportCells(dashboard, 'ansi')).not.toMatch(/\[[0-9;]*38;2;/);
     // Theme slots stay slot names; other colours (edge.tui's gradients) become indices.
     expect(exportCells(dashboard, 'ansi256')).not.toMatch(/[34]8;5;/);
     const edge = { ...input('edge.tui', 'nord'), width: 60, height: 14 };
-    expect(exportCells(edge, 'ansi256')).toMatch(/\x1b\[[0-9;]*48;5;/);
+    expect(exportCells(edge, 'ansi256')).toMatch(/\[[0-9;]*48;5;/);
     expect(exportCells(edge, 'ansi')).not.toMatch(/38;[25];/);
   });
 

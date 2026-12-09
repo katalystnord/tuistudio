@@ -20,6 +20,19 @@ beforeAll(async () => {
 afterAll(() => remove(dir));
 
 describe('tuistudio', () => {
+  it('stops quietly when the reader closes the pipe early', async () => {
+    const child = spawn(process.execPath, [bin, 'render', D, '--format', 'ansi', '--size', '200x100'], {
+      cwd: dir,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    child.stdout.destroy();
+    let stderr = '';
+    child.stderr.on('data', (d) => (stderr += d));
+    const code = await new Promise((r) => child.on('close', r));
+    expect(stderr).toBe('');
+    expect(code).toBe(0);
+  });
+
   it('inspect shows only what differs from defaults', () => {
     const o = run(['inspect', D]);
     expect(o.code).toBe(0);

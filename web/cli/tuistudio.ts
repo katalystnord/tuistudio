@@ -556,6 +556,12 @@ async function watchDesign(
 
 // Run as a program (the bundle), not when imported.
 if (typeof __TUISTUDIO_VERSION__ === 'string' && !process.env.TUISTUDIO_NO_MAIN) {
+  // A reader that stops early (`tuistudio render x.tui | head`) is not an
+  // error: stop quietly, as other command line tools do.
+  process.stdout.on('error', (e: NodeJS.ErrnoException) => {
+    if (e.code === 'EPIPE') process.exit(0);
+    throw e;
+  });
   const io: Io = {
     out: (s) => process.stdout.write(s),
     err: (s) => process.stderr.write(s),

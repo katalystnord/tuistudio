@@ -88,8 +88,8 @@ Found while making the website's example designs (2026-12-09), not fixed yet:
 - Opening a design does not set the canvas to its Screen's width and height;
   the canvas stays 80x25. The CLI `check` and `render` also use 80x25 unless
   given `--size`, even when the Screen says otherwise.
-- `tuistudio render file.tui | head` ends with an EPIPE stack trace instead
-  of exiting quietly.
+- Done 2026-12-09: `tuistudio render file.tui | head` stops quietly (it
+  ended with an EPIPE stack trace).
 
 Packaging, done 2026-12-09: `make packages` builds the Linux binary, `.deb`
 and AppImage in Debian 12 with only Docker; the release workflow adds the

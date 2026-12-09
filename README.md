@@ -14,6 +14,9 @@ Ratatui (Rust), Bubble Tea and tview (Go), Textual (Python), Ink and OpenTUI
 the tests compile each generated program, run it in a terminal and compare
 every cell.
 
+`examples/` holds three designs to open and change: a deploy monitor, a file
+browser and a settings dialog (the pictures on the website).
+
 ## Web app
 
 Needs Node.js 20+.

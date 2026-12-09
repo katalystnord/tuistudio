@@ -1,0 +1,317 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Settings",
+    "theme": "nord"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Settings",
+    "props": {
+      "width": 80,
+      "height": 24,
+      "theme": "nord"
+    },
+    "layout": {
+      "type": "absolute"
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "n36",
+        "type": "Modal",
+        "name": "settings",
+        "props": {
+          "title": "Settings",
+          "width": 46,
+          "height": 20
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "column",
+          "gap": 1,
+          "padding": 1,
+          "x": 17,
+          "y": 2
+        },
+        "style": {
+          "border": true,
+          "borderStyle": "double",
+          "borderColor": "cyan",
+          "color": "white"
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n27",
+            "type": "Box",
+            "name": "name row",
+            "props": {
+              "width": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "row",
+              "gap": 1,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n25",
+                "type": "Text",
+                "name": "name label",
+                "props": {
+                  "content": "Name   "
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n26",
+                "type": "TextInput",
+                "name": "name",
+                "props": {
+                  "placeholder": "Your name",
+                  "value": "Maja",
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "rounded",
+                  "borderColor": "brightBlack"
+                },
+                "events": {
+                  "onChange": "setName"
+                },
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n30",
+            "type": "Box",
+            "name": "theme row",
+            "props": {
+              "width": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "row",
+              "gap": 1,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n28",
+                "type": "Text",
+                "name": "theme label",
+                "props": {
+                  "content": "Theme  "
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n29",
+                "type": "Select",
+                "name": "theme",
+                "props": {
+                  "options": [
+                    "Nightfox",
+                    "Nord",
+                    "Dracula"
+                  ],
+                  "value": "Nightfox",
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "rounded",
+                  "borderColor": "brightBlack"
+                },
+                "events": {
+                  "onChange": "setTheme"
+                },
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n31",
+            "type": "Toggle",
+            "name": "sync",
+            "props": {
+              "label": "Sync settings",
+              "checked": true
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "cyan"
+            },
+            "events": {
+              "onChange": "setSync"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n32",
+            "type": "Checkbox",
+            "name": "updates",
+            "props": {
+              "label": "Check for updates",
+              "checked": true,
+              "checkedIcon": "✓",
+              "uncheckedIcon": " ",
+              "width": 21
+            },
+            "layout": {
+              "type": "none"
+            },
+            "style": {
+              "color": "white",
+              "checkedColor": "green"
+            },
+            "events": {
+              "onChange": "setUpdates"
+            },
+            "children": [],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n35",
+            "type": "Box",
+            "name": "buttons",
+            "props": {},
+            "layout": {
+              "type": "flexbox",
+              "direction": "row",
+              "gap": 2,
+              "padding": 0
+            },
+            "style": {
+              "border": false
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n33",
+                "type": "Button",
+                "name": "save",
+                "props": {
+                  "label": "Save"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "cyan",
+                  "border": true,
+                  "borderStyle": "rounded",
+                  "borderColor": "cyan",
+                  "bold": true
+                },
+                "events": {
+                  "onClick": "save"
+                },
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n34",
+                "type": "Button",
+                "name": "cancel",
+                "props": {
+                  "label": "Cancel"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "rounded",
+                  "borderColor": "brightBlack"
+                },
+                "events": {
+                  "onClick": "cancel"
+                },
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

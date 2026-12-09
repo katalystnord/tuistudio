@@ -1,0 +1,406 @@
+{
+  "version": "1",
+  "meta": {
+    "name": "Deploys",
+    "theme": "tokyo-night"
+  },
+  "tree": {
+    "id": "root",
+    "type": "Screen",
+    "name": "Deploys",
+    "props": {
+      "width": 80,
+      "height": 24,
+      "theme": "tokyo-night"
+    },
+    "layout": {
+      "type": "flexbox",
+      "direction": "column",
+      "gap": 0,
+      "padding": 0
+    },
+    "style": {
+      "border": false
+    },
+    "events": {},
+    "children": [
+      {
+        "id": "n1",
+        "type": "Tabs",
+        "name": "tabs",
+        "props": {
+          "tabs": [
+            {
+              "label": "Deploys",
+              "icon": "⇡",
+              "status": false,
+              "hotkey": "^1"
+            },
+            {
+              "label": "Services",
+              "icon": "",
+              "status": true,
+              "hotkey": "^2"
+            },
+            {
+              "label": "Logs",
+              "icon": "",
+              "status": false,
+              "hotkey": "^3"
+            }
+          ],
+          "activeTab": 0
+        },
+        "layout": {
+          "type": "none"
+        },
+        "style": {
+          "color": "cyan"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n12",
+        "type": "Box",
+        "name": "body",
+        "props": {
+          "height": "fill",
+          "width": "fill"
+        },
+        "layout": {
+          "type": "flexbox",
+          "direction": "row",
+          "gap": 1,
+          "padding": 0
+        },
+        "style": {
+          "border": false
+        },
+        "events": {},
+        "children": [
+          {
+            "id": "n4",
+            "type": "Box",
+            "name": "services",
+            "props": {
+              "width": 22,
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 1,
+              "padding": 1
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "brightBlack"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n2",
+                "type": "Text",
+                "name": "services title",
+                "props": {
+                  "content": "Services"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "bold": true,
+                  "color": "cyan"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n3",
+                "type": "List",
+                "name": "service list",
+                "props": {
+                  "items": [
+                    {
+                      "label": "api",
+                      "icon": "●",
+                      "hotkey": "1"
+                    },
+                    {
+                      "label": "web",
+                      "icon": "●",
+                      "hotkey": "2"
+                    },
+                    {
+                      "label": "worker",
+                      "icon": "●",
+                      "hotkey": "3"
+                    },
+                    {
+                      "label": "billing",
+                      "icon": "○",
+                      "hotkey": "4"
+                    },
+                    {
+                      "label": "search",
+                      "icon": "●",
+                      "hotkey": "5"
+                    }
+                  ],
+                  "selectedIndex": 2,
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "column"
+                },
+                "style": {
+                  "color": "white",
+                  "border": false
+                },
+                "events": {
+                  "onSelect": "selectService"
+                },
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          },
+          {
+            "id": "n11",
+            "type": "Box",
+            "name": "release",
+            "props": {
+              "width": "fill",
+              "height": "fill"
+            },
+            "layout": {
+              "type": "flexbox",
+              "direction": "column",
+              "gap": 1,
+              "padding": 1
+            },
+            "style": {
+              "border": true,
+              "borderStyle": "rounded",
+              "borderColor": "brightBlack"
+            },
+            "events": {},
+            "children": [
+              {
+                "id": "n5",
+                "type": "Text",
+                "name": "release title",
+                "props": {
+                  "content": "Release v2.14.0  ·  worker"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "bold": true,
+                  "color": "brightWhite"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n6",
+                "type": "ProgressBar",
+                "name": "rollout",
+                "props": {
+                  "value": 72,
+                  "max": 100,
+                  "width": "fill"
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "green",
+                  "border": false
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n7",
+                "type": "Table",
+                "name": "history",
+                "props": {
+                  "columns": [
+                    "Version",
+                    "Status",
+                    "By",
+                    "Age"
+                  ],
+                  "rows": [
+                    [
+                      "v2.14.0",
+                      "rolling",
+                      "maja",
+                      "2m"
+                    ],
+                    [
+                      "v2.13.2",
+                      "live",
+                      "erik",
+                      "3h"
+                    ],
+                    [
+                      "v2.13.1",
+                      "rolled back",
+                      "maja",
+                      "1d"
+                    ],
+                    [
+                      "v2.13.0",
+                      "live",
+                      "sam",
+                      "2d"
+                    ]
+                  ],
+                  "width": "fill",
+                  "height": 8
+                },
+                "layout": {
+                  "type": "none"
+                },
+                "style": {
+                  "color": "white",
+                  "border": true,
+                  "borderStyle": "rounded",
+                  "borderColor": "brightBlack"
+                },
+                "events": {},
+                "children": [],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              },
+              {
+                "id": "n10",
+                "type": "Box",
+                "name": "actions",
+                "props": {},
+                "layout": {
+                  "type": "flexbox",
+                  "direction": "row",
+                  "gap": 2,
+                  "padding": 0
+                },
+                "style": {
+                  "border": false
+                },
+                "events": {},
+                "children": [
+                  {
+                    "id": "n8",
+                    "type": "Button",
+                    "name": "deploy",
+                    "props": {
+                      "label": "Deploy",
+                      "iconLeft": "⇡",
+                      "iconLeftEnabled": true
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "green",
+                      "border": true,
+                      "borderStyle": "rounded",
+                      "borderColor": "green",
+                      "bold": true
+                    },
+                    "events": {
+                      "onClick": "deploy"
+                    },
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  },
+                  {
+                    "id": "n9",
+                    "type": "Button",
+                    "name": "rollback",
+                    "props": {
+                      "label": "Rollback"
+                    },
+                    "layout": {
+                      "type": "none"
+                    },
+                    "style": {
+                      "color": "red",
+                      "border": true,
+                      "borderStyle": "rounded",
+                      "borderColor": "red"
+                    },
+                    "events": {
+                      "onClick": "rollback"
+                    },
+                    "children": [],
+                    "locked": false,
+                    "hidden": false,
+                    "collapsed": false
+                  }
+                ],
+                "locked": false,
+                "hidden": false,
+                "collapsed": false
+              }
+            ],
+            "locked": false,
+            "hidden": false,
+            "collapsed": false
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      },
+      {
+        "id": "n13",
+        "type": "Text",
+        "name": "keys",
+        "props": {
+          "content": " q quit   d deploy   r rollback   / filter"
+        },
+        "layout": {
+          "type": "none"
+        },
+        "style": {
+          "color": "brightBlack"
+        },
+        "events": {},
+        "children": [],
+        "locked": false,
+        "hidden": false,
+        "collapsed": false
+      }
+    ],
+    "locked": false,
+    "hidden": false,
+    "collapsed": false
+  }
+}

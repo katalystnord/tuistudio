@@ -14,23 +14,39 @@
     <meta property="og:title" content="TUIStudio" />
     <meta property="og:description" content="Design terminal user interfaces visually, then generate the code." />
     <meta property="og:image" content="img/editor.png" />
+    <script>
+      // The theme chosen with the Theme button, before the page paints.
+      try {
+        var t = localStorage.getItem('theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="bar">
-      <a class="brand" href="./"><img src="img/logo.svg" alt="" width="28" height="28" />TUIStudio</a>
-      <nav>
-        <a href="#features">Features</a>
-        <a href="#targets">Targets</a>
-        <a href="#download">Download</a>
-        <a href="https://github.com/katalystnord/tuistudio">GitHub</a>
-        <a class="button small" href="app/">Open the editor</a>
-      </nav>
+      <div class="wrap bar-inner">
+        <a class="brand" href="./">
+          <img class="only-light" src="img/favicon-black.svg" alt="" width="24" height="27" />
+          <img class="only-dark" src="img/logo.svg" alt="" width="24" height="27" />
+          TUIStudio
+        </a>
+        <nav>
+          <a href="#proof">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#code">Frameworks</a>
+          <a href="#agents">Agents</a>
+          <a href="#download">Download</a>
+          <a href="https://github.com/katalystnord/tuistudio">GitHub</a>
+          <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐ Theme</button>
+          <a class="button small" href="app/">Open the editor</a>
+        </nav>
+      </div>
     </header>
 
     <main>
-      <section class="hero">
-        <p class="tag"><span class="dot"></span>Free and open source, MIT licence</p>
-        <h1>Design terminal UIs<br /><span class="accent">on real terminal cells.</span></h1>
+      <section class="hero wrap">
+        <p class="eyebrow">Terminal UI designer · free · MIT licence</p>
+        <h1>Design terminal UIs<br />on <span class="accent">real terminal cells.</span></h1>
         <p class="lead">
           Lay out a TUI on a canvas that shows exactly the cells a terminal will draw, then generate
           the code for your framework. Built to sit next to your editor and your coding agent for the
@@ -40,13 +56,43 @@
           <a class="button" href="app/">Open in your browser</a>
           <a class="button ghost" href="#download">Download the app</a>
         </div>
+        <p class="fine">Linux · Windows · macOS · or any modern browser · no account</p>
         <figure class="shot">
-          <img src="img/editor.png" alt="The TUIStudio editor with a dashboard design on the canvas" />
+          <img
+            src="img/editor.webp"
+            width="2880"
+            height="1720"
+            alt="The TUIStudio editor: a deploy monitor design on the canvas, its layers on the left, the selected table's properties on the right"
+          />
         </figure>
       </section>
 
-      <section id="features" class="features">
-        <h2>What it does</h2>
+      <section id="proof" class="band">
+        <div class="wrap">
+          <p class="eyebrow">Canvas in, terminal out</p>
+          <h2>What you draw is what the terminal shows.</h2>
+          <p class="lead small">
+            On the left, a design on the canvas. On the right, the Ratatui code TUIStudio generated
+            for it, compiled and running in a terminal. Every cell is the same, and the test suite
+            proves it for all eight frameworks: it compiles each generated program, runs it in a
+            pseudo-terminal and compares every character and colour with the canvas.
+          </p>
+          <div class="pair">
+            <figure>
+              <img src="img/canvas-deploys.webp" width="1280" height="802" alt="The deploy monitor design on the TUIStudio canvas, Tokyo Night theme" />
+              <figcaption><b>On the canvas</b> deploys.tui, Tokyo Night</figcaption>
+            </figure>
+            <figure>
+              <img src="img/term-deploys.webp" width="1484" height="992" alt="The generated Ratatui program drawing the same deploy monitor in a terminal" />
+              <figcaption><b>In the terminal</b> the generated Ratatui program</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="wrap section">
+        <p class="eyebrow">What it does</p>
+        <h2>A layout tool that thinks in cells.</h2>
         <div class="grid">
           <article>
             <h3>What you see is what the terminal draws</h3>
@@ -66,19 +112,10 @@
           <article>
             <h3>Code you can work with</h3>
             <p>
-              For Ratatui and Bubble Tea, generated code turns the design into a struct of its data: the text, items, selection and
-              values a program changes, plus what is under a mouse click and which handler the design
-              names for it. Regenerate when the design changes; your code stays yours. Every target is tested by compiling the generated program, running it in a terminal and comparing each cell with the canvas.
-            </p>
-          </article>
-          <article>
-            <h3>Made for agentic coding</h3>
-            <p>
-              You shape the interface; an agent such as Claude Code reads the <code>.tui</code> file as a
-              spec and wires it into the program. Designs are plain JSON in your repository, diffable
-              and reviewable. The <code>tuistudio</code> command and its MCP server let the agent
-              render, check, edit and generate from the terminal, and the desktop app (or the editor
-              in Chrome or Edge) reloads the file when the agent changes it.
+              For Ratatui and Bubble Tea, generated code turns the design into a struct of its data:
+              the text, items, selection and values a program changes, plus what is under a mouse
+              click and which handler the design names for it. Regenerate when the design changes;
+              your code stays yours.
             </p>
           </article>
           <article>
@@ -92,60 +129,142 @@
           <article>
             <h3>Ten themes</h3>
             <p>
-              Dracula, Nord, Tokyo Night, Monokai, Gruvbox, Solarized and more. Designs name colours by
-            ANSI slot; the generated code draws them in the theme you chose.
+              Dracula, Nord, Tokyo Night, Monokai, Gruvbox, Solarized, Nightfox and more. Designs
+              name colours by ANSI slot; the generated code draws them in the theme you chose.
+            </p>
+          </article>
+          <article>
+            <h3>Plain files</h3>
+            <p>
+              A design is a <code>.tui</code> file: plain JSON in your repository, diffable and
+              reviewable. Saving keeps keys the editor does not know, so other tools can add their
+              own.
             </p>
           </article>
         </div>
-      </section>
-
-      <section id="targets" class="targets">
-        <h2>Frameworks</h2>
-        <p class="lead small">One design, code for the terminal UI library you already use.</p>
-        <ul class="chips">
-          <li><b>Ratatui</b><span>Rust</span></li>
-          <li><b>Bubble Tea</b><span>Go</span></li>
-          <li><b>tview</b><span>Go</span></li>
-          <li><b>Textual</b><span>Python</span></li>
-          <li><b>Ink</b><span>TypeScript</span></li>
-          <li><b>OpenTUI</b><span>TypeScript</span></li>
-          <li><b>Blessed</b><span>Node.js</span></li>
-          <li><b>notcurses</b><span>C</span></li>
-        </ul>
-      </section>
-
-      <section id="download" class="download">
-        <h2>Download</h2>
-        <p class="lead small">
-          The desktop app adds native file dialogs. The editor also runs in any modern browser.
-        </p>
-        <div class="grid three">
-          <article>
-            <h3>Linux</h3>
-            <p>An AppImage that runs on any recent distribution, a <code>.deb</code> for Debian and Ubuntu, or a plain binary.</p>
-          </article>
-          <article>
-            <h3>Windows</h3>
-            <p>An installer or a portable <code>.exe</code> for 64-bit Windows 10 and 11.</p>
-          </article>
-          <article>
-            <h3>macOS</h3>
-            <p>A universal app for Apple silicon and Intel. It is not signed yet: allow it once in System Settings, Privacy &amp; Security.</p>
-          </article>
+        <div class="pair gallery">
+          <figure>
+            <img src="img/canvas-files.webp" width="1280" height="802" alt="A file browser design with a tree, a table and a filter field, Gruvbox theme" loading="lazy" />
+            <figcaption><b>File browser</b> tree, table, input; Gruvbox</figcaption>
+          </figure>
+          <figure>
+            <img src="img/canvas-settings.webp" width="1280" height="802" alt="A settings dialog with inputs, a select, a toggle, a checkbox and buttons, Nightfox theme" loading="lazy" />
+            <figcaption><b>Settings dialog</b> modal, select, toggle; Nightfox</figcaption>
+          </figure>
         </div>
-        <div class="actions">
-          <a class="button" href="https://github.com/katalystnord/tuistudio/releases/latest">Latest release</a>
-          <a class="button ghost" href="app/">Or open it in your browser</a>
+        <p class="fine">
+          The designs in these pictures are in
+          <a href="https://github.com/katalystnord/tuistudio/tree/main/examples">examples/</a>: open
+          them in the editor and change them.
+        </p>
+      </section>
+
+      <section id="code" class="band">
+        <div class="wrap split">
+          <div>
+            <p class="eyebrow">Eight frameworks</p>
+            <h2>One design, code for the library you already use.</h2>
+            <p class="lead small">
+              Pick a framework in the export panel and save the file into your project. The panel
+              lists anything a framework cannot draw, and for Bubble Tea it saves the small helper
+              file the code needs beside it. Plain text, ANSI (16, 256 or true colour) and HTML
+              come from the same renderer.
+            </p>
+            <ul class="chips">
+              <li><b>Ratatui</b><span>Rust</span></li>
+              <li><b>Bubble Tea</b><span>Go</span></li>
+              <li><b>tview</b><span>Go</span></li>
+              <li><b>Textual</b><span>Python</span></li>
+              <li><b>Ink</b><span>TypeScript</span></li>
+              <li><b>OpenTUI</b><span>TypeScript</span></li>
+              <li><b>Blessed</b><span>Node.js</span></li>
+              <li><b>notcurses</b><span>C</span></li>
+            </ul>
+          </div>
+          <figure class="shot">
+            <img src="img/export.webp" width="1792" height="1376" alt="The export panel showing the Ratatui code generated for the deploy monitor" loading="lazy" />
+          </figure>
+        </div>
+      </section>
+
+      <section id="agents" class="wrap section">
+        <div class="split reverse">
+          <figure class="shot plain">
+            <img src="img/term-cli.webp" width="1484" height="1568" alt="tuistudio render printing the dashboard design as terminal cells, followed by a legend of every component and its cells" loading="lazy" />
+          </figure>
+          <div>
+            <p class="eyebrow">Made for agentic coding</p>
+            <h2>You shape the interface. Your agent wires it in.</h2>
+            <p class="lead small">
+              An agent such as Claude Code reads the <code>.tui</code> file as the spec for the
+              program's screens. The <code>tuistudio</code> command and its MCP server let it see the
+              design as cells, check it, edit it and generate code, all from the terminal.
+            </p>
+            <pre class="terminal"><span class="p">$</span> tuistudio render ui/main.tui
+<span class="p">$</span> tuistudio check ui/main.tui --code src
+<span class="p">$</span> tuistudio edit ui/main.tui ops.json
+<span class="p">$</span> tuistudio generate ratatui ui/main.tui -o src/ui.rs --watch
+<span class="p">$</span> claude mcp add tuistudio -- tuistudio-mcp</pre>
+            <p class="lead small">
+              When the agent changes the file, the desktop app (or the editor in Chrome or Edge)
+              loads the new version, and asks first if you have unsaved changes of your own.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="download" class="band">
+        <div class="wrap">
+          <p class="eyebrow">Download</p>
+          <h2>On your desktop, or in your browser.</h2>
+          <p class="lead small">
+            The desktop app adds native file dialogs and follows the open file on disk. The editor
+            also runs in any modern browser, with nothing to install.
+          </p>
+          <div class="grid three">
+            <article>
+              <h3>Linux</h3>
+              <p>An AppImage that runs on any recent distribution, a <code>.deb</code> for Debian and Ubuntu, or a plain binary.</p>
+            </article>
+            <article>
+              <h3>Windows</h3>
+              <p>An installer or a portable <code>.exe</code> for 64-bit Windows 10 and 11.</p>
+            </article>
+            <article>
+              <h3>macOS</h3>
+              <p>A universal app for Apple silicon and Intel. It is not signed yet: allow it once in System Settings, Privacy &amp; Security.</p>
+            </article>
+          </div>
+          <div class="actions">
+            <a class="button" href="https://github.com/katalystnord/tuistudio/releases/latest">Latest release</a>
+            <a class="button ghost" href="app/">Or open it in your browser</a>
+          </div>
         </div>
       </section>
     </main>
 
     <footer>
-      <p>
-        TUIStudio is free software under the
-        <a href="https://github.com/katalystnord/tuistudio/blob/main/LICENSE">MIT licence</a>.
-        <a href="https://github.com/katalystnord/tuistudio">Source, issues and credits</a> on GitHub.
-      </p>
+      <div class="wrap">
+        <p>
+          TUIStudio is free software under the
+          <a href="https://github.com/katalystnord/tuistudio/blob/main/LICENSE">MIT licence</a>.
+          <a href="https://github.com/katalystnord/tuistudio">Source, issues and credits</a> on GitHub.
+        </p>
+      </div>
     </footer>
+
+    <script>
+      document.getElementById('theme').addEventListener('click', function () {
+        var root = document.documentElement;
+        var dark =
+          root.getAttribute('data-theme') === 'dark' ||
+          (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = dark ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+      });
+    </script>
   </body>
 </html>

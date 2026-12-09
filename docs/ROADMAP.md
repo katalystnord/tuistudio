@@ -81,14 +81,16 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    edit reports existing errors as warnings; a `__proto__` key in an edit is
    lost; `generate` can write over the design; CLI `new` does not create the
    folder; `save` uses a fixed temporary name.
-8. **Refactor:** shared generator helpers in one module (now imported from
-   sibling generators); one command layer for the CLI and the MCP server;
-   lint and schema from one set of key lists; one wrap; one render and
-   layout per change in the editor, with store selectors; delete the dead
-   code the reviews listed; split Canvas.tsx, Toolbar.tsx and
-   PropertyPanel.tsx; Prettier over the tree and in CI; the release workflow
-   with read-only default permissions, Go from go.mod and lint and tests
-   before a tag.
+8. **Refactor:** done 2026-12-09: shared generator helpers in one module
+   (`gen/shared.ts`); one command layer for the CLI and the MCP server
+   (`cli/commands.ts`); lint and schema from one set of key lists; one wrap;
+   one render and layout per change in the editor, with store selectors;
+   the dead code the reviews listed deleted; Canvas.tsx, Toolbar.tsx and
+   PropertyPanel.tsx split. Found on the way and fixed: the app menu's Copy
+   and Paste did nothing, its Save opened Save As, and the property panel
+   edited only the first of several selected components. Still to do:
+   Prettier over the tree and in CI; the release workflow with read-only
+   default permissions, Go from go.mod and lint and tests before a tag.
 
 Carried over from the Rust rewrite before it was deleted (2026-12-09). Its
 egui editor had these, and this editor does not yet:

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { useComponentStore } from '../../stores';
+import { useEdit } from './edit';
 import type { ComponentNode } from '../../types';
 import { ColorPicker } from './ColorPicker';
 
@@ -145,7 +145,7 @@ function BorderSidesGrid({
 // ─── Main editor ──────────────────────────────────────────────────────────────
 
 export function StyleEditor({ component }: StyleEditorProps) {
-  const componentStore = useComponentStore();
+  const edit = useEdit(component);
   const [open, setOpen] = useState<Set<string>>(new Set(['border', 'colors']));
 
   const toggle = (id: string) =>
@@ -159,8 +159,7 @@ export function StyleEditor({ component }: StyleEditorProps) {
       return next;
     });
 
-  const updateStyle = (updates: Partial<ComponentNode['style']>) =>
-    componentStore.updateStyle(component.id, updates);
+  const updateStyle = (updates: Partial<ComponentNode['style']>) => edit.style(updates);
 
   return (
     <div>

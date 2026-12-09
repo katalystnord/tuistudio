@@ -38,7 +38,11 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
 2. `LayoutEngine` (`src/utils/layout/engine.ts`) computes positions/sizes from the component tree + canvas dimensions.
 3. `Canvas.tsx` paints the core renderer's cells (`render()` in `src/core/`) on
    an HTML canvas, with transparent hit boxes on top for the interaction.
-4. `PropertyPanel.tsx` reads/writes the selected component's props via `componentStore`.
+4. `PropertyPanel.tsx` (`src/components/properties/`) shows the first selected
+   component; every edit goes through `useEdit` (`edit.ts`) to all selected
+   components (in the Content tab, those of the same type) as one undo step
+   (`tests/stores/edit.test.ts`). The Content tab is `ComponentProps.tsx`, the
+   item-list editors `itemEditors.tsx`, a Text's content `TextContentEditor.tsx`.
 
 ### Layout Engine (`src/utils/layout/`)
 
@@ -220,6 +224,7 @@ kit) together, and the pty tests prove they still agree.
   and three cell sizes, and on a buffer with every box character and modifier.
   `scripts/check-canvas.mjs` runs the same check on the editor's real canvas.
 - `CommandPalette.tsx`: Cmd/Ctrl+P to open; supports component quick-add and commands.
+- `Toolbar.tsx`: the toolbar; its menu (`toolbar/AppMenu.tsx`), dialogs (`toolbar/modals.tsx`, `SettingsModal.tsx`) and accent colours (`toolbar/accent.ts`) are in `toolbar/`. Menu items call `utils/commands.ts` like the shortcuts do.
 - `App.tsx`: the one keyboard shortcut handler (component keys, delete, undo/redo, copy/paste, save, command palette). The keys that add components are `COMPONENT_HOTKEYS` in `constants/components.ts`, which the floating toolbar and Help also read. Copy, paste and save are functions in `utils/commands.ts`, shared by the shortcuts, the command palette and the tree menu.
 
 ## Tech Stack

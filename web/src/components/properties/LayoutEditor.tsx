@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Maximize2, LayoutGrid } from 'lucide-react';
-import { useComponentStore } from '../../stores';
+import { useEdit } from './edit';
 import type { ComponentNode } from '../../types';
 import { canHaveChildren } from '../../constants/components';
 
@@ -166,9 +166,9 @@ function EdgeEditor({
 // ─── Main editor ─────────────────────────────────────────────────────────────
 
 export function LayoutEditor({ component }: LayoutEditorProps) {
-  const updateLayout = useComponentStore((state) => state.updateLayout);
+  const edit = useEdit(component);
 
-  const upd = (updates: Partial<ComponentNode['layout']>) => updateLayout(component.id, updates);
+  const upd = (updates: Partial<ComponentNode['layout']>) => edit.layout(updates);
 
   const isTabs = component.type === 'Tabs';
   const isLeaf = !canHaveChildren(component.type);

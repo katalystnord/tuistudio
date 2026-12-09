@@ -13,6 +13,10 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: The macOS runner, if macos-latest has no capacity
+        default: macos-latest
 
 jobs:
   linux-windows:
@@ -83,7 +87,7 @@ jobs:
           path: release/
 
   macos:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
 

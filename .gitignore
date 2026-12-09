@@ -1,6 +1,7 @@
 # Desktop build output (wails build, scripts/build-deb.sh)
 /build/bin/
 /build/deb/
+/build/appimage/
 /build/darwin/
 /build/windows/
 /build/linux/

@@ -61,6 +61,8 @@ its release workflow, Makefile and `cmd/studio` picker. Write new code instead.
 ├── wails.json            # frontend:dir = "web"
 ├── Makefile
 ├── scripts/build-deb.sh  # .deb from build/bin/TUIStudio
+├── scripts/build-appimage.sh      # AppImage (bundles GTK and WebKitGTK)
+├── scripts/linux-build.Dockerfile # Debian 12 build image for make packages
 ├── build/
 │   ├── appicon.svg       # icon source (MIT logo on a rounded square)
 │   └── appicon.png       # rendered from it; bin/ and deb/ are build output
@@ -88,6 +90,8 @@ libwebkit2gtk-4.1-dev`):
 ```bash
 make build         # wails build -tags webkit2_41, output build/bin/TUIStudio
 make deb           # build + scripts/build-deb.sh, output build/deb/
+make appimage      # build + scripts/build-appimage.sh, output build/appimage/
+make packages      # all Linux files in Debian 12 via Docker (glibc 2.36 floor)
 make dev           # wails dev; starts Vite itself via wails.json
 make test          # builds web/dist, then go test
 ```
@@ -190,7 +194,7 @@ shell. It lives in the private Forgejo repo `git.katalyst.now/katalystnord/tuist
 tags and by hand:
 
 - `linux-windows`: in a `node:22-bookworm` container on an Ubuntu runner. Builds the
-  editor, runs the Go tests, builds the Linux binary and `.deb`, and cross-compiles
+  editor, runs the Go tests, builds the Linux binary, `.deb` and AppImage, and cross-compiles
   the Windows `.exe` and NSIS installer. Debian 12 is chosen so the Linux binary's
   glibc floor stays low.
 - `macos`: universal `.app`, zipped, unsigned.
@@ -215,3 +219,17 @@ grep -rl "github.com/katalystnord/tuistudio" . --exclude-dir=.git \
 That also rewrites the module path in `go.mod`, which is intended.
 
 Upstream author attribution to Javier Alonso in `web/` is intact, as is its licence.
+
+## The AppImage
+
+`scripts/build-appimage.sh` bundles GTK (linuxdeploy-plugin-gtk) and WebKitGTK.
+WebKit starts its helpers (WebKitWebProcess, WebKitNetworkProcess) from a
+directory compiled into libwebkit2gtk under `/usr`; the bundled copy has every
+`/usr` replaced by `././` and AppRun changes into `$APPDIR/usr`, so the helpers
+come from the AppImage. AppRun also sets `LD_LIBRARY_PATH` to `usr/lib`, since
+the helpers' own library path does not reach it. The plugin forces
+`GDK_BACKEND=x11` (XWayland on Wayland desktops). Libraries on linuxdeploy's
+exclude list (X11, Wayland, fontconfig, freetype, GL, EGL, GLESv2, ALSA) come
+from the host. Proof that it works: run it in `debian:trixie-slim` with only
+those host libraries installed, on an Xvfb display shared into the container
+(`--ipc=host` for MIT-SHM), with `APPIMAGE_EXTRACT_AND_RUN=1`, and screenshot.

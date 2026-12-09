@@ -45,9 +45,18 @@ git clone https://github.com/katalystnord/tuistudio
 cd tuistudio
 make build         # wails build -tags webkit2_41, output in build/bin/
 make deb           # Debian package in build/deb/
+make appimage      # AppImage in build/appimage/
 make dev           # window with hot reload
 make test
 ```
+
+`make packages` needs only Docker: it builds the Linux binary, the `.deb` and
+the AppImage in a Debian 12 image (`scripts/linux-build.Dockerfile`), as the
+release workflow does, so they run on any distro with glibc 2.36 or newer.
+The `.deb` was checked to install on Debian 12, Debian 13 and Ubuntu 24.04.
+The AppImage carries GTK and WebKitGTK with it and was checked to start on
+Debian 13 with neither installed; like every AppImage it expects the
+desktop's own X11, Wayland, font and OpenGL libraries.
 
 `-tags webkit2_41` selects the WebKitGTK 4.1 ABI used by Ubuntu 22.04+, Debian 12+,
 Fedora 40+, Arch and openSUSE, and is ignored elsewhere. `wails doctor` reports
@@ -59,8 +68,8 @@ which only exists after the frontend build. `wails build` runs that build first.
 ## Releases
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which publishes a GitHub
-release with a Linux binary, a `.deb`, a Windows `.exe` and installer, and an
-unsigned macOS app. The macOS app needs "Open Anyway" in System Settings >
+release with a Linux binary, a `.deb`, an AppImage, a Windows `.exe` and
+installer, and an unsigned macOS app. The macOS app needs "Open Anyway" in System Settings >
 Privacy & Security on first launch.
 
 ## How the desktop app works

@@ -29,7 +29,7 @@ import {
   propTruthy,
   type Sides,
 } from '../utils/layout/node';
-import { Buffer, Modifier, Style, contains, type Color } from './cells';
+import { Buffer, Modifier, Style, contains, symbolWidth, type Color } from './cells';
 import * as kit from './kit';
 import { type Align, type Area, type Line, number, offset, width } from './kit';
 import { Theme, parseHex, toRgb, xterm256, type Rgb } from './theme';
@@ -182,10 +182,6 @@ function collectRegions(
 // ---------------------------------------------------------------- text output
 
 /** The cells a symbol takes on screen, at least one. */
-function symbolWidth(sym: string): number {
-  return Math.max(width(sym), 1);
-}
-
 /**
  * The cells as plain text, one line per row, trailing spaces kept so every row
  * is exactly the canvas width.

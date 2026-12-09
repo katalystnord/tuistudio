@@ -122,7 +122,11 @@ A port of tuistudio-rs `crates/gen`, all eight targets (Ratatui, Bubble Tea,
 Textual, Ink, OpenTUI, Blessed, tview, notcurses): `generate(target, design, opts, name, pkg, source, format?)`, `TARGETS`,
 `gaps`, `supportFiles` (the Go kit for Bubble Tea). Generators write the core's
 `drawList` steps as framework calls and never decide what a component looks
-like. `kits/` holds the Rust core's `kit.rs` and the Go kit, copied as they are
+like. Text from the design (names, handlers, the file name) goes into a
+comment or docstring only through `commentText` (`gen/text.ts`): one line,
+unable to end the comment in any target; `edge.tui` holds hostile names and
+the pty proof compiles them. A run's segments carry their width in cells,
+by `symbolWidth` (`core/cells.ts`), the rule `put` writes by. `kits/` holds the Rust core's `kit.rs` and the Go kit, copied as they are
 (imported `?raw`; the Go kit has its own `go.mod` to stay out of the root Go
 module). They came from the Rust rewrite and are maintained here now: the
 Rust kit draws inside every generated Ratatui program, so a change to how

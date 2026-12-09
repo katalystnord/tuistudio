@@ -33,6 +33,8 @@ export function edgeDesign(): Json {
 export const EDGE_ERRORS = [
   'error: gradient (Box g) style.borderStyle: expected one of single, double, rounded, bold, hidden, found "ascii"',
   'error: gradient (Box g) style.backgroundGradient: expected { type: "linear", angle, stops: [{ color, position }] }',
+  // A handler made to break generated comments if it went in raw.
+  'error: wide cut\u2028exit(2) (Button w) events.onFocus: handler "focus */ \\"\\"\\" \\\\" is not an identifier',
   'error: upward gradient (Box gv) style.backgroundGradient: expected { type: "linear", angle, stops: [{ color, position }] }',
 ];
 

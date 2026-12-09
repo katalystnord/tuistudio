@@ -5,7 +5,7 @@
 // Each run carries the cells' full style as it is once the component is
 // drawn, so drawing the runs in order gives exactly the core's screen.
 
-import { Buffer, Exec, Modifier, contains, kit, type Color, type Drawn } from '../core';
+import { Buffer, Exec, Modifier, contains, symbolWidth, type Color, type Drawn } from '../core';
 
 /** A cell's look: colours ("#rrggbb", undefined for the terminal's own) and attributes. */
 export interface Look {
@@ -51,17 +51,14 @@ export const lookKey = (l: Look) =>
   `${l.fg ?? '-'}/${l.bg ?? '-'}/${FLAGS.map((f) => (l[f] ? 1 : 0)).join('')}`;
 
 /** Text in one look. */
-export type Seg = [string, Look];
+/** Text, its look, and how many cells it takes. */
+export type Seg = [string, Look, number];
 
 /** A run of cells on one row, starting at (x, y). */
 export interface Run {
   x: number;
   y: number;
   segs: Seg[];
-}
-
-export function runWidth(r: Run): number {
-  return r.segs.reduce((n, [t]) => n + kit.width(t), 0);
 }
 
 function look(fg: Color, bg: Color, m: number): Look {
@@ -107,11 +104,13 @@ export function runs(drawn: Drawn[], width: number, height: number): Run[][] {
         while (x < width && marks.get(x, y).symbol !== UNSET) {
           const cell = screen.get(x, y);
           const sym = cell.symbol;
-          const w = Math.max(kit.width(sym), 1);
+          const w = symbolWidth(sym);
           const l = look(cell.fg, cell.bg, cell.modifier);
           const last = run.segs[run.segs.length - 1];
-          if (last && sameLook(last[1], l)) last[0] += sym;
-          else run.segs.push([sym, l]);
+          if (last && sameLook(last[1], l)) {
+            last[0] += sym;
+            last[2] += w;
+          } else run.segs.push([sym, l, w]);
           x += w;
         }
         rs.push(run);

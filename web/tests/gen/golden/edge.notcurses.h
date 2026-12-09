@@ -43,7 +43,7 @@ static inline struct edge_look edge_reversed(struct ncplane* n, long fg, long bg
 	return swapped;
 }
 
-// Draws Edge cases onto plane n with its top left corner at (y, x).
+// Draws Edge cases * / "" " \\N onto plane n with its top left corner at (y, x).
 static inline void edge_draw(struct ncplane* n, int y, int x) {
 	// The colours of the design's theme (nord) that it uses.
 	const long rgb102030 = 0x102030;
@@ -221,7 +221,7 @@ static inline void edge_draw(struct ncplane* n, int y, int x) {
 	edge_put(n, y + 10, x + 52, "│", green_style);
 	edge_put(n, y + 11, x + 52, "└───────", green_style);
 
-	// cut text: Text
+	// cut text * / "" "" " " \\N exit(1) \\.: Text
 	edge_put(n, y + 8, x + 53, "runs pa", plain);
 	edge_put(n, y + 9, x + 53, "the edg", plain);
 
@@ -236,7 +236,7 @@ static inline void edge_draw(struct ncplane* n, int y, int x) {
 	edge_put(n, y + 10, x + 20, "╎", bright_black_style);
 	edge_put(n, y + 11, x + 1, "└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘", bright_black_style);
 
-	// wide cut: Button, onClick -> openLog
+	// wide cut exit(2): Button, onClick -> openLog, onFocus -> focus * / "" " \\.
 	edge_put(n, y + 7, x + 24, "╭────╮", bold_style);
 	edge_put(n, y + 8, x + 24, "│", bold_style);
 	edge_put(n, y + 8, x + 25, "a世", bold_struck_style);

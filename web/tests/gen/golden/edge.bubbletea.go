@@ -10,17 +10,17 @@ const (
 	EdgeHeight = 14
 )
 
-// Edge holds what Edge cases shows that a program changes: one field per
+// Edge holds what Edge cases * / "" " \\N shows that a program changes: one field per
 // component with content. NewEdge gives the design's values.
 type Edge struct {
 	// WideOnGradient is wide on gradient: Text.
 	WideOnGradient string
 	// OnFill is on fill: Text.
 	OnFill string
-	// CutText is cut text: Text.
-	CutText string
-	// WideCut is wide cut: Button, onClick -> openLog.
-	WideCut Button
+	// CutTextNExit1 is cut text * / "" "" " " \\N exit(1) \\.: Text.
+	CutTextNExit1 string
+	// WideCutExit2 is wide cut exit(2): Button, onClick -> openLog, onFocus -> focus * / "" " \\..
+	WideCutExit2 Button
 	// ColouredList is coloured list: List.
 	ColouredList List
 }
@@ -30,8 +30,8 @@ func NewEdge() *Edge {
 	return &Edge{
 		WideOnGradient: "世界 café",
 		OnFill:         "über 世界 wide",
-		CutText:        "runs past the edge",
-		WideCut:        Button{Label: "a世界"},
+		CutTextNExit1:  "runs past the edge",
+		WideCutExit2:   Button{Label: "a世界"},
 		ColouredList:   List{Items: []ListItem{{Label: "one", Icon: "•"}, {Label: "two", Icon: "•"}}, Selected: 1},
 	}
 }
@@ -47,7 +47,7 @@ func (d *Edge) Draw(b *Buffer) {
 	white := &Color{0xe5, 0xe9, 0xf0}
 	yellow := &Color{0xeb, 0xcb, 0x8b}
 
-	// Edge cases: Screen
+	// Edge cases * / "" " \\N: Screen
 
 	// gradient: Box
 	b.Gradient(Area{1, 1, 12, 4}, Gradient{Angle: 90.0, Stops: []Stop{{0.0, Color{0x20, 0x30, 0x40}}, {100.0, Color{0x80, 0xc0, 0xff}}}})
@@ -72,16 +72,16 @@ func (d *Edge) Draw(b *Buffer) {
 	// off canvas: Box
 	b.Border(Border{Area: Area{52, 7, 12, 5}, Style: Style{Fg: green}, Chars: BorderSingle})
 
-	// cut text: Text
-	TextLines(d.CutText, 10, AlignStart, Style{}).Draw(b, Area{53, 8, 10, 2})
+	// cut text * / "" "" " " \\N exit(1) \\.: Text
+	TextLines(d.CutTextNExit1, 10, AlignStart, Style{}).Draw(b, Area{53, 8, 10, 2})
 
 	// log: Slot
 	b.Dashed(Area{1, 7, 20, 5}, Style{Fg: brightBlack})
 	Lines{Lines: []Line{{{"log", Style{Fg: brightBlack}}}}, H: AlignCenter, V: AlignCenter, LineAlign: AlignCenter}.Draw(b, Area{2, 8, 18, 3})
 
-	// wide cut: Button, onClick -> openLog
+	// wide cut exit(2): Button, onClick -> openLog, onFocus -> focus * / "" " \\.
 	b.Border(Border{Area: Area{24, 7, 6, 3}, Style: Style{Add: Bold}, Chars: BorderRounded})
-	d.WideCut.Lines(Style{Add: Bold | CrossedOut}).Draw(b, Area{25, 8, 4, 1})
+	d.WideCutExit2.Lines(Style{Add: Bold | CrossedOut}).Draw(b, Area{25, 8, 4, 1})
 
 	// coloured list: List
 	b.Fill(Area{32, 8, 16, 3}, Style{Bg: cyan})
@@ -109,8 +109,8 @@ type EdgePart int
 
 // The components, in drawing order (later ones are on top).
 const (
-	// EdgeEdgeCases is Edge cases: Screen.
-	EdgeEdgeCases EdgePart = iota
+	// EdgeEdgeCasesN is Edge cases * / "" " \\N: Screen.
+	EdgeEdgeCasesN EdgePart = iota
 	// EdgeGradient is gradient: Box.
 	EdgeGradient
 	// EdgeWideOnGradient is wide on gradient: Text.
@@ -125,12 +125,12 @@ const (
 	EdgeNarrowModal
 	// EdgeOffCanvas is off canvas: Box.
 	EdgeOffCanvas
-	// EdgeCutText is cut text: Text.
-	EdgeCutText
+	// EdgeCutTextNExit1 is cut text * / "" "" " " \\N exit(1) \\.: Text.
+	EdgeCutTextNExit1
 	// EdgeLog is log: Slot.
 	EdgeLog
-	// EdgeWideCut is wide cut: Button, onClick -> openLog.
-	EdgeWideCut
+	// EdgeWideCutExit2 is wide cut exit(2): Button, onClick -> openLog, onFocus -> focus * / "" " \\..
+	EdgeWideCutExit2
 	// EdgeColouredList is coloured list: List.
 	EdgeColouredList
 	// EdgeUpwardGradient is upward gradient: Box.
@@ -140,7 +140,7 @@ const (
 // Area is where the component is in the design.
 func (p EdgePart) Area() Area {
 	switch p {
-	case EdgeEdgeCases:
+	case EdgeEdgeCasesN:
 		return Area{0, 0, 60, 14}
 	case EdgeGradient:
 		return Area{1, 1, 12, 4}
@@ -156,11 +156,11 @@ func (p EdgePart) Area() Area {
 		return Area{45, 1, 12, 5}
 	case EdgeOffCanvas:
 		return Area{52, 7, 12, 5}
-	case EdgeCutText:
+	case EdgeCutTextNExit1:
 		return Area{53, 8, 10, 2}
 	case EdgeLog:
 		return Area{1, 7, 20, 5}
-	case EdgeWideCut:
+	case EdgeWideCutExit2:
 		return Area{24, 7, 6, 3}
 	case EdgeColouredList:
 		return Area{32, 8, 16, 3}
@@ -174,8 +174,8 @@ func (p EdgePart) Area() Area {
 // then the handler's name.
 func (p EdgePart) Handlers() [][2]string {
 	switch p {
-	case EdgeWideCut:
-		return [][2]string{{"onClick", "openLog"}}
+	case EdgeWideCutExit2:
+		return [][2]string{{"onClick", "openLog"}, {"onFocus", "focus */ \"\"\" \\"}}
 	}
 	return nil
 }

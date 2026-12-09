@@ -72,7 +72,7 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    that loses); Ctrl+Z in a text field undoes the design; the palette's Save
    and the tree's Copy send events nobody hears; light mode is lost on
    reload; PropertyPanel Delete ignores `locked`.
-6. **Generators:** wide characters are counted one way when drawn and
+6. Done: **Generators:** wide characters are counted one way when drawn and
    another in text output and generated runs (a regional indicator loses the
    next character); component names and handler names go into generated
    comments unescaped (a newline in a name becomes live code).

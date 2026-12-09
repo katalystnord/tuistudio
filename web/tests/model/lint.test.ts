@@ -33,7 +33,7 @@ describe('lint', () => {
     }
   });
 
-  test('edge.tui has the three errors the Rust check reports', () => {
+  test('edge.tui has the four errors it was made with', () => {
     expect(lint(edgeDesign()).map(formatProblem)).toEqual(EDGE_ERRORS);
   });
 

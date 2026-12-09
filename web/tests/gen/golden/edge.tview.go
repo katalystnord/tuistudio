@@ -13,7 +13,7 @@ import (
 const EdgeWidth = 60
 const EdgeHeight = 14
 
-// Edge is a tview primitive that draws Edge cases.
+// Edge is a tview primitive that draws Edge cases * / "" " \\N.
 type Edge struct {
 	*tview.Box
 }
@@ -216,7 +216,7 @@ func (d *Edge) Draw(screen tcell.Screen) {
 	put(52, 10, "│", greenStyle)
 	put(52, 11, "└───────", greenStyle)
 
-	// cut text: Text
+	// cut text * / "" "" " " \\N exit(1) \\.: Text
 	put(53, 8, "runs pa", tcell.StyleDefault)
 	put(53, 9, "the edg", tcell.StyleDefault)
 
@@ -231,7 +231,7 @@ func (d *Edge) Draw(screen tcell.Screen) {
 	put(20, 10, "╎", brightBlackStyle)
 	put(1, 11, "└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘", brightBlackStyle)
 
-	// wide cut: Button, onClick -> openLog
+	// wide cut exit(2): Button, onClick -> openLog, onFocus -> focus * / "" " \\.
 	put(24, 7, "╭────╮", boldStyle)
 	put(24, 8, "│", boldStyle)
 	put(25, 8, "a世", boldStrikeStyle)

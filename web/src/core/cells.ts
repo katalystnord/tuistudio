@@ -180,3 +180,14 @@ export function charWidth(ch: string): number | undefined {
   }
   return textWidth(ch);
 }
+
+/**
+ * The cells a buffer cell's symbol takes: its characters' widths added up,
+ * at least 1. The same rule `put` writes by, so whatever walks the cells
+ * (text and ANSI output, the generators' runs) steps as it did.
+ */
+export function symbolWidth(sym: string): number {
+  let w = 0;
+  for (const ch of sym) w += charWidth(ch) ?? 0;
+  return Math.max(w, 1);
+}

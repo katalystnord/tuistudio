@@ -118,3 +118,21 @@ export function uniqueWith(names: Set<string>, base: string, sep: string): strin
 export function replaceAll(s: string, from: string, to: string): string {
   return s.split(from).join(to);
 }
+
+/**
+ * Text from the design (a component or handler name, the file name) for a
+ * generated comment or docstring. It stays on one line and cannot end the
+ * comment early in any target language: control and line separator
+ * characters become spaces, a block comment's end becomes `* /`, three
+ * double quotes become `"" "` (a Python docstring), and a backslash is
+ * doubled (a Python docstring reads `\N` as an escape). Text that would
+ * still end in a backslash gets a full stop after it: in C a backslash at
+ * the end of a line comment joins the next line of code to the comment.
+ */
+export function commentText(s: string): string {
+  let t = s.replace(/[\p{Cc}\u2028\u2029]/gu, ' ');
+  t = replaceAll(replaceAll(t, '*/', '* /'), '\\', '\\\\');
+  // One pass leaves three in a row where two runs meet (six quotes).
+  while (t.includes('"""')) t = replaceAll(t, '"""', '"" "');
+  return t.endsWith('\\') ? `${t}.` : t;
+}

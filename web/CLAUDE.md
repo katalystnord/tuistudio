@@ -204,6 +204,14 @@ kit) together, and the pty tests prove they still agree.
   hover, drag (moves by the pointer's movement in cells), resize handles, drop
   line, and the red layout warning outline. Never draw a component in the DOM:
   a change in how something looks goes in the core.
+- The editor lays out and renders the design once per change:
+  `canvas/useDesignView.ts` memoises `render()` on the tree, theme and canvas
+  size and is shared by the canvas, its hit boxes (`canvas/HitBox.tsx`, which
+  read the selection through a selector) and the sidebar's layout warnings.
+  Components read stores through selectors (`useStore((s) => s.x)`) or
+  `getState()` in handlers; a whole-store `useStore()` re-renders on every
+  change. A new component comes from `newComponent` (constants) and is added
+  with `addComponent` (utils/commands.ts).
 - `tests/canvas/`: `check.ts` rasterises recorded 2D calls and compares every
   cell with the Buffer, font-independently (backgrounds, text and its colour,
   bold, italic, underline, crossed-out, wide characters, box drawing arms from

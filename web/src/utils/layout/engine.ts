@@ -63,12 +63,12 @@ export class LayoutEngine {
     return this.debugInfo.get(nodeId);
   }
 
-  /** Nodes that overflow their parent (inside its border) or got a negative size. */
   /** Whether the layout warned about `id` (it overflows its parent). */
   hasWarnings(id: string): boolean {
     return (this.debugInfo.get(id)?.warnings.length ?? 0) > 0;
   }
 
+  /** Nodes that overflow their parent (inside its border) or got a negative size. */
   getNodesWithWarnings(): string[] {
     return Array.from(this.debugInfo.entries())
       .filter(([, info]) => info.warnings.length > 0)
@@ -203,4 +203,3 @@ const LEAF_TYPES = new Set([
   'Breadcrumb',
 ]);
 
-export const layoutEngine = new LayoutEngine();

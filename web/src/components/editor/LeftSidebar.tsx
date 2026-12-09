@@ -4,22 +4,17 @@ import { useState } from 'react';
 import { Package, Layers, AlertTriangle } from 'lucide-react';
 import { ComponentPalette } from '../palette/ComponentPalette';
 import { ComponentTree } from './ComponentTree';
-import { useCanvasStore, useComponentStore, useSelectionStore } from '../../stores';
-import { layoutEngine } from '../../utils/layout';
+import { useComponentStore, useSelectionStore } from '../../stores';
+import { findNodeById } from '../../utils/treeUtils';
+import { useDesignView } from './canvas/useDesignView';
 
 type Tab = 'components' | 'layers';
 
 export function LeftSidebar() {
   const [activeTab, setActiveTab] = useState<Tab>('layers');
-  const componentStore = useComponentStore();
-  const selectionStore = useSelectionStore();
-
-  const { width, height, sizeMode } = useCanvasStore();
-
-  // The canvas lays out the same design too, but it renders after this
-  // sidebar: lay it out here, so the warnings are this design's, not the last.
-  layoutEngine.calculateLayout(componentStore.root, width, height, sizeMode === 'responsive');
-  const nodesWithWarnings = layoutEngine.getNodesWithWarnings();
+  // The same layout the canvas shows (one per change, shared).
+  const { layout, warnings: nodesWithWarnings, warned } = useDesignView();
+  const root = useComponentStore((s) => s.root);
 
   return (
     <div className="flex flex-col h-full">
@@ -55,7 +50,7 @@ export function LeftSidebar() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto min-h-0">
         {activeTab === 'components' && <ComponentPalette />}
-        {activeTab === 'layers' && <ComponentTree warningNodeIds={new Set(nodesWithWarnings)} />}
+        {activeTab === 'layers' && <ComponentTree warningNodeIds={warned} />}
       </div>
 
       {/* Warning summary — layers tab only */}
@@ -67,13 +62,13 @@ export function LeftSidebar() {
           </div>
           <div className="space-y-0.5">
             {nodesWithWarnings.slice(0, 3).map((nodeId) => {
-              const node = findNode(componentStore.root, nodeId);
-              const info = layoutEngine.getDebugInfo(nodeId);
+              const node = findNodeById(root, nodeId);
+              const info = layout?.getDebugInfo(nodeId);
               if (!node || !info) return null;
               return (
                 <button
                   key={nodeId}
-                  onClick={() => selectionStore.select(nodeId)}
+                  onClick={() => useSelectionStore.getState().select(nodeId)}
                   className="w-full text-left text-[10px] text-yellow-300 hover:text-yellow-100 truncate"
                 >
                   <span className="text-yellow-400 font-semibold">{node.name}:</span>{' '}
@@ -89,19 +84,6 @@ export function LeftSidebar() {
       )}
     </div>
   );
-}
-
-function findNode(
-  root: import('../../types').ComponentNode | null,
-  id: string
-): import('../../types').ComponentNode | null {
-  if (!root) return null;
-  if (root.id === id) return root;
-  for (const child of root.children) {
-    const found = findNode(child, id);
-    if (found) return found;
-  }
-  return null;
 }
 
 function formatWarning(warning: import('../../utils/layout').LayoutWarning): string {

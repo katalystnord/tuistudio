@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { COMPONENT_LIBRARY, CATEGORIES, getComponentsByCategory } from '../../constants/components';
-import { useComponentStore, useSelectionStore } from '../../stores';
-import type { ComponentNode } from '../../types';
+import { addComponent as addNew } from '../../utils/commands';
 import { dragStore } from '../../hooks/dragStore';
 
 export function ComponentPalette() {
@@ -13,7 +12,6 @@ export function ComponentPalette() {
     new Set(CATEGORIES.map((c) => c.id))
   );
   const [search, setSearch] = useState('');
-  const componentStore = useComponentStore();
 
   const toggleCategory = (categoryId: string) => {
     setExpandedCategories((prev) => {
@@ -27,57 +25,7 @@ export function ComponentPalette() {
     });
   };
 
-  const addComponent = (type: keyof typeof COMPONENT_LIBRARY) => {
-    const def = COMPONENT_LIBRARY[type];
-    let parentId = componentStore.root?.id;
-
-    if (!parentId) {
-      // Create root if it doesn't exist
-      const root: ComponentNode = {
-        id: 'root',
-        type: 'Box',
-        name: 'Root',
-        props: { width: 80, height: 24, theme: 'dracula' },
-        layout: {
-          type: 'flexbox',
-          direction: 'column',
-          gap: 1,
-          padding: 2,
-        },
-        style: {
-          border: true,
-          borderStyle: 'single',
-        },
-        events: {},
-        children: [],
-        locked: false,
-        hidden: false,
-        collapsed: false,
-      };
-      componentStore.setRoot(root);
-      parentId = 'root'; // Now we have a parent to add to
-    }
-
-    const newComponent: Omit<ComponentNode, 'id'> = {
-      type: def.type,
-      name: def.name,
-      props: { ...def.defaultProps },
-      layout: { ...def.defaultLayout },
-      style: { ...def.defaultStyle },
-      events: { ...def.defaultEvents },
-      children: [],
-      locked: false,
-      hidden: false,
-      collapsed: false,
-    };
-
-    const id = componentStore.addComponent(parentId, newComponent);
-
-    // Select the newly added component
-    if (id) {
-      useSelectionStore.getState().select(id);
-    }
-  };
+  const addComponent = (type: keyof typeof COMPONENT_LIBRARY) => void addNew(type);
 
   const query = search.toLowerCase().trim();
 

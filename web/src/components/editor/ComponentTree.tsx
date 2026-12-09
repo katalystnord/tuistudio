@@ -7,7 +7,7 @@ import { useComponentStore, useSelectionStore } from '../../stores';
 import type { ComponentNode } from '../../types';
 import { getComponentIcon } from './componentIcons';
 import { dragStore } from '../../hooks/dragStore';
-import { COMPONENT_LIBRARY, canHaveChildren } from '../../constants/components';
+import { canHaveChildren, newComponent } from '../../constants/components';
 import { findNodeById } from '../../utils/treeUtils';
 
 // In-memory style clipboard (module-level, shared across all TreeNodes)
@@ -87,18 +87,8 @@ function ContextMenu({ state, node, onClose }: ContextMenuProps) {
     run(() => {
       const selectedIds = Array.from(selectionStore.selectedIds);
       const idsToGroup = selectedIds.length > 1 ? selectedIds : [node.id];
-      const boxDef = COMPONENT_LIBRARY['Box'];
-      const newBoxId = componentStore.groupComponents(idsToGroup, {
-        type: 'Box',
-        name: 'Box',
-        props: { ...boxDef.defaultProps },
-        layout: { ...boxDef.defaultLayout },
-        style: { ...boxDef.defaultStyle },
-        events: { ...boxDef.defaultEvents },
-        locked: false,
-        hidden: false,
-        collapsed: false,
-      });
+      // The box's children are the grouped components (groupComponents sets them).
+      const newBoxId = componentStore.groupComponents(idsToGroup, newComponent('Box'));
       if (newBoxId) selectionStore.select(newBoxId);
     });
 
@@ -431,33 +421,19 @@ function TreeNode({
         componentStore.moveComponent(dragData.componentId, node.id);
       }
     } else if (dragData.type === 'new-component' && dragData.componentType) {
-      const def = COMPONENT_LIBRARY[dragData.componentType];
-      if (!def) return;
-
-      const newComponent: Omit<ComponentNode, 'id'> = {
-        type: def.type,
-        name: def.name,
-        props: { ...def.defaultProps },
-        layout: { ...def.defaultLayout },
-        style: { ...def.defaultStyle },
-        events: { ...def.defaultEvents },
-        children: [],
-        locked: false,
-        hidden: false,
-        collapsed: false,
-      };
+      const component = newComponent(dragData.componentType);
 
       if (insertBefore && parent) {
         // Insert before this node (as sibling)
         const index = parent.children.findIndex((c) => c.id === node.id);
-        componentStore.addComponent(parent.id, newComponent, index);
+        componentStore.addComponent(parent.id, component, index);
       } else if (insertionIndex === -1 && parent) {
         // Insert after this node (as sibling)
         const index = parent.children.findIndex((c) => c.id === node.id);
-        componentStore.addComponent(parent.id, newComponent, index + 1);
+        componentStore.addComponent(parent.id, component, index + 1);
       } else if (canHaveChildren(node.type)) {
         // Add as child of this node (only if container)
-        componentStore.addComponent(node.id, newComponent);
+        componentStore.addComponent(node.id, component);
       }
     }
 

@@ -14,6 +14,8 @@ class DragStore {
   private listeners: Set<() => void> = new Set();
   private _dragData: DragData | null = null;
   private _isDragging = false;
+  /** The component being moved on the canvas, and the cell it was taken by. */
+  grab: { id: string; cellX: number; cellY: number } | null = null;
 
   get dragData() {
     return this._dragData;

@@ -15,8 +15,8 @@ import {
 } from 'lucide-react';
 import { ComponentType } from '../../types';
 import { dragStore } from '../../hooks/dragStore';
-import { useComponentStore, useSelectionStore } from '../../stores';
-import { COMPONENT_HOTKEYS, COMPONENT_LIBRARY } from '../../constants/components';
+import { addComponent as addNew } from '../../utils/commands';
+import { COMPONENT_HOTKEYS } from '../../constants/components';
 import { getComponentIcon } from './componentIcons';
 
 type ToolbarPosition = 'TL' | 'T' | 'TR' | 'BL' | 'B' | 'BR' | 'custom';
@@ -120,8 +120,6 @@ interface ComponentToolbarProps {
 }
 
 export function ComponentToolbar({ docked = false }: ComponentToolbarProps) {
-  const componentStore = useComponentStore();
-  const selectionStore = useSelectionStore();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [position, setPosition] = useState<ToolbarPosition>('B');
@@ -172,71 +170,14 @@ export function ComponentToolbar({ docked = false }: ComponentToolbarProps) {
   }, []);
 
   // Add component directly (for keyboard shortcuts)
-  const addComponentDirectly = useCallback(
-    (type: ComponentType, groupId: string) => {
-      setActiveGroup(groupId);
+  const addComponentDirectly = useCallback((type: ComponentType, groupId: string) => {
+    setActiveGroup(groupId);
 
-      const root = componentStore.root;
-      let parentId = root?.id;
+    addNew(type, { staggered: true });
 
-      // Create root if it doesn't exist
-      if (!parentId) {
-        const newRoot: import('../../types').ComponentNode = {
-          id: 'root',
-          type: 'Screen',
-          name: 'Main Screen',
-          props: { width: 80, height: 24, theme: 'dracula' },
-          layout: {
-            type: 'absolute',
-          },
-          style: {
-            border: false,
-          },
-          events: {},
-          children: [],
-          locked: false,
-          hidden: false,
-          collapsed: false,
-        };
-        componentStore.setRoot(newRoot);
-        parentId = 'root';
-      }
-
-      const def = COMPONENT_LIBRARY[type];
-      if (def) {
-        // Calculate position with offset so components don't stack
-        const existingChildren = root?.children.length || 0;
-        const offsetX = existingChildren * 2;
-        const offsetY = existingChildren * 2;
-
-        const newComponent: Omit<import('../../types').ComponentNode, 'id'> = {
-          type: def.type,
-          name: def.name,
-          props: { ...def.defaultProps },
-          layout: {
-            ...def.defaultLayout,
-            x: offsetX,
-            y: offsetY,
-          },
-          style: { ...def.defaultStyle },
-          events: { ...def.defaultEvents },
-          children: [],
-          locked: false,
-          hidden: false,
-          collapsed: false,
-        };
-
-        const id = componentStore.addComponent(parentId, newComponent);
-        if (id) {
-          selectionStore.select(id);
-        }
-      }
-
-      // Show visual feedback
-      setTimeout(() => setActiveGroup(null), 500);
-    },
-    [componentStore, selectionStore]
-  );
+    // Show visual feedback
+    setTimeout(() => setActiveGroup(null), 500);
+  }, []);
 
   // Handle drag to reposition
   const handleDragStart = (e: React.MouseEvent) => {

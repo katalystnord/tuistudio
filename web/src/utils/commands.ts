@@ -3,9 +3,10 @@
 
 import { useComponentStore } from '../stores/componentStore';
 import { useSelectionStore } from '../stores/selectionStore';
+import { defaultScreen, newComponent } from '../constants/components';
 import { cloneNode } from './treeUtils';
 import { saveToCurrentFile } from './fileOps';
-import type { ComponentNode } from '../types';
+import type { ComponentNode, ComponentType, LayoutProps } from '../types';
 
 /** Components copied in the editor (not the system clipboard). */
 let clipboard: ComponentNode[] = [];
@@ -57,4 +58,32 @@ export function save(): void {
   void saveToCurrentFile().then((done) => {
     if (!done) saveAs();
   });
+}
+
+/**
+ * Adds a new component of `type` and selects it: into `parent` (the root if
+ * not given) at `index` (the end if not given). `staggered` places it a
+ * little down and right of the parent's last child, so components added in
+ * a row do not stack; `layout` sets layout values. Returns its id, or '' if it could not be added.
+ */
+export function addComponent(
+  type: ComponentType,
+  {
+    parent,
+    index,
+    staggered = false,
+    layout = {},
+  }: { parent?: string; index?: number; staggered?: boolean; layout?: Partial<LayoutProps> } = {}
+): string {
+  const store = useComponentStore.getState();
+  if (!store.root) store.setRoot(defaultScreen());
+  const root = useComponentStore.getState().root!;
+  const parentId = parent ?? root.id;
+  if (staggered) {
+    const step = (store.getComponent(parentId) ?? root).children.length * 2;
+    layout = { ...layout, x: step, y: step };
+  }
+  const id = useComponentStore.getState().addComponent(parentId, newComponent(type, layout), index);
+  if (id) useSelectionStore.getState().select(id);
+  return id;
 }

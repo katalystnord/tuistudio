@@ -587,3 +587,40 @@ export function componentForKey(key: string): ComponentType | undefined {
   }
   return undefined;
 }
+
+/** A new component of `type` as the library defines it, without an id. */
+export function newComponent(
+  type: ComponentType,
+  layout: Partial<import('../types').LayoutProps> = {}
+): Omit<import('../types').ComponentNode, 'id'> {
+  const def = COMPONENT_LIBRARY[type];
+  return {
+    type: def.type,
+    name: def.name,
+    props: { ...def.defaultProps },
+    layout: { ...def.defaultLayout, ...layout },
+    style: { ...def.defaultStyle },
+    events: { ...def.defaultEvents },
+    children: [],
+    locked: false,
+    hidden: false,
+    collapsed: false,
+  };
+}
+
+/** The root a new, empty design starts with. */
+export function defaultScreen(): import('../types').ComponentNode {
+  return {
+    id: 'root',
+    type: 'Screen',
+    name: 'Main Screen',
+    props: { width: 80, height: 24, theme: 'dracula' },
+    layout: { type: 'absolute' },
+    style: { border: false },
+    events: {},
+    children: [],
+    locked: false,
+    hidden: false,
+    collapsed: false,
+  };
+}

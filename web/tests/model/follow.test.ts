@@ -10,7 +10,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 const confirm = vi.fn(() => true);
 window.confirm = confirm;
 
-const { fileChanged, hasUnsavedChanges, loadTuiText } = await import('../../src/utils/fileOps');
+const { fileChanged, hasUnsavedChanges, loadTuiText, saveToCurrentFile, saveTuiData } =
+  await import('../../src/utils/fileOps');
 const { useComponentStore } = await import('../../src/stores/componentStore');
 const { useSelectionStore } = await import('../../src/stores/selectionStore');
 
@@ -91,5 +92,48 @@ describe('following the open file', () => {
     await fileChanged(text, 'dashboard.tui');
     expect(confirm).not.toHaveBeenCalled();
     expect(title()).toBe('Mine');
+  });
+
+  test('undo does not go back across an open', () => {
+    useComponentStore.getState().updateProps(titleId(), { content: 'Before' });
+    expect(loadTuiText(changedOnDisk('Opened'))).toBe(true);
+    useComponentStore.getState().undo();
+    expect(title()).toBe('Opened');
+  });
+
+  test('a newer change saved while the question is open is the one loaded', async () => {
+    useComponentStore.getState().updateProps(titleId(), { content: 'Mine' });
+    confirm.mockImplementationOnce(() => {
+      void fileChanged(changedOnDisk('Newer'), 'dashboard.tui');
+      return true;
+    });
+    await fileChanged(changedOnDisk('Older'), 'dashboard.tui');
+    expect(title()).toBe('Newer');
+    // and the newer text is not asked about again
+    await fileChanged(changedOnDisk('Newer'), 'dashboard.tui');
+    expect(confirm).toHaveBeenCalledOnce();
+  });
+
+  test('a poll during a save by the editor is not a change', async () => {
+    let onDisk = text;
+    const handle = {
+      name: 'dashboard.tui',
+      getFile: async () => ({ lastModified: 1, text: async () => onDisk }),
+      createWritable: async () => ({
+        write: async (data: string) => {
+          onDisk = data;
+          // the browser's poll reads the file while the save is under way
+          await fileChanged(onDisk, 'dashboard.tui');
+        },
+        close: async () => {},
+      }),
+    };
+    (window as unknown as { showSaveFilePicker: unknown }).showSaveFilePicker = async () => handle;
+    await saveTuiData(text, 'dashboard.tui');
+    useComponentStore.getState().updateProps(titleId(), { content: 'Mine' });
+    expect(await saveToCurrentFile()).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(title()).toBe('Mine');
+    expect(hasUnsavedChanges()).toBe(false);
   });
 });

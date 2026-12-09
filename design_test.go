@@ -201,3 +201,33 @@ func TestDialogs(t *testing.T) {
 		t.Errorf("darwin: default %q", q.DefaultButton)
 	}
 }
+
+// The page names the file it has open when it saves. Opening a file the page
+// then rejects (not a valid design) leaves Go watching that file; saving
+// must still go to the page's file, not over the rejected one. A file the
+// user never chose is refused.
+func TestSaveGoesToThePagesFile(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.tui"), filepath.Join(dir, "b.tui")
+	for _, p := range []string{a, b} {
+		if err := os.WriteFile(p, []byte("was "+filepath.Base(p)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f := &designFile{every: time.Hour}
+	t.Cleanup(f.close)
+	f.track(a, []byte("was a.tui")) // opened and loaded
+	f.track(b, []byte("was b.tui")) // opened, but the page rejected it
+	if _, err := f.saveTo(a, "saved"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(a); string(got) != "saved" {
+		t.Errorf("a.tui holds %q", got)
+	}
+	if got, _ := os.ReadFile(b); string(got) != "was b.tui" {
+		t.Errorf("the rejected file was overwritten: %q", got)
+	}
+	if _, err := f.saveTo(filepath.Join(dir, "other.tui"), "x"); err == nil {
+		t.Error("saved to a file the user never chose")
+	}
+}

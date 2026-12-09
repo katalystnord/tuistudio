@@ -59,7 +59,7 @@ and each fix gets a test that fails when it is undone. Worked in this order:
    arguments).
 2. Done: **Responsive canvas size crashed the editor** (Canvas.tsx effect looped:
    "Maximum update depth exceeded").
-3. **Files:** opening a file the page then rejects leaves Go tracking it, so
+3. Done: **Files:** opening a file the page then rejects leaves Go tracking it, so
    Ctrl+S overwrites it; undo goes back across Open (and Ctrl+S then writes
    the old tree into the new file); a change on disk during the reload
    question is lost; in the browser a poll can take the app's own save for

@@ -27,6 +27,9 @@ const watchInterval = 500 * time.Millisecond
 type designFile struct {
 	mu   sync.Mutex
 	path string
+	// Every file the user opened or chose through a native dialog, or named
+	// on the command line: the only files SaveDesign may write.
+	chosen map[string]bool
 	// The content last read or written by the app: a change to anything
 	// else is someone else's.
 	known []byte
@@ -47,6 +50,10 @@ func (f *designFile) track(path string, content []byte) {
 	if f.stop != nil {
 		close(f.stop)
 	}
+	if f.chosen == nil {
+		f.chosen = map[string]bool{}
+	}
+	f.chosen[path] = true
 	f.path, f.known, f.stop = path, content, make(chan struct{})
 	every := f.every
 	if every == 0 {
@@ -102,6 +109,27 @@ func (f *designFile) poll(path string, stop chan struct{}, seen []byte) ([]byte,
 		f.emit(DesignChanged, OpenedFile{Path: path, Content: string(data)})
 	}
 	return data, true
+}
+
+// saveTo makes path the open design if it is not, then saves content to it.
+// path must be a file the user chose: the page names the file it has open
+// (it may have rejected a file it was given since), but cannot write
+// anywhere else.
+func (f *designFile) saveTo(path, content string) (string, error) {
+	f.mu.Lock()
+	open, chosen := f.path, f.chosen[path]
+	f.mu.Unlock()
+	if path != open {
+		if !chosen {
+			return "", errors.New(path + " was not opened in the editor")
+		}
+		data, err := os.ReadFile(path)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+		f.track(path, data)
+	}
+	return f.write(content)
 }
 
 // write saves content to the open design.
@@ -166,9 +194,11 @@ func (d *Desktop) StartupDesign() (OpenedFile, error) {
 	return OpenedFile{}, nil
 }
 
-// SaveDesign writes content to the open design and returns its path.
-func (d *Desktop) SaveDesign(content string) (string, error) {
-	return d.design.write(content)
+// SaveDesign writes content to path, the design the page has open, and
+// returns the path. path must be a file the user opened or saved through a
+// native dialog or named on the command line.
+func (d *Desktop) SaveDesign(path, content string) (string, error) {
+	return d.design.saveTo(path, content)
 }
 
 // SaveDesignAs asks where to save, writes content there and makes it the

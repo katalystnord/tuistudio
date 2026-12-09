@@ -17,6 +17,8 @@ interface ComponentState {
 
   // Actions - Tree manipulation
   setRoot: (root: ComponentNode | null) => void;
+  /** A design opened from a file: a new tree with a fresh undo history. */
+  loadRoot: (root: ComponentNode) => void;
   addComponent: (parentId: string, component: Omit<ComponentNode, 'id'>, index?: number) => string;
   removeComponent: (id: string) => void;
   updateComponent: (id: string, updates: Partial<ComponentNode>) => void;
@@ -60,6 +62,15 @@ export const useComponentStore = create<ComponentState>((set, get) => ({
       components: flattenTree(root),
     });
     get().saveHistory();
+  },
+
+  loadRoot: (root) => {
+    set({
+      root,
+      components: flattenTree(root),
+      history: [[cloneNode(root)]],
+      historyIndex: 0,
+    });
   },
 
   // Add component

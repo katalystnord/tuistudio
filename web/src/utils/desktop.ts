@@ -20,7 +20,7 @@ interface DesktopBinding {
   ShowMessage(title: string, message: string): Promise<void>;
   OpenDesign(): Promise<OpenedFile>;
   StartupDesign(): Promise<OpenedFile>;
-  SaveDesign(content: string): Promise<string>;
+  SaveDesign(path: string, content: string): Promise<string>;
   SaveDesignAs(suggestedName: string, content: string): Promise<string>;
   CloseDesign(): Promise<void>;
   AskReload(path: string): Promise<boolean>;
@@ -119,9 +119,12 @@ export async function startupDesign(): Promise<OpenedFile | null> {
   return f.path ? f : null;
 }
 
-/** Write the open design. Returns its path. */
-export function saveDesign(content: string): Promise<string> {
-  return desktop().SaveDesign(content);
+/**
+ * Write the design the page has open, at `path` (a file the user opened or
+ * saved through a dialog). Returns its path.
+ */
+export function saveDesign(path: string, content: string): Promise<string> {
+  return desktop().SaveDesign(path, content);
 }
 
 /** Save dialog, then write; the file becomes the open design. Null if cancelled. */

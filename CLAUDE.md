@@ -197,7 +197,10 @@ the page as the `design:changed` event. The watcher reads under the lock the
 app holds while saving, so its own save never comes back as a change, and it
 sends a change only once two rounds read the same bytes, so a file another
 program is still writing is not sent half written. Every write is atomic
-(`fileio.go`: a temporary file renamed over the target, permissions kept). `fileOps.ts` then loads it (keeping the
+(`fileio.go`: a temporary file renamed over the target, permissions kept).
+`SaveDesign(path, content)` takes the path of the file the page has open, so
+a file Go opened but the page rejected is never written; it accepts only a
+file the user opened, saved through a dialog or named on the command line. `fileOps.ts` then loads it (keeping the
 selection), or asks first through `AskReload` when the editor has unsaved
 changes. Ctrl/Cmd+S writes straight to the open file, Ctrl/Cmd+Shift+S asks
 where. In Chrome and Edge the same works through the File System Access handle,

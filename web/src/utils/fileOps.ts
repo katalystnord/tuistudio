@@ -80,17 +80,23 @@ function saved(json: string): void {
 export async function saveToCurrentFile(): Promise<boolean> {
   const data = buildTuiData();
   if (!data) return false;
+  // Before writing: a browser poll that reads the file while it is being
+  // written must see the editor's own save, not someone else's change.
+  const before = lastSeen;
+  lastSeen = data.json;
   try {
     if (isDesktop() && current.path) {
-      await saveDesign(data.json);
+      await saveDesign(current.path, data.json);
     } else if (current.handle) {
       const w = await current.handle.createWritable();
       await w.write(data.json);
       await w.close();
     } else {
+      lastSeen = before;
       return false;
     }
   } catch (err) {
+    lastSeen = before;
     await showMessage(`Failed to save file: ${err}`);
     return true;
   }
@@ -153,7 +159,7 @@ export function loadTuiText(text: string): boolean {
     const data = JSON.parse(text);
     if (data.version === '1' && data.tree) {
       opened = data;
-      useComponentStore.getState().setRoot(data.tree);
+      useComponentStore.getState().loadRoot(data.tree);
       if (data.meta?.theme) useThemeStore.getState().setTheme(data.meta.theme);
       useSelectionStore.getState().clearSelection();
       savedTree = treeText();
@@ -205,24 +211,39 @@ export async function openTuiFile(): Promise<void> {
 /** The open file's text as last read or written by the editor. */
 let lastSeen: string | null = null;
 let asking = false;
+/** The newest text that arrived while the question was open. */
+let arrived: string | null = null;
 
 /**
  * The open file changed on disk to `text`: load it, or, if the editor has
  * unsaved changes, ask first. Exported for tests.
  */
 export async function fileChanged(text: string, name: string): Promise<void> {
-  if (text === lastSeen || asking) return;
+  if (asking) {
+    arrived = text;
+    return;
+  }
+  if (text === lastSeen) return;
   lastSeen = text;
   if (hasUnsavedChanges()) {
     asking = true;
+    arrived = null;
+    let load: boolean;
     try {
-      const load = isDesktop()
+      load = isDesktop()
         ? await askReload(name)
         : window.confirm(`${name} changed on disk. Load it and lose your unsaved changes?`);
-      if (!load) return;
     } finally {
       asking = false;
     }
+    // A newer version saved while the question was open: the answer is
+    // about the file, so it applies to the newest text.
+    if (arrived !== null) {
+      text = arrived;
+      lastSeen = text;
+      arrived = null;
+    }
+    if (!load) return;
   }
   const selected = [...useSelectionStore.getState().selectedIds];
   if (loadTuiText(text)) {

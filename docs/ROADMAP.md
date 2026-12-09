@@ -129,8 +129,16 @@ Found while making the website's example designs (2026-12-09), not fixed yet:
 - Done 2026-12-09: a Text dropped the spaces each line starts with
   (`"  Start / end"` drew as `Start / end`); fixed in the core and the Rust
   and Go kits together, with a Text in `edge.tui` that the pty proof checks.
-- `align: center` in a column Box does not centre a Text that has no width;
-  `width: fill` with `align: "center"` on the Text does.
+- Done 2026-12-09: `align: center` and `end` placed children across the
+  widest child, not the Box (a Button under a wider Text sat near the
+  left). A Box that does not wrap now has one line as deep as itself, as in
+  CSS; no sample design's boxes changed.
+- **Needs David's decision:** a Text with no width is at least 10 cells
+  wide (`autosize.ts`, from the Rust rewrite), so a centred `"hello"` is
+  drawn at the start of a centred 10-cell box, 2 or 3 cells left of centre.
+  Dropping the floor changes the golden boxes of most sample designs, like
+  the Checkbox width above; `width: fill` with `align: "center"` on the
+  Text centres it today.
 - A Tree with `height: fill` is drawn centred vertically in its box.
 - Opening a design does not set the canvas to its Screen's width and height;
   the canvas stays 80x25. The CLI `check` and `render` also use 80x25 unless

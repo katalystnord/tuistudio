@@ -148,6 +148,27 @@ describe('fixes', () => {
     ]);
   });
 
+  test('align places children across the whole Box when it does not wrap', () => {
+    // A column 60 wide: "Hi" is 10 wide (a Text's least), centred at 25; the
+    // wider Text at 24. Both used to be centred across the widest child.
+    const c = lay(column({ align: 'center' }, [text('a', 'Hi'), text('b', 'Hello world!')]));
+    expect(rect(c, 'a')).toEqual([25, 0, 10, 1]);
+    expect(rect(c, 'b')).toEqual([24, 1, 12, 1]);
+    expect(rect(lay(column({ align: 'end' }, [text('a', 'Hi')])), 'a')[0]).toBe(50);
+    // A row 20 deep: end puts a one-line Text on the last row.
+    expect(rect(lay(column({ direction: 'row', align: 'end' }, [text('a', 'Hi')])), 'a')[1]).toBe(
+      19
+    );
+    // Wrapped lines are still as deep as their deepest child.
+    const w = lay(
+      column({ direction: 'row', wrap: true, align: 'center' }, [
+        text('s', 'Hi'),
+        node('tall', 'Box', { width: 4, height: 3 }, { type: 'none' }, {}),
+      ])
+    );
+    expect(rect(w, 's')[1]).toBe(1);
+  });
+
   test('overflow is measured inside the border', () => {
     // 19 rows fit in the 20-row box but not inside its 18-row border.
     const e = lay(column({}, [text('t', 'x', { height: 19 })], { border: true }));

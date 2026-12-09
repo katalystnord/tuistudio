@@ -93,7 +93,11 @@ export function calculateFlexboxLayout(
     const share =
       fillCount > 0 && remaining > 0 ? Math.max(Math.floor(remaining / fillCount), 1) : 1;
     const sizes = fixed.map((s) => s ?? share);
-    const lineCross = line.reduce((m, i) => Math.max(m, items[i][0]), 0);
+    // A Box that does not wrap has one line, as deep as the Box (CSS's
+    // single-line flex container), so `align` places children across the
+    // whole Box; wrapped lines are as deep as their deepest child.
+    const deepest = line.reduce((m, i) => Math.max(m, items[i][0]), 0);
+    const lineCross = wrap ? deepest : Math.max(crossAvail, deepest);
 
     const free = mainSize - sizes.reduce((s, v) => s + v, 0) - totalGap;
     const { spacing, offset } = justifySpacing(justify, free, line.length);

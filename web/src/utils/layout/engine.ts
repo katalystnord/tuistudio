@@ -1,6 +1,6 @@
 // The layout engine: where every component of a design goes, in cells.
 //
-// The rules (2026-12-09), each with a test in __tests__/layout.test.ts:
+// The rules (2026-12-09), each with a test in tests/layout/layout.test.ts:
 // - A child whose size is `auto` or unset takes its natural size (a Text its
 //   text, a Button its label), clamped to the space there is; it used to get
 //   1 cell across the cross axis.
@@ -13,9 +13,12 @@
 // - A Text's height follows its wrapped lines; text is measured in terminal
 //   columns, not UTF-16 units.
 // - Overflow is measured inside the parent's border.
+// - `align: center` and `end` place children across the whole Box when it
+//   does not wrap (they used to be placed across the widest child only).
 //
-// The same rules were proven in the Rust rewrite; __tests__/fixed-golden.json
-// holds its boxes for the sample designs, and the tests require these to match.
+// The rules before the last were proven in the Rust rewrite, which first wrote
+// tests/layout/fixed-golden.json, the boxes of the sample designs; the tests
+// require these to match.
 
 import type { ComponentNode } from '../../types';
 import type { ComputedLayout, LayoutBox, LayoutDebugInfo } from './types';

@@ -2,6 +2,53 @@
 
 All notable changes to TUIStudio are documented here.
 
+## [0.4.0] - 2026-12-09
+
+The first release from github.com/katalystnord/tuistudio.
+
+### Added
+
+- **Desktop app** for Linux (AppImage, `.deb` or a plain binary), Windows
+  (installer or portable `.exe`) and macOS (universal app, not signed yet),
+  with native file dialogs.
+- **Follows the open file**: Ctrl/Cmd+S saves to the open file,
+  Ctrl/Cmd+Shift+S asks where. When the file changes on disk, for example
+  because a coding agent edited it, the editor loads it, and asks first if
+  there are unsaved changes. In the desktop app, and in Chrome and Edge.
+- **Cell canvas**: the canvas shows the exact terminal cells the design
+  produces, with box drawing, wide characters and the theme's colours.
+- **Code for eight frameworks**: Ratatui, Bubble Tea, tview, Textual, Ink,
+  OpenTUI, Blessed and notcurses. Each is tested by compiling the generated
+  program, running it in a pseudo-terminal and comparing every cell with the
+  canvas. Ratatui and Bubble Tea code holds the design's data in a struct and
+  says which component is under a mouse click and which handler it names.
+  The export panel lists anything a framework cannot draw.
+- **Text, ANSI (16, 256 or true colour) and HTML export**, from the same
+  renderer.
+- **`tuistudio` command and `tuistudio-mcp` MCP server** (built from the
+  source with `npm run build:cli`): render, inspect, check, edit, generate
+  (with `--watch`), components and schema.
+- **Design checks**: a strict JSON Schema for `.tui` files
+  (`schema/tui-v1.schema.json`) and problems named by component and field,
+  with did-you-mean hints. Saving keeps keys the editor does not know.
+- **Slot component**: an area the program draws itself.
+- **Examples** in `examples/`, and a website with the editor in the browser:
+  https://katalystnord.github.io/tuistudio/
+
+### Changed
+
+- **Layout**: `auto` sizes are natural sizes, children sit inside their
+  parent's border, `align: stretch` stretches, padding counts per side, and
+  text is measured in terminal columns.
+
+### Known issues
+
+See "Found while making the website's example designs" in `docs/ROADMAP.md`,
+among them: a Checkbox, Radio or Toggle without a width is 20 cells wide, and
+opening a design does not set the canvas to the Screen's size.
+
+---
+
 ## [0.3.6] - 2026-02-22
 
 ### Added

@@ -349,7 +349,7 @@ function AboutModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src={darkMode ? '/logo-tui-studio_dark.svg' : '/logo-tui-studio_light.svg'}
+          src={darkMode ? `${import.meta.env.BASE_URL}logo-tui-studio_dark.svg` : `${import.meta.env.BASE_URL}logo-tui-studio_light.svg`}
           alt="TUIStudio"
           className="w-16 h-16"
         />
@@ -842,7 +842,7 @@ export function Toolbar() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-0.5">
             <img
-              src={themeStore.darkMode ? '/logo-tui-studio_dark.svg' : '/logo-tui-studio_light.svg'}
+              src={themeStore.darkMode ? `${import.meta.env.BASE_URL}logo-tui-studio_dark.svg` : `${import.meta.env.BASE_URL}logo-tui-studio_light.svg`}
               alt="TUIStudio"
               className="w-7 h-7"
             />

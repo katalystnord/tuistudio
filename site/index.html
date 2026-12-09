@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUIStudio: design terminal user interfaces visually</title>
+    <meta
+      name="description"
+      content="A visual designer for terminal user interfaces. Lay out a TUI on a canvas of real terminal cells and generate the code for Ratatui, Bubble Tea, tview, Textual, Ink, OpenTUI, Blessed or notcurses."
+    />
+    <link rel="icon" type="image/svg+xml" href="img/favicon-black.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="img/favicon-white.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="style.css" />
+    <meta property="og:title" content="TUIStudio" />
+    <meta property="og:description" content="Design terminal user interfaces visually, then generate the code." />
+    <meta property="og:image" content="img/editor.png" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="./"><img src="img/logo.svg" alt="" width="28" height="28" />TUIStudio</a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#targets">Targets</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/katalystnord/tuistudio">GitHub</a>
+        <a class="button small" href="app/">Open the editor</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="tag"><span class="dot"></span>Free and open source, MIT licence</p>
+        <h1>Design terminal UIs<br /><span class="accent">on real terminal cells.</span></h1>
+        <p class="lead">
+          Lay out a TUI on a canvas that shows exactly the cells a terminal will draw, then generate
+          the code for your framework. Built to sit next to your editor and your coding agent for the
+          whole life of a program, not just its first screen.
+        </p>
+        <div class="actions">
+          <a class="button" href="app/">Open in your browser</a>
+          <a class="button ghost" href="#download">Download the app</a>
+        </div>
+        <figure class="shot">
+          <img src="img/editor.png" alt="The TUIStudio editor with a dashboard design on the canvas" />
+        </figure>
+      </section>
+
+      <section id="features" class="features">
+        <h2>What it does</h2>
+        <div class="grid">
+          <article>
+            <h3>What you see is what the terminal draws</h3>
+            <p>
+              The canvas is a grid of terminal cells, with box drawing, wide characters and your
+              theme's colours. Layout measures text in terminal columns, so CJK and accents line up.
+            </p>
+          </article>
+          <article>
+            <h3>Layout that behaves</h3>
+            <p>
+              Flexbox, grid and absolute layout in cells. Children sit inside their parent's border,
+              text wraps to its box, <code>fill</code>, <code>auto</code> and <code>stretch</code> do
+              what they say, and anything that overflows is flagged.
+            </p>
+          </article>
+          <article>
+            <h3>Code you can work with</h3>
+            <p>
+              Generated code turns the design into a struct of its data: the text, items, selection and
+              values a program changes, plus what is under a mouse click and which handler the design
+              names for it. Regenerate when the design changes; your code stays yours.
+            </p>
+          </article>
+          <article>
+            <h3>Made for agentic coding</h3>
+            <p>
+              You shape the interface; an agent such as Claude Code reads the <code>.tui</code> file as a
+              spec and wires it into the program. Designs are plain JSON in your repository, diffable
+              and reviewable.
+            </p>
+          </article>
+          <article>
+            <h3>Twenty components</h3>
+            <p>
+              Screens, boxes, grids and modals; buttons, inputs, checkboxes, radios, selects and
+              toggles; text, spinners and progress bars; tables, lists and trees; menus, tabs and
+              breadcrumbs.
+            </p>
+          </article>
+          <article>
+            <h3>Ten themes</h3>
+            <p>
+              Dracula, Nord, Tokyo Night, Monokai, Gruvbox, Solarized and more. Colours are named by
+              ANSI slot, so a design follows the user's terminal theme.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="targets" class="targets">
+        <h2>Frameworks</h2>
+        <p class="lead small">One design, code for the terminal UI library you already use.</p>
+        <ul class="chips">
+          <li><b>Ratatui</b><span>Rust</span></li>
+          <li><b>Bubble Tea</b><span>Go</span></li>
+          <li><b>tview</b><span>Go</span></li>
+          <li><b>Textual</b><span>Python</span></li>
+          <li><b>Ink</b><span>TypeScript</span></li>
+          <li><b>OpenTUI</b><span>TypeScript</span></li>
+          <li><b>Blessed</b><span>Node.js</span></li>
+          <li><b>notcurses</b><span>C</span></li>
+        </ul>
+      </section>
+
+      <section id="download" class="download">
+        <h2>Download</h2>
+        <p class="lead small">
+          The desktop app adds native file dialogs. The editor also runs in any modern browser.
+        </p>
+        <div class="grid three">
+          <article>
+            <h3>Linux</h3>
+            <p>An AppImage that runs on any recent distribution, a <code>.deb</code> for Debian and Ubuntu, or a plain binary.</p>
+          </article>
+          <article>
+            <h3>Windows</h3>
+            <p>An installer or a portable <code>.exe</code> for 64-bit Windows 10 and 11.</p>
+          </article>
+          <article>
+            <h3>macOS</h3>
+            <p>A universal app for Apple silicon and Intel. It is not signed yet: allow it once in System Settings, Privacy &amp; Security.</p>
+          </article>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://github.com/katalystnord/tuistudio/releases/latest">Latest release</a>
+          <a class="button ghost" href="app/">Or open it in your browser</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        TUIStudio is free software under the
+        <a href="https://github.com/katalystnord/tuistudio/blob/main/LICENSE">MIT licence</a>.
+        <a href="https://github.com/katalystnord/tuistudio">Source, issues and credits</a> on GitHub.
+      </p>
+    </footer>
+  </body>
+</html>

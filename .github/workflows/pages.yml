@@ -1,0 +1,58 @@
+# The website on GitHub Pages: the landing page in site/ and the editor
+# itself under app/ (built from web/ with relative paths, so it works under
+# any path). Deploys only while the repository is public: a Pages site of a
+# private repository is public, and the site waits for the launch.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'web/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the editor
+        working-directory: web
+        env:
+          VITE_APP_VERSION: web
+        run: |
+          npm ci
+          npx tsc -b
+          npx vite build --base ./ --outDir ../_site/app --emptyOutDir
+
+      - name: Add the landing page
+        run: cp -r site/. _site/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

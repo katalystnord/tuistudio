@@ -107,8 +107,8 @@ edits, all or nothing, a port of edit.rs), `inspect.ts`, `describe.ts`
 `TuiFile` loader's checks and messages), `json.ts` and `serde.ts`
 (serde_json's parser and messages, line and column included) and `rust.ts`
 (Rust's `{:?}` quoting). Tests: `tests/model/edit.test.ts`,
-`inspect.test.ts`, `tests/cli/` (against a freshly built bundle; the
-`rust.test.ts` comparison runs with `TUISTUDIO_RS=<tuistudio-rs>`).
+`inspect.test.ts`, `tests/cli/` (against a freshly built bundle). Output
+matched the Rust CLI byte for byte before the Rust rewrite was dropped.
 
 ### Component Library (`src/constants/components.ts`)
 
@@ -122,12 +122,16 @@ Textual, Ink, OpenTUI, Blessed, tview, notcurses): `generate(target, design, opt
 `drawList` steps as framework calls and never decide what a component looks
 like. `kits/` holds the Rust core's `kit.rs` and the Go kit, copied as they are
 (imported `?raw`; the Go kit has its own `go.mod` to stay out of the root Go
-module). Refresh them from tuistudio-rs when the Rust kit changes.
+module). They came from the Rust rewrite and are maintained here now: the
+Rust kit draws inside every generated Ratatui program, so a change to how
+something looks goes into `src/core/kit.ts` and `kits/kit.rs` (and the Go
+kit) together, and the pty tests prove they still agree.
 
-- `tests/gen/golden.test.ts`: output equal byte for byte to the Rust CLI's
-  (`golden/`, refreshed with `TUISTUDIO_RS=<path> npx vitest run
-  tests/gen/golden.test.ts`). The Rust generators run rustfmt and gofmt; so
-  do the tests (`tests/gen/format.ts`); the browser cannot, so its code is as
+- `tests/gen/golden.test.ts`: output equal byte for byte to `golden/` (first
+  written by the Rust CLI, which these generators matched; after a deliberate
+  generator change, `UPDATE_GOLDEN=1 npx vitest run tests/gen/golden.test.ts`
+  rewrites them, then review the diff). Ratatui and Bubble Tea code goes
+  through rustfmt and gofmt; so do the tests (`tests/gen/format.ts`); the browser cannot, so its code is as
   written (it compiles and draws the same). The other six take no formatter
   and are also compared unformatted. `.prettierignore` leaves `golden/` alone.
 - `tests/gen/*.pty.test.ts`: every sample design and `edge.tui` compiled into

@@ -113,9 +113,9 @@ prints to stdout, which is the MCP channel).
   its own field order (and its `Map::remove` reorders keys).
 - Tests: `tests/cli/cli.test.ts` and `mcp.test.ts` (ports of the Rust
   tests, run against a fresh bundle) and `tests/model/edit.test.ts`,
-  `inspect.test.ts`. `TUISTUDIO_RS=<tuistudio-rs> npx vitest run
-  tests/cli/rust.test.ts` builds the Rust binaries and compares output byte
-  for byte on every sample design.
+  `inspect.test.ts`. The output was compared byte for byte with the Rust
+  binaries on every sample design (2026-12-09) before the Rust rewrite was
+  dropped; this tree is now the only implementation.
 
 Desktop app (Go 1.25+, Node 20+, Wails CLI v2, Linux: `libgtk-3-dev
 libwebkit2gtk-4.1-dev`):

@@ -2,12 +2,12 @@
 
 ## Plan (David, 2026-12-09)
 
-A Rust rewrite with an egui editor was tried from 2026-12-08 (local
-`../tuistudio-rs`; its GitHub repo and forge mirror were deleted). Its core,
+A Rust rewrite with an egui editor was tried from 2026-12-08. Its core,
 generators and tools worked and were proven, but its GUI did not come close to
 this editor's polish, so this program stays the product and the rewrite's
-results are carried over into it, in TypeScript. When that is done,
-tuistudio-rs is deleted and this repo goes public with a GitHub Pages site.
+results were carried over into it, in TypeScript. Done 2026-12-09: this repo
+went public with a GitHub Pages site and released 0.4.0, and the Rust rewrite
+was deleted entirely (what it had that this editor lacks is listed below).
 
 Steps, in order (each: implement, test with a case that fails when broken on
 purpose, document, commit, push):
@@ -48,6 +48,32 @@ purpose, document, commit, push):
    generated program embeds, so it waits for a decision.
 7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in
    a browser), then make the repo public.
+
+Carried over from the Rust rewrite before it was deleted (2026-12-09). Its
+egui editor had these, and this editor does not yet:
+
+- **A list of the project's designs**: every `.tui` file in the project (the
+  nearest folder above the design with a `.git`, or a folder given), skipping
+  dependencies and build output, with a dot on one that appeared or changed
+  while you were elsewhere, such as a screen an agent just made.
+- **Problems under the canvas**: what `check` finds (lint and overflow),
+  listed below the canvas while you edit; clicking one selects the component.
+- **More in the export panel**: text with its legend (`tuistudio render`'s
+  output) and the spec (`tuistudio inspect`'s), beside text, ANSI and code.
+
+Its notes on rules still open:
+
+- Layout: no flex shrink (children that do not fit overflow and are
+  reported, rather than squeezed); margin is added to x and y and does not
+  push siblings apart.
+- Rendering: content is clipped to its box, as a terminal clips. A horizontal
+  Menu supports `justify` start, center and end; the space-* values draw as
+  start. Text wraps by character, not by grapheme cluster, so emoji with
+  variation selectors or ZWJ sequences may measure wrong (not tested yet).
+- Measured with Ratatui 0.30: its `Layout` differs from these flex rules for
+  most justify values (centre 3888 of 7350 cases, space-around 6132,
+  space-between 3777, start and end 487, start with a fill child 154), which
+  is why generated code places boxes itself instead of using `Layout`.
 
 Found while making the website's example designs (2026-12-09), not fixed yet:
 

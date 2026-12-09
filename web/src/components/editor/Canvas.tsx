@@ -107,9 +107,13 @@ export function Canvas() {
     return () => window.removeEventListener('toolbar-docked-changed', handleDockedChange);
   }, []);
 
-  // Responsive canvas sizing
+  // Responsive canvas sizing: fit the viewport, and follow it when it
+  // changes size (window resize, sidebars, zoom).
+  const sizeMode = canvasStore.sizeMode;
+  const zoom = canvasStore.zoom;
+  const setCanvasSize = canvasStore.setCanvasSize;
   useEffect(() => {
-    if (canvasStore.sizeMode !== 'responsive') {
+    if (sizeMode !== 'responsive') {
       return;
     }
 
@@ -126,20 +130,16 @@ export function Canvas() {
       const cellHeight = 16;
 
       // Calculate columns and rows that fit
-      const cols = Math.floor(availableWidth / (cellWidth * canvasStore.zoom));
-      const rows = Math.floor(availableHeight / (cellHeight * canvasStore.zoom));
-
-      // Update canvas size
-      canvasStore.setCanvasSize(
-        Math.max(10, Math.min(200, cols)),
-        Math.max(10, Math.min(100, rows))
-      );
+      const cols = Math.floor(availableWidth / (cellWidth * zoom));
+      const rows = Math.floor(availableHeight / (cellHeight * zoom));
+      setCanvasSize(cols, rows);
     };
 
     updateCanvasSize();
-    window.addEventListener('resize', updateCanvasSize);
-    return () => window.removeEventListener('resize', updateCanvasSize);
-  }, [canvasStore, canvasStore.sizeMode, canvasStore.zoom, root]);
+    const observer = new ResizeObserver(updateCanvasSize);
+    if (viewportRef.current) observer.observe(viewportRef.current);
+    return () => observer.disconnect();
+  }, [sizeMode, zoom, setCanvasSize]);
 
   // Keyboard navigation for selected components
   useEffect(() => {

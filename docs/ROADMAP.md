@@ -49,6 +49,47 @@ purpose, document, commit, push):
 7. **Website:** GitHub Pages: a landing page and the editor itself (it runs in
    a browser), then make the repo public.
 
+## Review, 2026-12-09
+
+Four read-only reviews (renderer and generators; model, CLI and MCP; editor
+UI; Go, build and CI). Every item is checked in the code before it is fixed,
+and each fix gets a test that fails when it is undone. Worked in this order:
+
+1. Done: the Go side (watcher races, atomic writes, dialogs, AppImage
+   arguments).
+2. Done: **Responsive canvas size crashed the editor** (Canvas.tsx effect looped:
+   "Maximum update depth exceeded").
+3. **Files:** opening a file the page then rejects leaves Go tracking it, so
+   Ctrl+S overwrites it; undo goes back across Open (and Ctrl+S then writes
+   the old tree into the new file); a change on disk during the reload
+   question is lost; in the browser a poll can take the app's own save for
+   someone else's.
+4. **Undo:** a resize drag, arrow nudges, multi-delete and paste fill the
+   50-step history one entry per mousemove or component; moving a component
+   down within its parent lands one slot too far; paste loses a Box's fixed
+   size.
+5. **Keys and commands:** two hotkey maps disagree (Help documents the one
+   that loses); Ctrl+Z in a text field undoes the design; the palette's Save
+   and the tree's Copy send events nobody hears; light mode is lost on
+   reload; PropertyPanel Delete ignores `locked`.
+6. **Generators:** wide characters are counted one way when drawn and
+   another in text output and generated runs (a regional indicator loses the
+   next character); component names and handler names go into generated
+   comments unescaped (a newline in a name becomes live code).
+7. **MCP and CLI:** an MCP render has no size limit (65535x65535 exhausts
+   memory); large request ids come back changed; wrong JSON-RPC error codes;
+   edit reports existing errors as warnings; a `__proto__` key in an edit is
+   lost; `generate` can write over the design; CLI `new` does not create the
+   folder; `save` uses a fixed temporary name.
+8. **Refactor:** shared generator helpers in one module (now imported from
+   sibling generators); one command layer for the CLI and the MCP server;
+   lint and schema from one set of key lists; one wrap; one render and
+   layout per change in the editor, with store selectors; delete the dead
+   code the reviews listed; split Canvas.tsx, Toolbar.tsx and
+   PropertyPanel.tsx; Prettier over the tree and in CI; the release workflow
+   with read-only default permissions, Go from go.mod and lint and tests
+   before a tag.
+
 Carried over from the Rust rewrite before it was deleted (2026-12-09). Its
 egui editor had these, and this editor does not yet:
 

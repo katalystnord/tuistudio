@@ -31,7 +31,7 @@ interface CanvasState {
   setGridSize: (size: number) => void;
 }
 
-export const useCanvasStore = create<CanvasState>((set) => ({
+export const useCanvasStore = create<CanvasState>((set, get) => ({
   // Initial state - default terminal size
   width: 80,
   height: 25,
@@ -44,11 +44,12 @@ export const useCanvasStore = create<CanvasState>((set) => ({
   gridSize: 1,
 
   // Set canvas size
+  // Unchanged sizes do not notify: the responsive canvas sets the size from an
+  // effect, and a notification that changes nothing would run it again.
   setCanvasSize: (width, height) => {
-    set({
-      width: Math.max(10, Math.min(200, width)),
-      height: Math.max(10, Math.min(100, height)),
-    });
+    const w = Math.max(10, Math.min(200, width));
+    const h = Math.max(10, Math.min(100, height));
+    if (w !== get().width || h !== get().height) set({ width: w, height: h });
   },
 
   // Set size mode

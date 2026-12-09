@@ -8,6 +8,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { render, toText, type Design } from '../../src/core';
 import { LayoutEngine } from '../../src/utils/layout';
 import type { ComponentNode } from '../../src/types';
 
@@ -18,6 +19,8 @@ function lay(root: Json, width = 80, height = 25) {
   engine.calculateLayout(root as unknown as ComponentNode, width, height, false);
   return engine;
 }
+
+const design = (tree: Json) => ({ version: '1', tree }) as unknown as Design;
 
 function rect(e: LayoutEngine, id: string) {
   const l = e.getLayout(id);
@@ -128,6 +131,20 @@ describe('fixes', () => {
   test("a Text's height follows its wrapped lines", () => {
     expect(rect(lay(column({}, [text('t', 'aaa bbb ccc ddd', { width: 7 })])), 't')).toEqual([
       0, 0, 7, 2,
+    ]);
+  });
+
+  test("a Text's height is the lines drawn: an empty one shows \"Text\"", () => {
+    // Two columns: the placeholder "Text" is drawn as "Te" and "xt".
+    expect(rect(lay(column({}, [text('t', '', { width: 2 })])), 't')).toEqual([0, 0, 2, 2]);
+    const drawn = render(design(column({}, [text('t', '', { width: 2 })])), {
+      width: 60,
+      height: 20,
+      responsive: false,
+    });
+    expect(toText(drawn.buffer).split('\n').slice(0, 2)).toEqual([
+      'Te' + ' '.repeat(58),
+      'xt' + ' '.repeat(58),
     ]);
   });
 

@@ -1,7 +1,8 @@
 // The size a component wants on its own: what `auto` (or no size) means.
 
 import type { ComponentNode } from '../../types';
-import { textWidth, wrap } from './measure';
+import { textLines } from '../../core/kit';
+import { textWidth } from './measure';
 import {
   borderSides,
   cellsProp,
@@ -212,7 +213,8 @@ export function naturalHeight(n: ComponentNode, width: number): number {
   if (n.type === 'Text') {
     const frame = horizontal(borderSides(n)) + horizontal(paddingSides(n));
     const inner = Math.max(width - frame, 1);
-    const lines = wrap(propStr(n, 'content') ?? '', Math.floor(inner)).length;
+    // The lines the renderer draws (core/kit.ts), so height and drawing agree.
+    const lines = textLines(propStr(n, 'content') ?? '', Math.floor(inner)).length;
     return lines + vertical(borderSides(n)) + vertical(paddingSides(n));
   }
   return autoHeight(n);

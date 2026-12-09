@@ -172,7 +172,7 @@ function collectRegions(
       width: w,
       height: h,
       hidden,
-      overflow: layout.getNodesWithWarnings().includes(n.id),
+      overflow: layout.hasWarnings(n.id),
       events,
     });
   }

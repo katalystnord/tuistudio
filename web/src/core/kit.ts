@@ -273,10 +273,17 @@ export function wrap(text: string, columns: number): string[] {
   return out;
 }
 
+/**
+ * The lines a Text shows in `columns` columns: its content wrapped, or
+ * "Text" when it is empty. The layout counts these for a Text's height.
+ */
+export function textLines(content: string, columns: number): string[] {
+  return wrap(content === '' ? 'Text' : content, Math.max(columns, 1));
+}
+
 /** A Text's content wrapped to the box's width (`width`), aligned. */
 export function text(content: string, columns: number, align: Align, style: Style): Lines {
-  const c = content === '' ? 'Text' : content;
-  const lines = wrap(c, Math.max(columns, 1)).map((l): Line => [[l, style]]);
+  const lines = textLines(content, columns).map((l): Line => [[l, style]]);
   return new Lines(lines, align, 'center', align);
 }
 

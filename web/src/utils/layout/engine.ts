@@ -64,6 +64,11 @@ export class LayoutEngine {
   }
 
   /** Nodes that overflow their parent (inside its border) or got a negative size. */
+  /** Whether the layout warned about `id` (it overflows its parent). */
+  hasWarnings(id: string): boolean {
+    return (this.debugInfo.get(id)?.warnings.length ?? 0) > 0;
+  }
+
   getNodesWithWarnings(): string[] {
     return Array.from(this.debugInfo.entries())
       .filter(([, info]) => info.warnings.length > 0)

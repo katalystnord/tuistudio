@@ -29,9 +29,9 @@ jobs:
       # Debian 12 ships WebKitGTK 4.1; Vite 7 needs Node 20.19+.
       image: node:22-bookworm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -93,7 +93,7 @@ jobs:
           cp build/bin/TUIStudio-amd64-installer.exe "release/TUIStudio-${VERSION}-windows-amd64-setup.exe"
           ls -l release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-windows
           path: release/
@@ -101,13 +101,13 @@ jobs:
   macos:
     runs-on: ${{ inputs.mac_runner || 'macos-15-intel' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -142,7 +142,7 @@ jobs:
           ditto -c -k --keepParent build/bin/TUIStudio.app "release/TUIStudio-${VERSION}-macos-universal.zip"
           ls -l release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: release/
@@ -154,7 +154,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release
           merge-multiple: true

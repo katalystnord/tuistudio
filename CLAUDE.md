@@ -247,10 +247,15 @@ Project files use a `.tui` JSON format (version, theme, component tree).
 Home: `https://github.com/katalystnord/tuistudio`. Its history starts fresh from the
 rewritten tree (2026-09-27), so it contains no commit with the old shell.
 
-**Full history is private and must stay off GitHub.** It includes the unlicensed
-shell. It lives in the private Forgejo repo `git.katalyst.now/katalystnord/tuistudio`
-(the `forgejo` remote; `main` and tag `archive/pre-publish`, 11 commits). Never push
-`forgejo/main`, the archive tag or any commit from them to `origin`.
+Releases are built and published on GitHub, and nowhere else.
+
+The forge (`git.katalyst.now`) holds two private repos and builds nothing:
+
+- `katalystnord/tuistudio`: a pull mirror of GitHub. Never push to it.
+- `katalystnord/tuistudio-old` (the `archive` remote): the original 11-commit
+  history, tag `archive/pre-publish`. It includes the unlicensed shell, so it
+  must stay off GitHub: never push it, the archive tag or any commit from it
+  to `origin` (push tags by name, never `--tags`).
 
 `.github/workflows/release.yml` (written fresh, not from the old shell) runs on `v*`
 tags and by hand:
@@ -268,10 +273,9 @@ SHA-256 before running them (a mismatch deletes the file and stops). The
 `.deb` ships `usr/share/mime/packages/tuistudio.xml`, so `*.tui` opens in
 TUIStudio (registered by shared-mime-info's dpkg trigger; checked on Debian 12).
 
-Every `linux-windows` step up to the artifact upload was run locally with
-`forgejo-runner exec -W .github/workflows/release.yml -j linux-windows -E
-workflow_dispatch -i node:22-bookworm` (act-based, Docker). `upload-artifact`,
-`macos` and `publish` only run on GitHub.
+To test a workflow change, run it on GitHub: `gh workflow run release.yml
+--ref main` builds every file as artifacts and publishes nothing (`publish`
+runs on tags only). Last run by hand: 2026-12-10, all jobs green.
 
 `web/.github/dependabot.yml` sits in a subdirectory, so GitHub ignores it.
 

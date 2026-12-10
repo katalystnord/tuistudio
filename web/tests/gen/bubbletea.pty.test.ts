@@ -25,7 +25,7 @@ function build(samples: Sample[]): string {
   rmSync(join(DIR, 'ui'), { recursive: true, force: true });
   write(
     join(DIR, 'go.mod'),
-    'module bubbletea-check\n\ngo 1.24\n\nrequire (\n\tcharm.land/bubbletea/v2 v2.2.0\n\tcharm.land/lipgloss/v2 v2.1.1\n)\n'
+    'module bubbletea-check\n\ngo 1.26.0\n\nrequire (\n\tcharm.land/bubbletea/v2 v2.2.0\n\tcharm.land/lipgloss/v2 v2.1.1\n)\n'
   );
   for (const [name, text] of supportFiles('bubbletea', 'ui')) write(join(DIR, 'ui', name), text);
   let cases = '';

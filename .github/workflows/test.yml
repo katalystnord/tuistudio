@@ -68,7 +68,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
+      # No lock file to key a cache on, so a cache would never refresh.
       - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
       - uses: oven-sh/setup-bun@v2
       - name: notcurses
         run: |

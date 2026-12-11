@@ -2,6 +2,53 @@
 
 All notable changes to TUIStudio are documented here.
 
+## [0.5.0] - 2026-12-11
+
+### Added
+
+- **Save As** in the app menu (Ctrl/Cmd+Shift+S).
+- **`.tui` files open in TUIStudio** after installing the `.deb`.
+
+### Changed
+
+- **The Screen's size is the design's size**: the canvas follows the
+  Screen's width and height when you open, edit or undo, and "Custom" sets
+  them. `tuistudio` and `tuistudio-mcp` draw at the Screen's size unless
+  given one.
+- **A Text, Checkbox, Radio or Toggle without a width is as wide as it
+  draws**: no more cut-off labels, and short centred text is centred.
+- **Faster editing**: the design is laid out once per change, not six
+  times, and not at all when the selection changes.
+
+### Fixed
+
+- **Several selected components**: the property panel, Duplicate and
+  Delete changed only the first; they change all of them now, as one undo
+  step.
+- **Menus and keys**: the menu's Copy and Paste did nothing, Save opened
+  Save As, the command palette's Save and the layer tree's Copy did
+  nothing, and two hotkey tables disagreed (r added a Radio while Help
+  said Box). Ctrl+Z in a text field undid the design, not the typing.
+- **Undo**: a resize drag filled the history with one step per mouse
+  move; it is one step now, as are nudges, multi-delete and paste. Undo
+  no longer goes back across Open.
+- **Files**: a file the editor could not read was overwritten by the next
+  Ctrl+S; a change on disk while the reload question was open was lost;
+  saves are atomic, so a crash never leaves half a design.
+- **The Responsive canvas size** crashed the editor.
+- **Layout**: a Text dropped the spaces its lines start with;
+  `align: center` and `end` placed children across the widest child, not
+  the Box; a Tree with room to spare was drawn centred; a narrow empty Text was
+  laid out one line high but drawn over two.
+- **Generated code**: a component or handler name could break the
+  generated program (a newline or `*/` in a name); now it cannot, in all
+  eight frameworks.
+- **`tuistudio-mcp`**: a huge render size ran the server out of memory
+  (sizes are 1 to 1000 now), and long numeric request ids came back
+  rounded. `tuistudio render | head` no longer ends with an error.
+
+---
+
 ## [0.4.0] - 2026-12-09
 
 The first release from github.com/katalystnord/tuistudio.
@@ -45,7 +92,8 @@ The first release from github.com/katalystnord/tuistudio.
 
 See "Found while making the website's example designs" in `docs/ROADMAP.md`,
 among them: a Checkbox, Radio or Toggle without a width is 20 cells wide, and
-opening a design does not set the canvas to the Screen's size.
+opening a design does not set the canvas to the Screen's size (both fixed
+in 0.5.0).
 
 ---
 

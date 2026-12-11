@@ -88,20 +88,20 @@ func (d *Gallery) Draw(b *Buffer) {
 	d.Button.Lines(Style{Fg: white, Add: Bold}).Draw(b, Area{27, 5, 8, 1})
 
 	// Checkbox: Checkbox, onChange -> handleChange
-	d.Checkbox.Lines(CheckLook{On: "✓", Off: " ", Open: "[", Close: "]", OnColor: green, OffColor: white, LabelColor: white}, Style{Fg: white}).Draw(b, Area{52, 4, 20, 1})
+	d.Checkbox.Lines(CheckLook{On: "✓", Off: " ", Open: "[", Close: "]", OnColor: green, OffColor: white, LabelColor: white}, Style{Fg: white}).Draw(b, Area{52, 4, 10, 1})
 
 	// Radio: Radio, onChange -> handleChange
-	d.Radio.Lines(CheckLook{On: "●", Off: "○", Open: "(", Close: ")", OnColor: green, OffColor: white, LabelColor: white}, Style{Fg: white}).Draw(b, Area{0, 8, 20, 1})
+	d.Radio.Lines(CheckLook{On: "●", Off: "○", Open: "(", Close: ")", OnColor: green, OffColor: white, LabelColor: white}, Style{Fg: white}).Draw(b, Area{0, 8, 10, 1})
 
 	// Select: Select, onChange -> handleChange
 	b.Border(Border{Area: Area{26, 8, 20, 3}, Style: Style{Fg: white}, Chars: BorderSingle})
 	d.Select.Lines(Style{Fg: white}, Style{Fg: brightBlack}).Draw(b, Area{27, 9, 18, 1})
 
 	// Toggle: Toggle, onChange -> handleChange
-	d.Toggle.Lines(Style{Fg: white}, green).Draw(b, Area{52, 8, 20, 1})
+	d.Toggle.Lines(Style{Fg: white}, green).Draw(b, Area{52, 8, 11, 1})
 
 	// Text: Text
-	TextLines(d.Text, 10, AlignStart, Style{Fg: white}).Draw(b, Area{0, 12, 10, 1})
+	TextLines(d.Text, 4, AlignStart, Style{Fg: white}).Draw(b, Area{0, 12, 4, 1})
 
 	// Spinner: Spinner
 	Lines{Lines: []Line{{{"⣾ Loading...", Style{Fg: white}}}}, H: AlignCenter, V: AlignCenter}.Draw(b, Area{26, 12, 20, 1})
@@ -218,15 +218,15 @@ func (p GalleryPart) Area() Area {
 	case GalleryButton:
 		return Area{26, 4, 10, 3}
 	case GalleryCheckbox:
-		return Area{52, 4, 20, 1}
+		return Area{52, 4, 10, 1}
 	case GalleryRadio:
-		return Area{0, 8, 20, 1}
+		return Area{0, 8, 10, 1}
 	case GallerySelect:
 		return Area{26, 8, 20, 3}
 	case GalleryToggle:
-		return Area{52, 8, 20, 1}
+		return Area{52, 8, 11, 1}
 	case GalleryText:
-		return Area{0, 12, 10, 1}
+		return Area{0, 12, 4, 1}
 	case GallerySpinner:
 		return Area{26, 12, 20, 1}
 	case GalleryProgressBar:

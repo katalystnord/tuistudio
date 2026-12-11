@@ -61,18 +61,18 @@ def draw() -> list[Strip]:
     put(1, 3, ("└──────────────────────┘", WHITE_STYLE))
 
     # auto-row: Box
-    put(1, 5, ("┌────────────────────────────────────────┐", WHITE_STYLE))
+    put(1, 5, ("┌───────────────────────────────────┐", WHITE_STYLE))
     put(1, 6, ("│", WHITE_STYLE))
-    put(42, 6, ("│", WHITE_STYLE))
+    put(37, 6, ("│", WHITE_STYLE))
     put(1, 7, ("│", WHITE_STYLE))
-    put(42, 7, ("│", WHITE_STYLE))
+    put(37, 7, ("│", WHITE_STYLE))
     put(1, 8, ("│", WHITE_STYLE))
-    put(42, 8, ("│", WHITE_STYLE))
+    put(37, 8, ("│", WHITE_STYLE))
     put(1, 9, ("│", WHITE_STYLE))
-    put(42, 9, ("│", WHITE_STYLE))
+    put(37, 9, ("│", WHITE_STYLE))
     put(1, 10, ("│", WHITE_STYLE))
-    put(42, 10, ("│", WHITE_STYLE))
-    put(1, 11, ("└────────────────────────────────────────┘", WHITE_STYLE))
+    put(37, 10, ("│", WHITE_STYLE))
+    put(1, 11, ("└───────────────────────────────────┘", WHITE_STYLE))
 
     # Button: Button, onClick -> handleClick
     put(3, 7, ("╭─────────╮", WHITE_BOLD_STYLE))

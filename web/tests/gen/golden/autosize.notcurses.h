@@ -70,18 +70,18 @@ static inline void autosize_draw(struct ncplane* n, int y, int x) {
 	autosize_put(n, y + 3, x + 1, "└──────────────────────┘", white_style);
 
 	// auto-row: Box
-	autosize_put(n, y + 5, x + 1, "┌────────────────────────────────────────┐", white_style);
+	autosize_put(n, y + 5, x + 1, "┌───────────────────────────────────┐", white_style);
 	autosize_put(n, y + 6, x + 1, "│", white_style);
-	autosize_put(n, y + 6, x + 42, "│", white_style);
+	autosize_put(n, y + 6, x + 37, "│", white_style);
 	autosize_put(n, y + 7, x + 1, "│", white_style);
-	autosize_put(n, y + 7, x + 42, "│", white_style);
+	autosize_put(n, y + 7, x + 37, "│", white_style);
 	autosize_put(n, y + 8, x + 1, "│", white_style);
-	autosize_put(n, y + 8, x + 42, "│", white_style);
+	autosize_put(n, y + 8, x + 37, "│", white_style);
 	autosize_put(n, y + 9, x + 1, "│", white_style);
-	autosize_put(n, y + 9, x + 42, "│", white_style);
+	autosize_put(n, y + 9, x + 37, "│", white_style);
 	autosize_put(n, y + 10, x + 1, "│", white_style);
-	autosize_put(n, y + 10, x + 42, "│", white_style);
-	autosize_put(n, y + 11, x + 1, "└────────────────────────────────────────┘", white_style);
+	autosize_put(n, y + 10, x + 37, "│", white_style);
+	autosize_put(n, y + 11, x + 1, "└───────────────────────────────────┘", white_style);
 
 	// Button: Button, onClick -> handleClick
 	autosize_put(n, y + 7, x + 3, "╭─────────╮", white_bold_style);

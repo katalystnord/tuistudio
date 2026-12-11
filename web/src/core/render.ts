@@ -14,7 +14,7 @@
 
 import type { ComponentNode } from '../types';
 import { LayoutEngine } from '../utils/layout/engine';
-import { buttonParts } from '../utils/layout/autosize';
+import { buttonParts, checkParts, toggleLabel } from '../utils/layout/autosize';
 import {
   borderSides,
   hasBorder,
@@ -758,53 +758,25 @@ class Painter {
       case 'Checkbox':
       case 'Radio': {
         const isBox = kind === 'Checkbox';
-        const [onKey, offKey, onDefault, offDefault, onColor, offColor, brackets] = isBox
-          ? ([
-              'checkedIcon',
-              'uncheckedIcon',
-              '✓',
-              ' ',
-              'checkedColor',
-              'uncheckedColor',
-              ['[', ']'],
-            ] as const)
-          : ([
-              'selectedIcon',
-              'unselectedIcon',
-              '●',
-              '○',
-              'selectedColor',
-              'unselectedColor',
-              ['(', ')'],
-            ] as const);
-        const icon = (key: string, dflt: string) => {
-          const v = props[key];
-          return typeof v === 'string' && v !== '' ? v : dflt;
-        };
+        const parts = checkParts(n);
         const look: kit.CheckLook = {
-          on: icon(onKey, onDefault),
-          off: icon(offKey, offDefault),
-          brackets: props.showBrackets !== false ? [brackets[0], brackets[1]] : undefined,
-          onColor: this.color(styleStr(n, onColor) ?? 'green'),
-          offColor: this.color(styleStr(n, offColor) ?? 'white'),
+          on: parts.on,
+          off: parts.off,
+          brackets: parts.brackets,
+          onColor: this.color(styleStr(n, isBox ? 'checkedColor' : 'selectedColor') ?? 'green'),
+          offColor: this.color(
+            styleStr(n, isBox ? 'uncheckedColor' : 'unselectedColor') ?? 'white'
+          ),
           labelColor: this.color(styleStr(n, 'labelColor') ?? 'white'),
         };
-        const label = propStr(n, 'label');
-        data = {
-          kind: 'check',
-          check: {
-            checked: propTruthy(n, 'checked'),
-            label: label !== undefined && label !== '' ? label : isBox ? 'Checkbox' : 'Option',
-          },
-          look,
-        };
+        data = { kind: 'check', check: { checked: parts.checked, label: parts.label }, look };
         break;
       }
 
       case 'Toggle':
         data = {
           kind: 'toggle',
-          toggle: { on: propTruthy(n, 'checked'), label: propStr(n, 'label') ?? '' },
+          toggle: { on: propTruthy(n, 'checked'), label: toggleLabel(n) },
           onColor: this.color('green'),
         };
         break;

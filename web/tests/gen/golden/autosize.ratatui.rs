@@ -194,7 +194,7 @@ impl Widget for &MainScreen {
         .draw(buf, area, kit::Area::new(2, 2, 22, 1));
 
         // auto-row: Box
-        let auto_row = at(area, 1, 5, 42, 7);
+        let auto_row = at(area, 1, 5, 37, 7);
         Block::bordered()
             .border_style(Style::new().fg(palette::WHITE))
             .render(auto_row, buf);
@@ -226,11 +226,11 @@ impl Widget for &MainScreen {
         // Text: Text
         kit::text(
             &self.text,
-            10,
+            5,
             kit::Align::Start,
             Style::new().fg(palette::WHITE),
         )
-        .draw(buf, area, kit::Area::new(31, 7, 10, 2));
+        .draw(buf, area, kit::Area::new(31, 7, 5, 2));
 
         // auto-col: Box
         // Partly off the 80x25 canvas: drawn cell by cell.
@@ -313,21 +313,21 @@ impl Widget for &MainScreen {
         // Partly off the 80x25 canvas: drawn cell by cell.
         kit::text(
             &self.text_2,
-            10,
+            6,
             kit::Align::Start,
             Style::new().fg(palette::WHITE),
         )
-        .draw(buf, area, kit::Area::new(3, 30, 10, 1));
+        .draw(buf, area, kit::Area::new(3, 30, 6, 1));
 
         // Text: Text
         // Partly off the 80x25 canvas: drawn cell by cell.
         kit::text(
             &self.text_3,
-            10,
+            6,
             kit::Align::Start,
             Style::new().fg(palette::WHITE),
         )
-        .draw(buf, area, kit::Area::new(8, 33, 10, 1));
+        .draw(buf, area, kit::Area::new(8, 33, 6, 1));
     }
 }
 
@@ -383,16 +383,16 @@ impl Part {
         let (x, y, w, h) = match self {
             Part::MainScreen => (0, 0, 80, 24),
             Part::Menubar => (1, 1, 24, 3),
-            Part::AutoRow => (1, 5, 42, 7),
+            Part::AutoRow => (1, 5, 37, 7),
             Part::Button => (3, 7, 11, 3),
             Part::Button2 => (15, 7, 15, 3),
-            Part::Text => (31, 7, 10, 2),
+            Part::Text => (31, 7, 5, 2),
             Part::AutoCol => (1, 13, 22, 14),
             Part::List => (2, 14, 14, 5),
             Part::Tree => (2, 19, 20, 7),
-            Part::AutoAbsolute => (1, 28, 19, 8),
-            Part::Text2 => (3, 30, 10, 1),
-            Part::Text3 => (8, 33, 10, 1),
+            Part::AutoAbsolute => (1, 28, 15, 8),
+            Part::Text2 => (3, 30, 6, 1),
+            Part::Text3 => (8, 33, 6, 1),
         };
         at(area, x, y, w, h)
     }

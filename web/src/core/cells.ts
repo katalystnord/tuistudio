@@ -5,7 +5,7 @@
 // Colours are "#rrggbb" strings; `undefined` is Ratatui's `Color::Reset`, the
 // terminal's own colour.
 
-import { textWidth } from '../utils/layout/measure';
+import stringWidth from 'string-width';
 
 /** A colour: "#rrggbb", or undefined for the terminal's default. */
 export type Color = string | undefined;
@@ -178,7 +178,7 @@ export function charWidth(ch: string): number | undefined {
     if (cp < first) break;
     if (cp <= last) return w;
   }
-  return textWidth(ch);
+  return stringWidth(ch);
 }
 
 /**

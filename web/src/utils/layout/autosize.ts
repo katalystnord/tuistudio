@@ -71,6 +71,25 @@ export function buttonParts(n: ComponentNode) {
   };
 }
 
+/** A Checkbox's or Radio's icons, brackets and label, as drawn. */
+export function checkParts(n: ComponentNode) {
+  const isBox = n.type === 'Checkbox';
+  const icon = (key: string, dflt: string) => propStr(n, key) || dflt;
+  return {
+    on: isBox ? icon('checkedIcon', '✓') : icon('selectedIcon', '●'),
+    off: isBox ? icon('uncheckedIcon', ' ') : icon('unselectedIcon', '○'),
+    brackets:
+      n.props?.showBrackets !== false
+        ? ((isBox ? ['[', ']'] : ['(', ')']) as [string, string])
+        : undefined,
+    checked: propTruthy(n, 'checked'),
+    label: propStr(n, 'label') || (isBox ? 'Checkbox' : 'Option'),
+  };
+}
+
+/** A Toggle's label, as drawn. */
+export const toggleLabel = (n: ComponentNode) => propStr(n, 'label') || 'Toggle';
+
 const childW = (c: ComponentNode) => cellsProp(c, 'width') ?? autoWidth(c);
 const childH = (c: ComponentNode) => cellsProp(c, 'height') ?? autoHeight(c);
 const gapOf = (n: ComponentNode) => layoutNum(n, 'gap') ?? 0;
@@ -149,9 +168,19 @@ export function autoWidth(n: ComponentNode): number {
       if (b.iconRight) w += textWidth(b.iconRight) + 1;
       return w + border;
     }
+    // As wide as the line they draw: the icon, a space and the label.
+    case 'Checkbox':
+    case 'Radio': {
+      const c = checkParts(n);
+      const icon = c.checked ? c.on : c.off;
+      const brackets = c.brackets ? 2 : 0;
+      return brackets + textWidth(icon) + 1 + textWidth(c.label) + pad2 + border;
+    }
+    case 'Toggle':
+      return 4 + 1 + textWidth(toggleLabel(n)) + pad2 + border;
     case 'Text': {
       const content = propStr(n, 'content') ?? '';
-      return max(content.split('\n').map(textWidth), 10) + border;
+      return max(content.split('\n').map(textWidth), 1) + border;
     }
     default:
       return 20;

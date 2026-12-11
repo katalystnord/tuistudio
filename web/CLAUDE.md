@@ -49,7 +49,7 @@ them. A new rule needs a test that fails when the rule is broken on purpose.
 - `engine.ts`: Orchestrates layout calculation; dispatches to flexbox, grid, or absolute sub-engines.
 - `flexbox.ts` / `grid.ts` / `absolute.ts`: Individual layout algorithm implementations.
 - `autosize.ts`: natural (`auto`) sizes; `node.ts`: reading props, padding (per
-  side) and border sides; `measure.ts`: text width in terminal columns. A Text's height is the
+  side) and border sides; `measure.ts`: text width in terminal columns, each character as `put` writes it (`charWidth`), so a box as wide as its text holds it. A Text's height is the
   number of lines the renderer draws (`kit.textLines`), one wrap for both.
 - The rules (2026-12-09, listed at the top of `engine.ts`): auto and unset sizes
   are natural, children sit inside the parent's border, `align: stretch`

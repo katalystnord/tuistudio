@@ -46,18 +46,18 @@ export class Autosize extends Renderable {
 		put(1, 3, '└──────────────────────┘', whiteStyle);
 
 		// auto-row: Box
-		put(1, 5, '┌────────────────────────────────────────┐', whiteStyle);
+		put(1, 5, '┌───────────────────────────────────┐', whiteStyle);
 		put(1, 6, '│', whiteStyle);
-		put(42, 6, '│', whiteStyle);
+		put(37, 6, '│', whiteStyle);
 		put(1, 7, '│', whiteStyle);
-		put(42, 7, '│', whiteStyle);
+		put(37, 7, '│', whiteStyle);
 		put(1, 8, '│', whiteStyle);
-		put(42, 8, '│', whiteStyle);
+		put(37, 8, '│', whiteStyle);
 		put(1, 9, '│', whiteStyle);
-		put(42, 9, '│', whiteStyle);
+		put(37, 9, '│', whiteStyle);
 		put(1, 10, '│', whiteStyle);
-		put(42, 10, '│', whiteStyle);
-		put(1, 11, '└────────────────────────────────────────┘', whiteStyle);
+		put(37, 10, '│', whiteStyle);
+		put(1, 11, '└───────────────────────────────────┘', whiteStyle);
 
 		// Button: Button, onClick -> handleClick
 		put(3, 7, '╭─────────╮', whiteBoldStyle);

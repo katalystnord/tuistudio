@@ -33,40 +33,40 @@ export function Autosize() {
 
 			{/* auto-row: Box */}
 			<Box position="absolute" left={1} top={5}>
-				<Text><Text {...whiteStyle}>{'┌────────────────────────────────────────┐'}</Text></Text>
+				<Text><Text {...whiteStyle}>{'┌───────────────────────────────────┐'}</Text></Text>
 			</Box>
 			<Box position="absolute" left={1} top={6}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={42} top={6}>
+			<Box position="absolute" left={37} top={6}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
 			<Box position="absolute" left={1} top={7}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={42} top={7}>
+			<Box position="absolute" left={37} top={7}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
 			<Box position="absolute" left={1} top={8}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={42} top={8}>
+			<Box position="absolute" left={37} top={8}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
 			<Box position="absolute" left={1} top={9}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={42} top={9}>
+			<Box position="absolute" left={37} top={9}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
 			<Box position="absolute" left={1} top={10}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
-			<Box position="absolute" left={42} top={10}>
+			<Box position="absolute" left={37} top={10}>
 				<Text><Text {...whiteStyle}>{'│'}</Text></Text>
 			</Box>
 			<Box position="absolute" left={1} top={11}>
-				<Text><Text {...whiteStyle}>{'└────────────────────────────────────────┘'}</Text></Text>
+				<Text><Text {...whiteStyle}>{'└───────────────────────────────────┘'}</Text></Text>
 			</Box>
 
 			{/* Button: Button, onClick -> handleClick */}

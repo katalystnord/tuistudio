@@ -302,7 +302,7 @@ impl Widget for &MainScreen {
             },
             Style::new().fg(palette::WHITE),
         )
-        .draw(buf, area, kit::Area::new(52, 4, 20, 1));
+        .draw(buf, area, kit::Area::new(52, 4, 10, 1));
 
         // Radio: Radio, onChange -> handleChange
         kit::check(
@@ -317,7 +317,7 @@ impl Widget for &MainScreen {
             },
             Style::new().fg(palette::WHITE),
         )
-        .draw(buf, area, kit::Area::new(0, 8, 20, 1));
+        .draw(buf, area, kit::Area::new(0, 8, 10, 1));
 
         // Select: Select, onChange -> handleChange
         let select = at(area, 26, 8, 20, 3);
@@ -337,16 +337,16 @@ impl Widget for &MainScreen {
             Style::new().fg(palette::WHITE),
             Some(palette::GREEN),
         )
-        .draw(buf, area, kit::Area::new(52, 8, 20, 1));
+        .draw(buf, area, kit::Area::new(52, 8, 11, 1));
 
         // Text: Text
         kit::text(
             &self.text,
-            10,
+            4,
             kit::Align::Start,
             Style::new().fg(palette::WHITE),
         )
-        .draw(buf, area, kit::Area::new(0, 12, 10, 1));
+        .draw(buf, area, kit::Area::new(0, 12, 4, 1));
 
         // Spinner: Spinner
         let spinner = at(area, 26, 12, 20, 1);
@@ -546,11 +546,11 @@ impl Part {
             Part::Spacer => (52, 0, 1, 1),
             Part::TextInput => (0, 4, 20, 3),
             Part::Button => (26, 4, 10, 3),
-            Part::Checkbox => (52, 4, 20, 1),
-            Part::Radio => (0, 8, 20, 1),
+            Part::Checkbox => (52, 4, 10, 1),
+            Part::Radio => (0, 8, 10, 1),
             Part::Select => (26, 8, 20, 3),
-            Part::Toggle => (52, 8, 20, 1),
-            Part::Text => (0, 12, 10, 1),
+            Part::Toggle => (52, 8, 11, 1),
+            Part::Text => (0, 12, 4, 1),
             Part::Spinner => (26, 12, 20, 1),
             Part::ProgressBar => (52, 12, 20, 3),
             Part::Table => (0, 16, 20, 3),

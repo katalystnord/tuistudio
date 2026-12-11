@@ -148,13 +148,49 @@ describe('fixes', () => {
     ]);
   });
 
+  test('a Text, Checkbox, Radio or Toggle with no width is as wide as it draws', () => {
+    // They were 20 wide (cutting longer labels) and a Text at least 10.
+    const ctl = (id: string, type: string, props: Json) => node(id, type, props, {}, {});
+    const kids = [
+      text('t', 'hello'),
+      text('u', 'ᅟXYZ'), // U+115F: 2 cells to the renderer, 0 to string-width
+      ctl('c', 'Checkbox', { label: 'Check for update' }),
+      ctl('d', 'Checkbox', {
+        label: 'Mine',
+        checkedIcon: '██',
+        checked: true,
+        showBrackets: false,
+      }),
+      ctl('r', 'Radio', { label: 'Option one' }),
+      ctl('g', 'Toggle', { label: 'Dark mode', checked: true }),
+      ctl('h', 'Toggle', {}),
+    ];
+    const tree = column({}, kids);
+    const e = lay(tree);
+    const want: Record<string, [number, string]> = {
+      t: [5, 'hello'],
+      u: [5, 'ᅟXYZ'],
+      c: [20, '[ ] Check for update'],
+      d: [7, '██ Mine'],
+      r: [14, '(○) Option one'],
+      g: [14, '[ ●] Dark mode'],
+      h: [11, '[● ] Toggle'],
+    };
+    const rows = toText(render(design(tree), { width: 60, height: 20 }).buffer).split('\n');
+    kids.forEach((k, i) => {
+      const [w, line] = want[k.id];
+      expect(rect(e, k.id)[2], k.id).toBe(w);
+      expect(rows[i].trimEnd(), k.id).toBe(line);
+    });
+  });
+
   test('align places children across the whole Box when it does not wrap', () => {
-    // A column 60 wide: "Hi" is 10 wide (a Text's least), centred at 25; the
-    // wider Text at 24. Both used to be centred across the widest child.
+    // A column 60 wide: "Hi" is 2 wide, centred at 29; the wider Text at 24.
+    // Both used to be centred across the widest child.
     const c = lay(column({ align: 'center' }, [text('a', 'Hi'), text('b', 'Hello world!')]));
-    expect(rect(c, 'a')).toEqual([25, 0, 10, 1]);
+    expect(rect(c, 'a')).toEqual([29, 0, 2, 1]);
     expect(rect(c, 'b')).toEqual([24, 1, 12, 1]);
-    expect(rect(lay(column({ align: 'end' }, [text('a', 'Hi')])), 'a')[0]).toBe(50);
+    expect(rect(lay(column({ align: 'end' }, [text('a', 'Hi')])), 'a')[0]).toBe(58);
     // A row 20 deep: end puts a one-line Text on the last row.
     expect(rect(lay(column({ direction: 'row', align: 'end' }, [text('a', 'Hi')])), 'a')[1]).toBe(
       19

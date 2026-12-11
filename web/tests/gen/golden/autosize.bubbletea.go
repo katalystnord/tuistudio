@@ -57,7 +57,7 @@ func (d *Autosize) Draw(b *Buffer) {
 	d.Menubar.Lines(MenuLook{Row: true, Gap: 2, Align: AlignCenter}, 22, Style{Fg: white}, Style{Fg: brightBlack}).Draw(b, Area{2, 2, 22, 1})
 
 	// auto-row: Box
-	b.Border(Border{Area: Area{1, 5, 42, 7}, Style: Style{Fg: white}, Chars: BorderSingle})
+	b.Border(Border{Area: Area{1, 5, 37, 7}, Style: Style{Fg: white}, Chars: BorderSingle})
 
 	// Button: Button, onClick -> handleClick
 	b.Border(Border{Area: Area{3, 7, 11, 3}, Style: Style{Fg: white, Add: Bold}, Chars: BorderRounded})
@@ -68,7 +68,7 @@ func (d *Autosize) Draw(b *Buffer) {
 	d.Button2.Lines(Style{Fg: white, Add: Bold}).Draw(b, Area{16, 8, 13, 1})
 
 	// Text: Text
-	TextLines(d.Text, 10, AlignStart, Style{Fg: white}).Draw(b, Area{31, 7, 10, 2})
+	TextLines(d.Text, 5, AlignStart, Style{Fg: white}).Draw(b, Area{31, 7, 5, 2})
 
 	// auto-col: Box
 	b.Border(Border{Area: Area{1, 13, 22, 14}, Style: Style{Fg: white}, Chars: BorderSingle})
@@ -81,13 +81,13 @@ func (d *Autosize) Draw(b *Buffer) {
 	d.Tree.Lines(Style{Fg: white}).Draw(b, Area{2, 19, 20, 7})
 
 	// auto-absolute: Box
-	b.Border(Border{Area: Area{1, 28, 19, 8}, Style: Style{Fg: white}, Chars: BorderSingle})
+	b.Border(Border{Area: Area{1, 28, 15, 8}, Style: Style{Fg: white}, Chars: BorderSingle})
 
 	// Text: Text
-	TextLines(d.Text2, 10, AlignStart, Style{Fg: white}).Draw(b, Area{3, 30, 10, 1})
+	TextLines(d.Text2, 6, AlignStart, Style{Fg: white}).Draw(b, Area{3, 30, 6, 1})
 
 	// Text: Text
-	TextLines(d.Text3, 10, AlignStart, Style{Fg: white}).Draw(b, Area{8, 33, 10, 1})
+	TextLines(d.Text3, 6, AlignStart, Style{Fg: white}).Draw(b, Area{8, 33, 6, 1})
 }
 
 // View is the design for a Bubble Tea View.
@@ -142,13 +142,13 @@ func (p AutosizePart) Area() Area {
 	case AutosizeMenubar:
 		return Area{1, 1, 24, 3}
 	case AutosizeAutoRow:
-		return Area{1, 5, 42, 7}
+		return Area{1, 5, 37, 7}
 	case AutosizeButton:
 		return Area{3, 7, 11, 3}
 	case AutosizeButton2:
 		return Area{15, 7, 15, 3}
 	case AutosizeText:
-		return Area{31, 7, 10, 2}
+		return Area{31, 7, 5, 2}
 	case AutosizeAutoCol:
 		return Area{1, 13, 22, 14}
 	case AutosizeList:
@@ -156,11 +156,11 @@ func (p AutosizePart) Area() Area {
 	case AutosizeTree:
 		return Area{2, 19, 20, 7}
 	case AutosizeAutoAbsolute:
-		return Area{1, 28, 19, 8}
+		return Area{1, 28, 15, 8}
 	case AutosizeText2:
-		return Area{3, 30, 10, 1}
+		return Area{3, 30, 6, 1}
 	case AutosizeText3:
-		return Area{8, 33, 10, 1}
+		return Area{8, 33, 6, 1}
 	}
 	return Area{}
 }

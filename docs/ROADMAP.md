@@ -123,9 +123,10 @@ Its notes on rules still open:
 
 Found while making the website's example designs (2026-12-09), not fixed yet:
 
-- A Checkbox, Radio or Toggle with no width is 20 cells wide whatever its
-  label, so a longer label is cut ("Check for update"). Same in the Rust
-  rewrite; a fix changes the golden boxes, so it waits for a decision.
+- Done 2026-12-11 (David agreed): a Checkbox, Radio or Toggle with no width
+  was 20 cells wide whatever its label, so a longer label was cut ("Check
+  for update"); it is now as wide as the line it draws. The renderer and the
+  width rule share `checkParts`, so the two cannot drift apart.
 - Done 2026-12-09: a Text dropped the spaces each line starts with
   (`"  Start / end"` drew as `Start / end`); fixed in the core and the Rust
   and Go kits together, with a Text in `edge.tui` that the pty proof checks.
@@ -133,12 +134,13 @@ Found while making the website's example designs (2026-12-09), not fixed yet:
   widest child, not the Box (a Button under a wider Text sat near the
   left). A Box that does not wrap now has one line as deep as itself, as in
   CSS; no sample design's boxes changed.
-- **Needs David's decision:** a Text with no width is at least 10 cells
-  wide (`autosize.ts`, from the Rust rewrite), so a centred `"hello"` is
-  drawn at the start of a centred 10-cell box, 2 or 3 cells left of centre.
-  Dropping the floor changes the golden boxes of most sample designs, like
-  the Checkbox width above; `width: fill` with `align: "center"` on the
-  Text centres it today.
+- Done 2026-12-11 (David agreed): a Text with no width was at least 10
+  cells wide, so a centred `"hello"` sat 2 or 3 cells left of centre; it is
+  now as wide as its longest line. That uncovered a second bug the floor had
+  hidden: the layout measured text with string-width, the renderer with
+  unicode-width's rule (397 characters differ), so a box as wide as its text
+  cut a character such as U+115F. Text is now measured by the renderer's
+  rule. Only the `autosize` and `gallery` sample designs move.
 - Done 2026-12-09: a Tree was drawn centred in a box bigger than itself
   (`height: fill` left it floating mid-box); it is drawn from the top left
   now, in the core and both kits. The Trees in `autosize` and `gallery`
